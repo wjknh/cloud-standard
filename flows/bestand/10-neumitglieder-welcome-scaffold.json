@@ -1,0 +1,84 @@
+{
+  "name": "WJ Neumitglieder-Welcome [SCAFFOLD]",
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "hours", "hoursInterval": 2 }] }
+      },
+      "id": "5770f38e-ee0d-42d6-bf7f-27b053575783",
+      "name": "Every 2 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "<VO_API_URL>?api=GetMembers",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "Content-Type", "value": "application/json" }] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"rolle\": \"Interessent\" }",
+        "options": {}
+      },
+      "id": "3df0aa86-7a9c-4b31-967a-c8382e57c836",
+      "name": "VO: GetMembers (Interessent)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0],
+      "credentials": { "httpHeaderAuth": { "name": "VO Header Auth (Lese-User)" } }
+    },
+    {
+      "parameters": {
+        "jsCode": "// SCAFFOLD: Neumitglieder Welcome-Sequence\n// Stages:\n//   T+0h: Welcome-Mail + Erstgespräch-Termin-Vorschlag\n//   T+4d: Erinnerung an nächsten Stammtisch\n//   T+14d: 'Kommst du? Pause? Oder Rückfragen?'\n//   T+28d: 'Entscheidung: aktiv oder raus aus Liste'\n//\n// TODOs:\n// 1. SMTP-Credential in n8n anlegen (welche Funktionsadresse nutzt euer Kreis?)\n// 2. Templates pro Stage vom Vorstand/Kommunikations-Team abnehmen lassen\n// 3. Stage-Tracking: pro Interessent in staticData oder NC-File ablegen\n// 4. Implementation: 4 separate scheduled Workflows (eines pro Stage), oder\n//    ein Stage-Tracker der täglich alle Interessenten gegen ihre Days-Since-Registration checkt\n//\n// Aktuell: nur Detection + Talk-DM ans Team bei neuer Interessent-Registrierung\nlet members = $input.all().map(i => i.json);\nif (members.length === 1 && Array.isArray(members[0])) members = members[0];\n\nconst s = $getWorkflowStaticData('global');\nif (!s.knownInteressenten) s.knownInteressenten = [];\nconst known = new Set(s.knownInteressenten);\n\nconst newOnes = [];\nfor (const m of members) {\n  if (!m || !m.id) continue;\n  if (!known.has(m.id)) {\n    newOnes.push({ json: {\n      memberId: m.id,\n      memberName: m.name,\n      talkMessage: `🌱 **Neuer Interessent:** ${m.name} (VO-ID ${m.id})\\n\\n[Welcome-Sequence-Scaffold]\\nT+0h: Welcome-Mail (TODO Template)\\nT+4d: Stammtisch-Reminder\\nT+14d: Check-in\\nT+28d: Entscheidung\\n\\n*Wartet auf SMTP-Cred + Vorstand-Approval.*`\n    }});\n  }\n}\nreturn newOnes;"
+      },
+      "id": "79873e2f-c294-435b-a0ae-3e3d3d286cd3",
+      "name": "Detect New Interessenten",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://<CLOUD_SUBDOMAIN>.<BASIS_DOMAIN>/ocs/v2.php/apps/spreed/api/v1/chat/<TALK_ZIEL_TOKEN>",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "OCS-APIRequest", "value": "true" }, { "name": "Accept", "value": "application/json" }] },
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": { "parameters": [{ "name": "message", "value": "={{ $json.talkMessage }}" }] },
+        "options": {}
+      },
+      "id": "dd91958c-80ae-4e22-bc9c-15531f137694",
+      "name": "Send Talk DM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 0],
+      "credentials": { "httpBasicAuth": { "name": "Nextcloud Bot-User" } }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const memberId = $input.item.json.memberId;\nif (memberId) {\n  const s = $getWorkflowStaticData('global');\n  if (!s.knownInteressenten) s.knownInteressenten = [];\n  if (!s.knownInteressenten.includes(memberId)) s.knownInteressenten.push(memberId);\n}\nreturn $input.item.json;"
+      },
+      "id": "55fd40a9-66f6-464b-89d6-c4494e3e5223",
+      "name": "Mark Known",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [960, 0]
+    }
+  ],
+  "connections": {
+    "Every 2 Hours": { "main": [[{ "node": "VO: GetMembers (Interessent)", "type": "main", "index": 0 }]] },
+    "VO: GetMembers (Interessent)": { "main": [[{ "node": "Detect New Interessenten", "type": "main", "index": 0 }]] },
+    "Detect New Interessenten": { "main": [[{ "node": "Send Talk DM", "type": "main", "index": 0 }]] },
+    "Send Talk DM": { "main": [[{ "node": "Mark Known", "type": "main", "index": 0 }]] }
+  }
+}

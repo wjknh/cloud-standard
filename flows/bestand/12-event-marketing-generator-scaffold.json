@@ -1,0 +1,84 @@
+{
+  "name": "WJ Event-Marketing-Generator [SCAFFOLD]",
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "minutes", "minutesInterval": 30 }] }
+      },
+      "id": "726b4342-a700-4d28-9a70-2daae2fbf511",
+      "name": "Every 30 Min",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "<VO_API_URL>?api=GetEvents",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "Content-Type", "value": "application/json" }] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"filter\": \"datum >= '{{ $now.toFormat('yyyy-MM-dd') }}'\" }",
+        "options": {}
+      },
+      "id": "abd20975-fdcc-42b2-bb2d-44318af777c5",
+      "name": "VO: GetEvents",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0],
+      "credentials": { "httpHeaderAuth": { "name": "VO Header Auth (Lese-User)" } }
+    },
+    {
+      "parameters": {
+        "jsCode": "// SCAFFOLD: Event-Marketing-Generator\n// TODOs:\n// 1. LLM-API-Key als n8n Credential anlegen (z. B. Bild-Generierung)\n// 2. Bild-Prompt eures Kreises definieren; bis dahin Platzhalter\n// 3. Image-Handling: LLM-Response (base64) -> Talk-DM mit Bild-Attachment\n//\n// Aktueller Flow:\n//   VO GetEvents -> diff gegen staticData.marketedIds -> für neue Events\n//   -> LLM-Call (TODO) -> Talk-DM mit Bild + 3 Captions\n//\n// Heute nur: Detection + Talk-DM mit Event-Info, ohne Bild\nlet events = $input.all().map(i => i.json);\nif (events.length === 1 && Array.isArray(events[0])) events = events[0];\n\nconst staticData = $getWorkflowStaticData('global');\nif (!staticData.marketedIds) staticData.marketedIds = [];\n\nconst blacklistRegex = /stammtisch|abgesagt|(vorstand.*sitzung)|(sitzung.*vorstand)/i;\nconst now = Date.now();\nconst futureMax = now + 60 * 24 * 60 * 60 * 1000;  // 60 Tage Vorlauf\n\nconst matches = [];\nfor (const e of events) {\n  if (!e || !e.id || !e.datum) continue;\n  if (blacklistRegex.test(e.titel || '')) continue;\n  if (staticData.marketedIds.includes(e.id)) continue;\n  const [y, mo, d] = e.datum.split('-').map(Number);\n  const startTs = new Date(y, mo - 1, d).getTime();\n  if (startTs > now && startTs < futureMax) {\n    matches.push({ json: {\n      eventName: e.titel,\n      eventDate: e.datum,\n      eventTime: e.zeit,\n      eventLocation: e.ort || '',\n      eventId: e.id,\n      talkMessage: `🎨 **Neues Event in VO:** ${e.titel}\\n📅 ${e.datum} · ${e.zeit}\\n${e.ort ? '📍 ' + e.ort + '\\n' : ''}\\n\\n[TODO: Bild mit dem Kreis-Prompt generieren, dann hier einsetzen]\\n\\n*Marketing-Generator-Scaffold, Bild + Captions kommen sobald der Prompt definiert ist.*`\n    }});\n  }\n}\nreturn matches;"
+      },
+      "id": "a8dd6c8e-b2a7-4c49-9e3d-a6925c2ed036",
+      "name": "Filter + Compose (TODO: LLM)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://<CLOUD_SUBDOMAIN>.<BASIS_DOMAIN>/ocs/v2.php/apps/spreed/api/v1/chat/<TALK_ZIEL_TOKEN>",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "OCS-APIRequest", "value": "true" }, { "name": "Accept", "value": "application/json" }] },
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": { "parameters": [{ "name": "message", "value": "={{ $json.talkMessage }}" }] },
+        "options": {}
+      },
+      "id": "cb051cb8-5765-4b6c-a3fa-b01bc0d77e44",
+      "name": "Send Talk DM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 0],
+      "credentials": { "httpBasicAuth": { "name": "Nextcloud Bot-User" } }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const eventId = $input.item.json.eventId;\nif (eventId) {\n  const s = $getWorkflowStaticData('global');\n  if (!s.marketedIds) s.marketedIds = [];\n  if (!s.marketedIds.includes(eventId)) s.marketedIds.push(eventId);\n}\nreturn $input.item.json;"
+      },
+      "id": "ca9d9974-4eac-4f46-b2df-fafff0f68f98",
+      "name": "Mark Marketed",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [960, 0]
+    }
+  ],
+  "connections": {
+    "Every 30 Min": { "main": [[{ "node": "VO: GetEvents", "type": "main", "index": 0 }]] },
+    "VO: GetEvents": { "main": [[{ "node": "Filter + Compose (TODO: LLM)", "type": "main", "index": 0 }]] },
+    "Filter + Compose (TODO: LLM)": { "main": [[{ "node": "Send Talk DM", "type": "main", "index": 0 }]] },
+    "Send Talk DM": { "main": [[{ "node": "Mark Marketed", "type": "main", "index": 0 }]] }
+  }
+}

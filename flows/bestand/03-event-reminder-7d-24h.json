@@ -1,0 +1,96 @@
+{
+  "name": "WJ Event-Reminder 7d und 24h vorher",
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "hours", "hoursInterval": 4 }] }
+      },
+      "id": "f16e0aa4-9c86-4f65-be86-28994ec63a06",
+      "name": "Every 4 Hours",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "<VO_API_URL>?api=GetEvents",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "Content-Type", "value": "application/json" }] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"filter\": \"datum >= '{{ $now.toFormat('yyyy-MM-dd') }}'\" }",
+        "options": {}
+      },
+      "id": "24bc65c1-030f-48c3-a0a7-e6f2fd2b1625",
+      "name": "VO: GetEvents (next 14d)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0],
+      "credentials": { "httpHeaderAuth": { "name": "VO Header Auth (Lese-User)" } }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Trigger: Event-Reminder 7 Tage + 24h vor Start\n// Match wenn Event-Start in einem der zwei Windows liegt, Anmeldungen > 0, nicht blacklist\n// Hinweis Template: zeit-Parser gegen Feld-Gotcha abgesichert (zeit kann Stunde-only sein, Kapitel 04 Abschnitt 3.5)\nlet events = $input.all().map(i => i.json);\nif (events.length === 1 && Array.isArray(events[0])) events = events[0];\n\nconst s = $getWorkflowStaticData('global');\nif (!s.reminded7d) s.reminded7d = [];\nif (!s.reminded1d) s.reminded1d = [];\n\nconst now = Date.now();\nconst HOUR = 60 * 60 * 1000;\n\n// Windows: 7d +/- 2h (Polling alle 4h reicht), 1d +/- 2h\nconst w7Min = now + (7 * 24 - 2) * HOUR;\nconst w7Max = now + (7 * 24 + 2) * HOUR;\nconst w1Min = now + (24 - 2) * HOUR;\nconst w1Max = now + (24 + 2) * HOUR;\n\nconst blacklistRegex = /stammtisch|abgesagt|(vorstand.*sitzung)|(sitzung.*vorstand)/i;\n\nconst matches = [];\nfor (const event of events) {\n  if (!event || !event.id || !event.datum || !event.zeit) continue;\n  if (blacklistRegex.test(event.titel || '')) continue;\n  if (parseInt(event.anmeldungen || '0', 10) === 0) continue;\n\n  const [y, mo, d] = event.datum.split('-').map(Number);\n  const m = String(event.zeit).match(/^(\\d{1,2})(?::(\\d{2}))?/);\n  if (!m) continue;\n  const startTs = new Date(y, mo - 1, d, Number(m[1]), Number(m[2] || 0)).getTime();\n\n  const inW7 = startTs >= w7Min && startTs <= w7Max && !s.reminded7d.includes(event.id);\n  const inW1 = startTs >= w1Min && startTs <= w1Max && !s.reminded1d.includes(event.id);\n\n  if (inW7) {\n    matches.push({ json: {\n      eventName: event.titel, eventDate: event.datum, eventTime: event.zeit,\n      eventLocation: event.ort || '', eventId: event.id,\n      registrations: event.anmeldungen, reminderType: '7d'\n    }});\n  }\n  if (inW1) {\n    matches.push({ json: {\n      eventName: event.titel, eventDate: event.datum, eventTime: event.zeit,\n      eventLocation: event.ort || '', eventId: event.id,\n      registrations: event.anmeldungen, reminderType: '1d'\n    }});\n  }\n}\nreturn matches;"
+      },
+      "id": "db4ab88d-701e-45dd-83c6-a64d92c0139f",
+      "name": "Filter: 7d + 1d Windows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 0]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Talk-DM Text, angepasst je reminderType\nconst e = $input.item.json;\nconst isWeekly = e.reminderType === '7d';\n\nconst waSubject = isWeekly\n  ? '📅 Save the date: ' + e.eventName + ' in einer Woche (' + e.eventDate + ', ' + e.eventTime + ')'\n  : '📍 Morgen: ' + e.eventName + ', ' + e.eventTime;\nconst waBody = (e.eventLocation ? e.eventLocation + '\\n' : '') + (isWeekly ? 'Block dir den Termin!' : 'Bis morgen!');\nconst waText = waSubject + '\\n' + waBody;\nconst waLink = 'https://wa.me/?text=' + encodeURIComponent(waText);\n\nconst emoji = isWeekly ? '📅' : '⏰';\nconst headline = isWeekly ? 'In einer Woche' : 'Morgen';\n\nconst talkMessage = emoji + ' ' + headline + ': **' + e.eventName + '**\\n\\n' +\n  '🕒 ' + e.eventTime + ' · ' + e.eventDate + '\\n' +\n  (e.eventLocation ? '📍 ' + e.eventLocation + '\\n' : '') +\n  '👥 ' + e.registrations + ' Anmeldungen\\n\\n' +\n  '👉 [In WJ-Gruppe erinnern](' + waLink + ')';\n\nreturn { talkMessage, eventId: e.eventId, reminderType: e.reminderType };"
+      },
+      "id": "2bc01fbd-a207-43e4-8395-1651daa37126",
+      "name": "Build Reminder",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [720, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://<CLOUD_SUBDOMAIN>.<BASIS_DOMAIN>/ocs/v2.php/apps/spreed/api/v1/chat/<TALK_ZIEL_TOKEN>",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "OCS-APIRequest", "value": "true" }, { "name": "Accept", "value": "application/json" }] },
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": { "parameters": [{ "name": "message", "value": "={{ $json.talkMessage }}" }] },
+        "options": {}
+      },
+      "id": "79019e49-3a0b-41a5-bd7f-87f41734d2ea",
+      "name": "Send Talk DM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [960, 0],
+      "credentials": { "httpBasicAuth": { "name": "Nextcloud Bot-User" } }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Mark per reminderType\nconst json = $('Build Reminder').item.json;\nconst eventId = json.eventId;\nconst rt = json.reminderType;\nif (eventId && rt) {\n  const s = $getWorkflowStaticData('global');\n  const key = rt === '7d' ? 'reminded7d' : 'reminded1d';\n  if (!s[key]) s[key] = [];\n  if (!s[key].includes(eventId)) {\n    s[key].push(eventId);\n    if (s[key].length > 1000) s[key] = s[key].slice(-1000);\n  }\n}\nreturn $input.item.json;"
+      },
+      "id": "4cac694a-5d93-4976-a8c5-2fcff7a0bdfb",
+      "name": "Mark as Reminded",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1200, 0]
+    }
+  ],
+  "connections": {
+    "Every 4 Hours": { "main": [[{ "node": "VO: GetEvents (next 14d)", "type": "main", "index": 0 }]] },
+    "VO: GetEvents (next 14d)": { "main": [[{ "node": "Filter: 7d + 1d Windows", "type": "main", "index": 0 }]] },
+    "Filter: 7d + 1d Windows": { "main": [[{ "node": "Build Reminder", "type": "main", "index": 0 }]] },
+    "Build Reminder": { "main": [[{ "node": "Send Talk DM", "type": "main", "index": 0 }]] },
+    "Send Talk DM": { "main": [[{ "node": "Mark as Reminded", "type": "main", "index": 0 }]] }
+  }
+}

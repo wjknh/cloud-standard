@@ -1,0 +1,1174 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Konfigurations-Generator · WJ-Kreis-Digital-Standard</title>
+<style>
+  :root {
+    --blau: #003594;
+    --tuerkis: #47D7AC;
+    --ink: #15181f;
+    --muted: #5a6270;
+    --line: #cdd9ef;
+    --bg: #fcfdff;
+    --bg-soft: #e7ecf3;
+    --fehler: #b3261e;
+    --fehler-bg: #fdecea;
+    --ok: #1d7a4f;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--ink);
+    line-height: 1.65; font-size: 17px;
+  }
+  header {
+    background: var(--blau); color: #fff;
+    padding: 3.5rem 1.5rem 3rem;
+  }
+  .accent-bar { height: 6px; background: var(--tuerkis); }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 1.5rem; }
+  header .inner { max-width: 860px; margin: 0 auto; }
+  header p.kicker {
+    text-transform: uppercase; letter-spacing: .14em; font-size: .78rem;
+    color: var(--tuerkis); font-weight: 700; margin-bottom: .8rem;
+  }
+  header h1 { font-size: clamp(1.9rem, 4.5vw, 2.8rem); line-height: 1.15; font-weight: 800; }
+  header p.sub { margin-top: 1rem; max-width: 42rem; color: #cdd9ef; font-size: 1.05rem; }
+  nav.back { background: #fff; border-bottom: 1px solid var(--line); }
+  nav.back .inner {
+    max-width: 860px; margin: 0 auto; padding: 0 1.5rem;
+    display: flex; gap: .2rem;
+  }
+  nav.back a {
+    display: inline-block; padding: .65rem .7rem .65rem 0; font-size: .84rem; font-weight: 600;
+    color: var(--muted); text-decoration: none;
+  }
+  nav.back a:hover { color: var(--blau); }
+  main { padding: 3rem 0 4rem; }
+  section { margin-bottom: 2.8rem; }
+  h2 {
+    color: var(--blau); font-size: 1.35rem; margin-bottom: .9rem;
+    padding-bottom: .35rem; border-bottom: 2px solid var(--bg-soft);
+  }
+  p + p { margin-top: .9rem; }
+  strong { color: var(--blau); }
+  .meta-note {
+    background: var(--bg-soft); border-radius: 8px;
+    padding: .9rem 1.1rem; font-size: .92rem; color: var(--muted); margin-bottom: 2.5rem;
+  }
+  .secret-box {
+    background: #fff8e6; border: 1px solid #e8d9a8; border-radius: 10px;
+    padding: 1.1rem 1.3rem; margin-bottom: 2.5rem; font-size: .95rem;
+  }
+  .secret-box h3 { color: #7a5c00; font-size: 1rem; margin-bottom: .5rem; }
+  .secret-box p + p { margin-top: .6rem; }
+  .secret-box code { background: #fff; }
+  fieldset {
+    border: 1px solid var(--line); border-radius: 10px; background: #fff;
+    padding: 1.3rem 1.4rem 1.5rem; margin-bottom: 1.6rem;
+  }
+  legend {
+    color: var(--blau); font-weight: 800; font-size: 1.05rem;
+    padding: 0 .5rem; background: #fff; border-radius: 6px;
+  }
+  .block-hint { font-size: .9rem; color: var(--muted); margin-bottom: 1.1rem; }
+  .field { margin-bottom: 1.15rem; }
+  .field:last-child { margin-bottom: 0; }
+  .field label {
+    display: block; font-weight: 700; font-size: .92rem; margin-bottom: .25rem;
+  }
+  .field label .varname {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: var(--blau); font-size: .88rem;
+  }
+  .field label .req { color: var(--fehler); font-weight: 800; }
+  .field label .opt { color: var(--muted); font-weight: 500; font-size: .8rem; }
+  .field .help { font-size: .85rem; color: var(--muted); margin-top: .3rem; }
+  .field input[type="text"], .field select, .field textarea {
+    width: 100%; padding: .55rem .7rem; font-size: .95rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    border: 1px solid var(--line); border-radius: 7px; background: var(--bg);
+    color: var(--ink);
+  }
+  .field textarea { min-height: 4.2rem; resize: vertical; line-height: 1.5; }
+  .field input:focus, .field select:focus, .field textarea:focus {
+    outline: 2px solid var(--tuerkis); outline-offset: 1px; border-color: var(--tuerkis);
+  }
+  .field.invalid input, .field.invalid select, .field.invalid textarea {
+    border-color: var(--fehler); background: var(--fehler-bg);
+  }
+  .field .error-msg {
+    display: none; font-size: .84rem; color: var(--fehler); margin-top: .3rem; font-weight: 600;
+  }
+  .field.invalid .error-msg { display: block; }
+  .field .warn-msg {
+    display: none; font-size: .84rem; color: #8a6d00; margin-top: .3rem; font-weight: 600;
+  }
+  .field.warned .warn-msg { display: block; }
+  .derived {
+    background: var(--bg-soft); border-radius: 8px; padding: .8rem 1rem;
+    margin-top: 1rem; font-size: .9rem;
+  }
+  .derived .d-title { font-weight: 700; color: var(--blau); font-size: .85rem; text-transform: uppercase; letter-spacing: .08em; margin-bottom: .4rem; }
+  .derived .chip {
+    display: inline-block; margin: .15rem .4rem .15rem 0; padding: .18rem .6rem;
+    background: #fff; border: 1px solid var(--line); border-radius: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .84rem;
+  }
+  .derived .chip b { color: var(--blau); font-weight: 700; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1.2rem; }
+  @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } }
+  .actions {
+    display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; margin-top: 1.5rem;
+  }
+  button {
+    font-family: inherit; font-size: .98rem; font-weight: 700;
+    padding: .7rem 1.4rem; border-radius: 8px; cursor: pointer;
+    border: 2px solid var(--blau);
+  }
+  button.primary { background: var(--blau); color: #fff; }
+  button.primary:hover { background: #002a75; }
+  button.secondary { background: #fff; color: var(--blau); }
+  button.secondary:hover { background: var(--bg-soft); }
+  #status-msg { font-size: .9rem; font-weight: 600; }
+  #status-msg.ok { color: var(--ok); }
+  #status-msg.fail { color: var(--fehler); }
+  #error-summary {
+    display: none; background: var(--fehler-bg); border: 1px solid var(--fehler);
+    border-radius: 10px; padding: 1rem 1.2rem; margin-top: 1.4rem; font-size: .92rem;
+  }
+  #error-summary.visible { display: block; }
+  #error-summary h3 { color: var(--fehler); font-size: 1rem; margin-bottom: .4rem; }
+  #error-summary ul { margin-left: 1.2rem; }
+  #error-summary a { color: var(--fehler); font-weight: 700; }
+  details.preview { margin-top: 2rem; }
+  details.preview summary {
+    cursor: pointer; font-weight: 700; color: var(--blau); font-size: 1rem;
+    padding: .4rem 0;
+  }
+  details.preview pre {
+    background: #10131a; color: #d7e0ee; border-radius: 10px;
+    padding: 1.1rem 1.3rem; font-size: .8rem; line-height: 1.55;
+    overflow-x: auto; margin-top: .6rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .88em; background: var(--bg-soft); border-radius: 4px; padding: .08em .35em;
+  }
+  footer {
+    border-top: 1px solid var(--line); padding: 1.6rem 0 2.5rem;
+    font-size: .88rem; color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="inner wrap">
+    <p class="kicker">Wirtschaftsjunioren · Digitalressort</p>
+    <h1>Konfigurations-Generator</h1>
+    <p class="sub">Erzeugt eure <code style="background:rgba(255,255,255,.12);color:#fff;">kreis.conf</code> für den WJ-Kreis-Digital-Standard: Formular ausfüllen, Datei herunterladen, auf den Server legen. Läuft komplett in eurem Browser, es werden keine Daten übertragen.</p>
+  </div>
+</header>
+<div class="accent-bar"></div>
+<nav class="back">
+  <div class="inner">
+    <a href="00-README.html">&larr; Zurück zur Übersicht des Standards</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <div class="meta-note">
+    Contract: <code>meta/variablen-schema.md</code> (Stand 2026-08-17) · Zielformat: <code>scripts/kreis.conf.example</code> · Pflichtfelder sind mit <span style="color:var(--fehler);font-weight:800;">*</span> markiert, alles andere hat einen übernehmbaren Default.
+  </div>
+
+  <div class="secret-box">
+    <h3>Wo eure Passwörter hingehören (nicht hierher)</h3>
+    <p>Dieses Formular fragt bewusst <strong>keine Passwörter und keine Tokens</strong> ab, und die erzeugte <code>kreis.conf</code> enthält keine. Secrets entstehen an zwei anderen Stellen:</p>
+    <p><strong>Serverseitig generiert:</strong> Admin-Passwort, Datenbank-Passwort, Signaling- und TURN-Secrets erzeugt das Setup selbst per <code>openssl rand</code> in der <code>.env</code> auf dem Server (Dateirechte <code>chmod 600</code>). Ihr müsst sie nie eintippen.</p>
+    <p><strong>Eure Secret-Ablage:</strong> Das SMTP-Passwort legt ihr unter dem Key-Namen ab, der unten im Feld <code>SMTP_PASSWORD_KEY</code> steht (z. B. im Passwortmanager des Kreises). Beim Setup wird es Key für Key ohne Bildschirmausgabe übernommen. Details und Secrets-Register: Kapitel 06.</p>
+  </div>
+
+  <form id="konf" autocomplete="off" novalidate>
+
+    <fieldset id="block1">
+      <legend>Block 1: Identität</legend>
+      <p class="block-hint">Name, Kürzel und Servername eures Kreises. Aus dem Kürzel werden Slugs und Credential-Namen abgeleitet.</p>
+
+      <div class="field" data-var="KREIS_NAME">
+        <label for="f_KREIS_NAME"><span class="varname">KREIS_NAME</span> <span class="req">*</span> · Voller Kreisname</label>
+        <input type="text" id="f_KREIS_NAME" placeholder="WJ Musterstadt">
+        <p class="help">Taucht in Script-Headern, Doku und UI-Texten auf.</p>
+        <p class="error-msg"></p>
+      </div>
+
+      <div class="grid-2">
+        <div class="field" data-var="KREIS_KUERZEL">
+          <label for="f_KREIS_KUERZEL"><span class="varname">KREIS_KUERZEL</span> <span class="req">*</span> · Kurzkürzel</label>
+          <input type="text" id="f_KREIS_KUERZEL" placeholder="wjms">
+          <p class="help">Nur Kleinbuchstaben und Ziffern, 2 bis 10 Zeichen, keine Umlaute. Basis für Slugs und Credential-Namen.</p>
+          <p class="error-msg"></p>
+        </div>
+        <div class="field" data-var="SERVER_NAME">
+          <label for="f_SERVER_NAME"><span class="varname">SERVER_NAME</span> <span class="req">*</span> · Interner Servername</label>
+          <input type="text" id="f_SERVER_NAME" placeholder="leuchtturm">
+          <p class="help">Doku-Konvention und Credential-Namen. Der Referenz-Kreis nutzt &bdquo;hafen&ldquo;.</p>
+          <p class="error-msg"></p>
+        </div>
+      </div>
+
+      <div class="field" data-var="INSTANZ_SLUG">
+        <label for="f_INSTANZ_SLUG"><span class="varname">INSTANZ_SLUG</span> <span class="opt">optional, Default: Kürzel + &bdquo;cloud&ldquo;</span></label>
+        <input type="text" id="f_INSTANZ_SLUG" placeholder="wird aus dem Kürzel abgeleitet">
+        <p class="help">Kurzname der Nextcloud-Instanz. Leitet Compose-Projekt, Container, vHost, Logs und <code>/srv/&lt;slug&gt;</code> ab. Leer lassen, wenn der Default passt.</p>
+        <p class="error-msg"></p>
+      </div>
+
+      <div class="derived" id="derived-identitaet">
+        <p class="d-title">Live abgeleitet</p>
+        <span class="chip">Instanz-Slug: <b id="p_slug">&hellip;</b></span>
+        <span class="chip">Instanz-Verzeichnis: <b id="p_srv">&hellip;</b></span>
+      </div>
+    </fieldset>
+
+    <fieldset id="block2">
+      <legend>Block 2: Domains</legend>
+      <p class="block-hint">Alle Domains ohne Protokoll (kein <code>https://</code>) und ohne Slash am Ende. Eine kurze Zweitdomain als Basis ist empfohlen (Kapitel 07).</p>
+
+      <div class="field" data-var="BASIS_DOMAIN">
+        <label for="f_BASIS_DOMAIN"><span class="varname">BASIS_DOMAIN</span> <span class="req">*</span> · Basis-Domain der Betriebs-Subdomains</label>
+        <input type="text" id="f_BASIS_DOMAIN" placeholder="wj-musterstadt.de">
+        <p class="help">Referenz: die kurze wjknh.de neben der langen Vereinsdomain.</p>
+        <p class="error-msg"></p>
+      </div>
+
+      <div class="grid-2">
+        <div class="field" data-var="CLOUD_SUBDOMAIN">
+          <label for="f_CLOUD_SUBDOMAIN"><span class="varname">CLOUD_SUBDOMAIN</span> <span class="opt">Default: cloud</span></label>
+          <input type="text" id="f_CLOUD_SUBDOMAIN" value="cloud">
+          <p class="help">Subdomain-Label der Nextcloud. Ab Tag 1 die Domain wählen, die ihr dauerhaft behaltet.</p>
+          <p class="error-msg"></p>
+        </div>
+        <div class="field" data-var="OFFICE_SUBDOMAIN">
+          <label for="f_OFFICE_SUBDOMAIN"><span class="varname">OFFICE_SUBDOMAIN</span> <span class="opt">Default: office</span></label>
+          <input type="text" id="f_OFFICE_SUBDOMAIN" value="office">
+          <p class="help">Subdomain-Label des Collabora-Office (WOPI-URL, Kapitel 03).</p>
+          <p class="error-msg"></p>
+        </div>
+      </div>
+
+      <div class="field" data-var="FLOW_SUBDOMAIN">
+        <label for="f_FLOW_SUBDOMAIN"><span class="varname">FLOW_SUBDOMAIN</span> <span class="opt">Default: flow</span></label>
+        <input type="text" id="f_FLOW_SUBDOMAIN" value="flow">
+        <p class="help">Subdomain-Label der n8n-Instanz. Nur mit Flow-Scope relevant (Block 6, Kapitel 05).</p>
+        <p class="error-msg"></p>
+      </div>
+
+      <div class="derived">
+        <p class="d-title">Live abgeleitet: eure Domains</p>
+        <span class="chip">Nextcloud: <b id="p_nc_domain">&hellip;</b></span>
+        <span class="chip">Office: <b id="p_office_domain">&hellip;</b></span>
+        <span class="chip">Flow: <b id="p_flow_domain">&hellip;</b></span>
+      </div>
+
+      <div class="field" data-var="NC_DOMAIN" style="margin-top:1.1rem;">
+        <label for="f_NC_DOMAIN"><span class="varname">NC_DOMAIN</span> <span class="opt">optional überschreiben, sonst abgeleitet</span></label>
+        <input type="text" id="f_NC_DOMAIN" placeholder="nur bei bewusst abweichendem Zuschnitt füllen">
+        <p class="help">Finale Nextcloud-Domain, der wichtigste Einzelwert des Rollouts. Leer lassen, wenn die abgeleitete Domain oben stimmt (z. B. Nextcloud auf eigener Zweitdomain).</p>
+        <p class="error-msg"></p>
+      </div>
+      <div class="grid-2">
+        <div class="field" data-var="OFFICE_DOMAIN">
+          <label for="f_OFFICE_DOMAIN"><span class="varname">OFFICE_DOMAIN</span> <span class="opt">optional überschreiben</span></label>
+          <input type="text" id="f_OFFICE_DOMAIN" placeholder="leer = abgeleitet">
+          <p class="help">Öffentliche Collabora-Domain.</p>
+          <p class="error-msg"></p>
+        </div>
+        <div class="field" data-var="FLOW_DOMAIN">
+          <label for="f_FLOW_DOMAIN"><span class="varname">FLOW_DOMAIN</span> <span class="opt">optional überschreiben</span></label>
+          <input type="text" id="f_FLOW_DOMAIN" placeholder="leer = abgeleitet">
+          <p class="help">Öffentliche n8n-Domain (Webhooks, Formulare).</p>
+          <p class="error-msg"></p>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset id="block3">
+      <legend>Block 3: Server und SSH</legend>
+      <p class="block-hint">Der Server selbst. Die Scripts arbeiten domainbasiert, die IP gehört in DNS-A-Records und ins Rollout-Runbook.</p>
+
+      <div class="grid-2">
+        <div class="field" data-var="SERVER_IP">
+          <label for="f_SERVER_IP"><span class="varname">SERVER_IP</span> <span class="req">*</span> · Public IP</label>
+          <input type="text" id="f_SERVER_IP" placeholder="203.0.113.10">
+          <p class="help">IPv4 oder IPv6 eures Servers.</p>
+          <p class="error-msg"></p>
+        </div>
+        <div class="field" data-var="SSH_USER">
+          <label for="f_SSH_USER"><span class="varname">SSH_USER</span> <span class="req">*</span> · Admin-Login</label>
+          <input type="text" id="f_SSH_USER" placeholder="wj-admin">
+          <p class="help">SSH-User (Key-only). Die Sudoers-Regel aus Kapitel 06 (NOPASSWD nur für occ und updater.phar) zeigt auf diesen User.</p>
+          <p class="error-msg"></p>
+        </div>
+      </div>
+
+      <div class="field" data-var="NC_LOCAL_PORT">
+        <label for="f_NC_LOCAL_PORT"><span class="varname">NC_LOCAL_PORT</span> <span class="opt">Default: 8085</span></label>
+        <input type="text" id="f_NC_LOCAL_PORT" value="8085">
+        <p class="help">Localhost-Port des Nextcloud-Containers hinter dem Apache-Proxy (1024 bis 65535). Vor dem Setzen gegen die Port-Belegung eures Servers prüfen (Kapitel 07).</p>
+        <p class="error-msg"></p>
+      </div>
+    </fieldset>
+
+    <fieldset id="block4">
+      <legend>Block 4: Nextcloud-Konten und Gruppen</legend>
+      <p class="block-hint">Rollenbasiert befüllen (Sprecher, Schatzmeister, Digitalressort-Lead). Keine Werte des Referenz-Kreises übernehmen.</p>
+
+      <div class="field" data-var="NC_ADMIN_USER">
+        <label for="f_NC_ADMIN_USER"><span class="varname">NC_ADMIN_USER</span> <span class="opt">Default: admin</span></label>
+        <input type="text" id="f_NC_ADMIN_USER" value="admin">
+        <p class="help">Technischer Nextcloud-Admin-Account. Das Passwort entsteht serverseitig in der <code>.env</code>, nie hier.</p>
+        <p class="error-msg"></p>
+      </div>
+
+      <div class="field" data-var="INITIAL_ADMIN_USERS">
+        <label for="f_INITIAL_ADMIN_USERS"><span class="varname">INITIAL_ADMIN_USERS</span> <span class="req">*</span> · Initiale Admin-Accounts</label>
+        <textarea id="f_INITIAL_ADMIN_USERS" placeholder="digital-lead:digital@wj-musterstadt.de paten-admin:dev@paten-kreis.de"></textarea>
+        <p class="help">Liste <code>username:mailadresse</code>, durch Leerzeichen getrennt. Rollenbasiert (z. B. Digitalressort-Lead, Paten-Admin), Funktions-Mail bevorzugen.</p>
+        <p class="error-msg"></p>
+      </div>
+
+      <div class="field" data-var="STANDARD_GRUPPEN">
+        <label for="f_STANDARD_GRUPPEN"><span class="varname">STANDARD_GRUPPEN</span> <span class="opt">Default: Kern-Gruppenset des Standards</span></label>
+        <textarea id="f_STANDARD_GRUPPEN">admin Vorstand Finanzen Mitglieder_Interessenten Technik_Digitales Kommunikation Internationales Events Aktive_Mitglieder Interessenten Foerderer Automation</textarea>
+        <p class="help">Kern-Gruppenset (Kapitel 02 Abschnitt 4), durch Leerzeichen getrennt. Eigene Themen-Gruppen ergänzen statt den Kern umzubauen. Eine feste Schreibweise pro Gruppe, überall identisch.</p>
+        <p class="error-msg"></p>
+      </div>
+
+      <div class="field" data-var="GRUPPEN_LEADS">
+        <label for="f_GRUPPEN_LEADS"><span class="varname">GRUPPEN_LEADS</span> <span class="req">*</span> · Sprecher und Ressort-Leads</label>
+        <textarea id="f_GRUPPEN_LEADS" placeholder="Vorstand:sprecher-user Finanzen:schatzmeister-user Technik_Digitales:digital-lead"></textarea>
+        <p class="help">Liste <code>Gruppe:username</code>, durch Leerzeichen getrennt. Jede Gruppe muss oben in <code>STANDARD_GRUPPEN</code> stehen (exakte Schreibweise).</p>
+        <p class="error-msg"></p>
+      </div>
+
+      <div class="field" data-var="USER_QUOTA_DEFAULT">
+        <label for="f_USER_QUOTA_DEFAULT"><span class="varname">USER_QUOTA_DEFAULT</span> <span class="opt">Default: 250 MB</span></label>
+        <input type="text" id="f_USER_QUOTA_DEFAULT" value="250 MB">
+        <p class="help">Persönliche Quota pro User im occ-Format (<code>Zahl MB</code>, <code>Zahl GB</code> oder <code>none</code>). Klein halten, die Arbeit liegt in Gruppenordnern (Kapitel 02 Abschnitt 6).</p>
+        <p class="error-msg"></p>
+      </div>
+    </fieldset>
+
+    <fieldset id="block5">
+      <legend>Block 5: Mail (SMTP)</legend>
+      <p class="block-hint">Nur Verbindungsdaten und Absender. Das SMTP-Passwort gehört in eure Secret-Ablage (siehe Hinweis-Kasten oben und Kapitel 06).</p>
+
+      <div class="grid-2">
+        <div class="field" data-var="ADMIN_EMAIL">
+          <label for="f_ADMIN_EMAIL"><span class="varname">ADMIN_EMAIL</span> <span class="req">*</span> · Funktionsadresse</label>
+          <input type="text" id="f_ADMIN_EMAIL" placeholder="dev@wj-musterstadt.de">
+          <p class="help">Für Let's-Encrypt-Registrierung und ServerAdmin im vHost. Vereins-Funktionsadresse, keine persönliche.</p>
+          <p class="error-msg"></p>
+        </div>
+        <div class="field" data-var="SMTP_FROM">
+          <label for="f_SMTP_FROM"><span class="varname">SMTP_FROM</span> <span class="req">*</span> · Absenderadresse</label>
+          <input type="text" id="f_SMTP_FROM" placeholder="servername@wj-musterstadt.de">
+          <p class="help">Für System- und Flow-Mails. Konvention: Servername@Vereinsdomain.</p>
+          <p class="error-msg"></p>
+        </div>
+      </div>
+
+      <div class="field" data-var="SMTP_HOST">
+        <label for="f_SMTP_HOST"><span class="varname">SMTP_HOST</span> <span class="req">*</span> · SMTP-Server</label>
+        <input type="text" id="f_SMTP_HOST" placeholder="smtp.provider.de">
+        <p class="help">SMTP-Server eures Mail-Providers, ohne Protokoll.</p>
+        <p class="error-msg"></p>
+      </div>
+
+      <div class="grid-2">
+        <div class="field" data-var="SMTP_PORT">
+          <label for="f_SMTP_PORT"><span class="varname">SMTP_PORT</span> <span class="opt">Default: 465</span></label>
+          <select id="f_SMTP_PORT">
+            <option value="465" selected>465 (SSL)</option>
+            <option value="587">587 (STARTTLS)</option>
+          </select>
+          <p class="help">Je nach Provider. Andere Ports nur begründet, dann die conf von Hand anpassen. Hetzner-Cloud-Hinweis: ausgehend sind 25/465 für neue Accounts gesperrt, 587 ist offen (Kapitel 08, Abschnitt 1.3).</p>
+          <p class="error-msg"></p>
+        </div>
+        <div class="field" data-var="SMTP_SECURE">
+          <label for="f_SMTP_SECURE"><span class="varname">SMTP_SECURE</span> <span class="opt">Default: ssl</span></label>
+          <select id="f_SMTP_SECURE">
+            <option value="ssl" selected>ssl (zu Port 465)</option>
+            <option value="tls">tls (zu Port 587)</option>
+          </select>
+          <p class="help">Verschlüsselung passend zum Port. Paarung: 465/ssl oder 587/tls.</p>
+          <p class="warn-msg"></p>
+          <p class="error-msg"></p>
+        </div>
+      </div>
+
+      <div class="field" data-var="SMTP_USER">
+        <label for="f_SMTP_USER"><span class="varname">SMTP_USER</span> <span class="req">*</span> · SMTP-Login</label>
+        <input type="text" id="f_SMTP_USER" placeholder="häufig identisch mit SMTP_FROM">
+        <p class="help">Login-Name beim Mail-Provider.</p>
+        <p class="error-msg"></p>
+      </div>
+
+      <div class="field" data-var="SMTP_PASSWORD_KEY">
+        <label for="f_SMTP_PASSWORD_KEY"><span class="varname">SMTP_PASSWORD_KEY</span> <span class="opt">Default: KÜRZEL_SMTP_PASSWORD</span></label>
+        <input type="text" id="f_SMTP_PASSWORD_KEY" placeholder="wird aus dem Kürzel abgeleitet">
+        <p class="help">Nur der <strong>Name</strong> des Keys in eurer Secret-Ablage (Großbuchstaben, Ziffern, Unterstriche). Niemals das Passwort selbst eintragen.</p>
+        <p class="error-msg"></p>
+      </div>
+
+      <div class="derived">
+        <p class="d-title">Live abgeleitet</p>
+        <span class="chip">Secret-Key-Name: <b id="p_smtp_key">&hellip;</b></span>
+      </div>
+    </fieldset>
+
+    <fieldset id="block6">
+      <legend>Block 6: Betrieb</legend>
+      <p class="block-hint">Updates, Backups und der Schalter für die Flow-Schicht.</p>
+
+      <div class="field" data-var="UPDATE_ZEIT">
+        <label for="f_UPDATE_ZEIT"><span class="varname">UPDATE_ZEIT</span> <span class="opt">Default: 02:30</span></label>
+        <input type="text" id="f_UPDATE_ZEIT" value="02:30">
+        <p class="help">Startzeit des nächtlichen Autoupdate-Cronjobs (Format HH:MM, 24h). Außerhalb eurer Nutzungszeiten legen (Kapitel 06).</p>
+        <p class="error-msg"></p>
+      </div>
+
+      <div class="field" data-var="BACKUP_ZIEL">
+        <label for="f_BACKUP_ZIEL"><span class="varname">BACKUP_ZIEL</span> <span class="req">*</span> · Backup-Ziel</label>
+        <input type="text" id="f_BACKUP_ZIEL" placeholder="/var/backups/nextcloud">
+        <p class="help">Ziel des Backup-Trios (DB-Dump, Config, Daten; Kapitel 06). Absoluter Pfad oder Remote-Ziel (z. B. Storage Box via rsync/borg).</p>
+        <p class="error-msg"></p>
+      </div>
+
+      <div class="field" data-var="FLOW_ENABLED">
+        <label for="f_FLOW_ENABLED"><span class="varname">FLOW_ENABLED</span> <span class="opt">Default: nein</span></label>
+        <select id="f_FLOW_ENABLED">
+          <option value="nein" selected>nein (VO-freie Variante, Kapitel 04/05 entfallen)</option>
+          <option value="ja">ja (Flow-Schicht: n8n + VereinOnline-Anbindung)</option>
+        </select>
+        <p class="help">Schaltet die Flow-Schicht. Bei &bdquo;nein&ldquo; bleiben <code>FLOW_SUBDOMAIN</code> und <code>FLOW_DOMAIN</code> in der conf, werden aber von keinem Script benutzt. Bei &bdquo;ja&ldquo; füllt ihr zusätzlich Block 7 unten.</p>
+        <p class="error-msg"></p>
+      </div>
+    </fieldset>
+
+    <fieldset id="block7">
+      <legend>Block 7: Automatisierungen (Flow) · komplett optional</legend>
+      <p class="block-hint">Alle Felder optional, erst bei der Flow-Einrichtung nötig (Kapitel 05) und nur mit <code>FLOW_ENABLED="ja"</code> relevant. Die Werte speisen das Platzhalter-Ersetzen der n8n-Templates in <code>flows/</code> (Verzeichnis: <code>meta/flows-bestand-manifest.md</code>). Ihr könnt den Block jetzt leer lassen und die conf später ergänzen.</p>
+
+      <div class="field" data-var="VO_API_URL">
+        <label for="f_VO_API_URL"><span class="varname">VO_API_URL</span> <span class="opt">optional, erst bei Flow-Einrichtung nötig (Kapitel 05)</span></label>
+        <input type="text" id="f_VO_API_URL" placeholder="https://www.wj-musterstadt-verein.de/">
+        <p class="help">Prod-URL eurer VereinOnline-Instanz, inkl. Protokoll und Slash am Ende (bewusste Ausnahme von der Domain-Regel). Eure Custom-Domain, nicht www.vereinonline.org/… (Kapitel 04 Abschnitt 1.2).</p>
+        <p class="error-msg"></p>
+      </div>
+
+      <div class="grid-2">
+        <div class="field" data-var="NC_BOT_USER">
+          <label for="f_NC_BOT_USER"><span class="varname">NC_BOT_USER</span> <span class="opt">optional, erst bei Flow-Einrichtung nötig (Kapitel 05)</span></label>
+          <input type="text" id="f_NC_BOT_USER" placeholder="wjms-bot">
+          <p class="help">Nextcloud-Username eures Bot-Users (Kapitel 03/05).</p>
+          <p class="error-msg"></p>
+        </div>
+        <div class="field" data-var="TALK_ZIEL_TOKEN">
+          <label for="f_TALK_ZIEL_TOKEN"><span class="varname">TALK_ZIEL_TOKEN</span> <span class="opt">optional, erst bei Flow-Einrichtung nötig (Kapitel 05)</span></label>
+          <input type="text" id="f_TALK_ZIEL_TOKEN" placeholder="leer lassen, bis der Raum existiert">
+          <p class="help">Raum-Token des Talk-Ziel-Raums: ihr findet ihn in der Raum-URL <code>/call/&lt;token&gt;</code>. Der Bot-User muss Raum-Mitglied sein. Ein Raum-Token, kein Passwort und kein Secret.</p>
+          <p class="error-msg"></p>
+        </div>
+      </div>
+
+      <div class="field" data-var="CORS_ALLOWLIST">
+        <label for="f_CORS_ALLOWLIST"><span class="varname">CORS_ALLOWLIST</span> <span class="opt">optional, erst bei Flow-Einrichtung nötig (Kapitel 05)</span></label>
+        <input type="text" id="f_CORS_ALLOWLIST" placeholder="https://wj-musterstadt.de,https://www.wj-musterstadt-verein.de">
+        <p class="help">Origin-Liste eurer Website-Domains für die Webhook-Flows, inkl. Protokoll, komma-getrennt ohne Leerzeichen (bewusste Ausnahme von der Leerzeichen-Listen-Konvention).</p>
+        <p class="error-msg"></p>
+      </div>
+
+      <div class="grid-2">
+        <div class="field" data-var="VO_INTERESSENTEN_GRUPPE_ID">
+          <label for="f_VO_INTERESSENTEN_GRUPPE_ID"><span class="varname">VO_INTERESSENTEN_GRUPPE_ID</span> <span class="opt">optional, erst bei Flow-Einrichtung nötig (Kapitel 05)</span></label>
+          <input type="text" id="f_VO_INTERESSENTEN_GRUPPE_ID" placeholder="1234">
+          <p class="help">Numerische VO-Gruppen-ID eurer Website-Interessenten-Gruppe (VO-Gruppenverwaltung).</p>
+          <p class="error-msg"></p>
+        </div>
+        <div class="field" data-var="VO_NEWSLETTER_GRUPPE_ID">
+          <label for="f_VO_NEWSLETTER_GRUPPE_ID"><span class="varname">VO_NEWSLETTER_GRUPPE_ID</span> <span class="opt">optional, erst bei Flow-Einrichtung nötig (Kapitel 05)</span></label>
+          <input type="text" id="f_VO_NEWSLETTER_GRUPPE_ID" placeholder="1235">
+          <p class="help">Numerische VO-Gruppen-ID eurer Newsletter-Gruppe.</p>
+          <p class="error-msg"></p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field" data-var="KONTAKT_EMAIL">
+          <label for="f_KONTAKT_EMAIL"><span class="varname">KONTAKT_EMAIL</span> <span class="opt">optional, erst bei Flow-Einrichtung nötig (Kapitel 05)</span></label>
+          <input type="text" id="f_KONTAKT_EMAIL" placeholder="kontakt@wj-musterstadt.de">
+          <p class="help">Funktionsadresse eures Vorstands für Kontaktanfragen (Flow 08).</p>
+          <p class="error-msg"></p>
+        </div>
+        <div class="field" data-var="DIGITAL_EMAIL">
+          <label for="f_DIGITAL_EMAIL"><span class="varname">DIGITAL_EMAIL</span> <span class="opt">optional, erst bei Flow-Einrichtung nötig (Kapitel 05)</span></label>
+          <input type="text" id="f_DIGITAL_EMAIL" placeholder="digital@wj-musterstadt.de">
+          <p class="help">Funktionsadresse eures Digital-Ressorts (Flows 02 und 08).</p>
+          <p class="error-msg"></p>
+        </div>
+      </div>
+
+      <div class="field" data-var="STADT">
+        <label for="f_STADT"><span class="varname">STADT</span> <span class="opt">optional, erst bei Flow-Einrichtung nötig (Kapitel 05)</span></label>
+        <input type="text" id="f_STADT" placeholder="Musterstadt">
+        <p class="help">Stadt/Region für die Presse-Keywords (nur Flow 13, im Regex).</p>
+        <p class="error-msg"></p>
+      </div>
+    </fieldset>
+
+    <div id="error-summary">
+      <h3>Die conf ist noch nicht vollständig</h3>
+      <ul id="error-list"></ul>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="primary" id="btn-download">kreis.conf herunterladen</button>
+      <button type="button" class="secondary" id="btn-copy">In Zwischenablage kopieren</button>
+      <span id="status-msg"></span>
+    </div>
+
+    <details class="preview" id="preview-details">
+      <summary>Vorschau der erzeugten kreis.conf</summary>
+      <pre id="preview-pre"></pre>
+    </details>
+
+  </form>
+
+  <section style="margin-top:3rem;">
+    <h2>Und danach?</h2>
+    <p>Die Datei als <code>kreis.conf</code> neben die Scripts des Standards auf den Server legen und mit <code>chmod 600 kreis.conf</code> absichern. Alle Scripts lesen nur diese eine Datei (<code>source kreis.conf</code>). Der weitere Weg steht im Rollout-Runbook (Kapitel 07); Secrets-Handling und Betrieb in Kapitel 06.</p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    WJ-Kreis-Digital-Standard · Konfigurations-Generator · läuft lokal im Browser, überträgt keine Daten · Contract: meta/variablen-schema.md
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  // ---------- Helpers ----------
+  function $(id) { return document.getElementById(id); }
+  function val(name) { return $("f_" + name) ? $("f_" + name).value.trim() : ""; }
+  function fieldBox(name) { return document.querySelector('.field[data-var="' + name + '"]'); }
+
+  var RX = {
+    kuerzel: /^[a-z0-9]{2,10}$/,
+    slug: /^[a-z0-9-]{3,20}$/,
+    servername: /^[a-z0-9-]{2,20}$/,
+    subdomain: /^[a-z0-9-]{1,30}$/,
+    domain: /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/,
+    ipv4: /^(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}$/,
+    ipv6: /^[0-9a-fA-F:]{2,45}$/,
+    sshUser: /^[a-z_][a-z0-9_-]{0,31}$/,
+    ncAdmin: /^[a-zA-Z0-9_.-]{2,64}$/,
+    email: /^[^\s@"]+@[^\s@"]+\.[^\s@"]+$/,
+    username: /^[a-zA-Z0-9_.-]+$/,
+    gruppe: /^[A-Za-z0-9_-]+$/,
+    quota: /^(\d+\s?(MB|GB)|none)$/,
+    uhrzeit: /^([01]\d|2[0-3]):[0-5]\d$/,
+    secretKey: /^[A-Z0-9_]+$/
+  };
+
+  function domainError(v) {
+    if (v.indexOf("://") !== -1) return "Ohne Protokoll eintragen (kein https://).";
+    if (v.slice(-1) === "/") return "Ohne Slash am Ende.";
+    if (v !== v.toLowerCase()) return "Nur Kleinbuchstaben.";
+    if (v.indexOf(".") === -1) return "Mindestens ein Punkt (z. B. wj-musterstadt.de).";
+    if (!RX.domain.test(v)) return "Keine gültige Domain (nur Kleinbuchstaben, Ziffern, Bindestriche, Punkte).";
+    return "";
+  }
+
+  function hasBadChars(v) {
+    return v.indexOf('"') !== -1 || v.indexOf("\\") !== -1 || v.indexOf("$") !== -1 || v.indexOf("<") !== -1 || v.indexOf(">") !== -1;
+  }
+
+  // ---------- Derived values ----------
+  function derivedSlug() {
+    var explicit = val("INSTANZ_SLUG");
+    if (explicit) return explicit;
+    var k = val("KREIS_KUERZEL");
+    return k ? k + "cloud" : "";
+  }
+  function derivedDomain(subVar, overrideVar) {
+    var o = val(overrideVar);
+    if (o) return o;
+    var sub = val(subVar), base = val("BASIS_DOMAIN");
+    return (sub && base) ? sub + "." + base : "";
+  }
+  function derivedSmtpKey() {
+    var explicit = val("SMTP_PASSWORD_KEY");
+    if (explicit) return explicit;
+    var k = val("KREIS_KUERZEL");
+    return k ? k.toUpperCase() + "_SMTP_PASSWORD" : "";
+  }
+
+  // ---------- Validators (return "" if ok, else message) ----------
+  var validators = {
+    KREIS_NAME: function (v) {
+      if (!v) return "Pflichtfeld: voller Kreisname.";
+      if (hasBadChars(v)) return "Keine Anführungszeichen, Spitzklammern, $ oder Backslash.";
+      return "";
+    },
+    KREIS_KUERZEL: function (v) {
+      if (!v) return "Pflichtfeld: Kurzkürzel.";
+      if (/[äöüÄÖÜß]/.test(v)) return "Keine Umlaute, klein schreiben (aus ü wird ue).";
+      if (v !== v.toLowerCase()) return "Nur Kleinbuchstaben.";
+      if (!RX.kuerzel.test(v)) return "2 bis 10 Zeichen, nur Kleinbuchstaben und Ziffern.";
+      return "";
+    },
+    INSTANZ_SLUG: function (v) {
+      if (!v) return "";
+      if (!RX.slug.test(v)) return "3 bis 20 Zeichen, nur Kleinbuchstaben, Ziffern, Bindestriche.";
+      return "";
+    },
+    SERVER_NAME: function (v) {
+      if (!v) return "Pflichtfeld: interner Servername.";
+      if (!RX.servername.test(v)) return "2 bis 20 Zeichen, nur Kleinbuchstaben, Ziffern, Bindestriche.";
+      return "";
+    },
+    BASIS_DOMAIN: function (v) {
+      if (!v) return "Pflichtfeld: Basis-Domain.";
+      return domainError(v);
+    },
+    CLOUD_SUBDOMAIN: function (v) {
+      if (!v) return "Label darf nicht leer sein (Default: cloud).";
+      if (!RX.subdomain.test(v)) return "Nur Kleinbuchstaben, Ziffern, Bindestriche (max. 30 Zeichen).";
+      return "";
+    },
+    OFFICE_SUBDOMAIN: function (v) {
+      if (!v) return "Label darf nicht leer sein (Default: office).";
+      if (!RX.subdomain.test(v)) return "Nur Kleinbuchstaben, Ziffern, Bindestriche (max. 30 Zeichen).";
+      return "";
+    },
+    FLOW_SUBDOMAIN: function (v) {
+      if (!v) return "Label darf nicht leer sein (Default: flow).";
+      if (!RX.subdomain.test(v)) return "Nur Kleinbuchstaben, Ziffern, Bindestriche (max. 30 Zeichen).";
+      return "";
+    },
+    NC_DOMAIN: function (v) { return v ? domainError(v) : ""; },
+    OFFICE_DOMAIN: function (v) { return v ? domainError(v) : ""; },
+    FLOW_DOMAIN: function (v) { return v ? domainError(v) : ""; },
+    SERVER_IP: function (v) {
+      if (!v) return "Pflichtfeld: Public IP.";
+      if (RX.ipv4.test(v)) return "";
+      if (v.indexOf(":") !== -1 && RX.ipv6.test(v)) return "";
+      return "Keine gültige IPv4 oder IPv6.";
+    },
+    SSH_USER: function (v) {
+      if (!v) return "Pflichtfeld: SSH-Admin-User.";
+      if (!RX.sshUser.test(v)) return "Kleinbuchstabe oder _ am Anfang, dann Kleinbuchstaben, Ziffern, _ oder - (max. 32 Zeichen).";
+      return "";
+    },
+    NC_LOCAL_PORT: function (v) {
+      if (!v) return "Port darf nicht leer sein (Default: 8085).";
+      var n = Number(v);
+      if (!/^\d+$/.test(v) || n < 1024 || n > 65535) return "Ganzzahl zwischen 1024 und 65535.";
+      return "";
+    },
+    NC_ADMIN_USER: function (v) {
+      if (!v) return "Darf nicht leer sein (Default: admin).";
+      if (!RX.ncAdmin.test(v)) return "2 bis 64 Zeichen: Buchstaben, Ziffern, Punkt, Unterstrich, Bindestrich.";
+      return "";
+    },
+    INITIAL_ADMIN_USERS: function (v) {
+      if (!v) return "Pflichtfeld: mindestens ein Admin-Account.";
+      var parts = v.split(/\s+/);
+      for (var i = 0; i < parts.length; i++) {
+        var seg = parts[i].split(":");
+        if (seg.length !== 2) return "Eintrag " + (i + 1) + ": Format username:mailadresse (Doppelpunkt als Trenner).";
+        if (!RX.username.test(seg[0])) return "Eintrag " + (i + 1) + ": Username nur Buchstaben, Ziffern, Punkt, Unterstrich, Bindestrich.";
+        if (!RX.email.test(seg[1])) return "Eintrag " + (i + 1) + ": keine gültige Mailadresse.";
+      }
+      return "";
+    },
+    STANDARD_GRUPPEN: function (v) {
+      if (!v) return "Gruppenliste darf nicht leer sein.";
+      var parts = v.split(/\s+/), seen = {};
+      for (var i = 0; i < parts.length; i++) {
+        if (!RX.gruppe.test(parts[i])) return "Gruppe „" + parts[i] + "“: nur Buchstaben, Ziffern, Unterstrich, Bindestrich (keine Umlaute, kein Leerzeichen im Namen).";
+        if (seen[parts[i]]) return "Gruppe „" + parts[i] + "“ kommt doppelt vor.";
+        seen[parts[i]] = true;
+      }
+      return "";
+    },
+    GRUPPEN_LEADS: function (v) {
+      if (!v) return "Pflichtfeld: mindestens ein Lead (z. B. Vorstand:sprecher-user).";
+      var gruppen = {};
+      val("STANDARD_GRUPPEN").split(/\s+/).forEach(function (g) { if (g) gruppen[g] = true; });
+      var parts = v.split(/\s+/);
+      for (var i = 0; i < parts.length; i++) {
+        var seg = parts[i].split(":");
+        if (seg.length !== 2) return "Eintrag " + (i + 1) + ": Format Gruppe:username (Doppelpunkt als Trenner).";
+        if (!gruppen[seg[0]]) return "Gruppe „" + seg[0] + "“ steht nicht in STANDARD_GRUPPEN (exakte Schreibweise prüfen oder Gruppe dort ergänzen).";
+        if (!RX.username.test(seg[1])) return "Eintrag " + (i + 1) + ": Username nur Buchstaben, Ziffern, Punkt, Unterstrich, Bindestrich.";
+      }
+      return "";
+    },
+    USER_QUOTA_DEFAULT: function (v) {
+      if (!v) return "Darf nicht leer sein (Default: 250 MB).";
+      if (!RX.quota.test(v)) return "occ-Format: z. B. „250 MB“, „2 GB“ oder „none“.";
+      return "";
+    },
+    ADMIN_EMAIL: function (v) {
+      if (!v) return "Pflichtfeld: Funktionsadresse.";
+      if (!RX.email.test(v)) return "Keine gültige Mailadresse.";
+      return "";
+    },
+    SMTP_FROM: function (v) {
+      if (!v) return "Pflichtfeld: Absenderadresse.";
+      if (!RX.email.test(v)) return "Keine gültige Mailadresse.";
+      return "";
+    },
+    SMTP_HOST: function (v) {
+      if (!v) return "Pflichtfeld: SMTP-Server.";
+      return domainError(v);
+    },
+    SMTP_PORT: function () { return ""; },
+    SMTP_SECURE: function () { return ""; },
+    SMTP_USER: function (v) {
+      if (!v) return "Pflichtfeld: SMTP-Login.";
+      if (hasBadChars(v)) return "Keine Anführungszeichen, Spitzklammern, $ oder Backslash.";
+      return "";
+    },
+    SMTP_PASSWORD_KEY: function (v) {
+      if (!v) return "";
+      if (!RX.secretKey.test(v)) return "Nur Großbuchstaben, Ziffern und Unterstriche. Hier gehört der KEY-NAME hin, nie ein Passwort.";
+      return "";
+    },
+    UPDATE_ZEIT: function (v) {
+      if (!v) return "Darf nicht leer sein (Default: 02:30).";
+      if (!RX.uhrzeit.test(v)) return "Format HH:MM (24h), z. B. 02:30.";
+      return "";
+    },
+    BACKUP_ZIEL: function (v) {
+      if (!v) return "Pflichtfeld: Backup-Ziel.";
+      if (v.indexOf("<") !== -1 || v.indexOf('"') !== -1) return "Keine Spitzklammern oder Anführungszeichen; echten Pfad oder echtes Remote-Ziel eintragen.";
+      return "";
+    },
+    FLOW_ENABLED: function () { return ""; },
+    VO_API_URL: function (v) {
+      if (!v) return "";
+      if (v.indexOf("https://") !== 0) return "Volle URL mit https:// am Anfang (bewusste Ausnahme von der Domain-Regel).";
+      if (v.slice(-1) !== "/") return "Mit Slash am Ende eintragen (die Flows haengen Pfade direkt an).";
+      if (v.indexOf("vereinonline.org") !== -1) return "Eure Custom-Domain eintragen, nicht www.vereinonline.org/… (Kapitel 04 Abschnitt 1.2).";
+      return "";
+    },
+    NC_BOT_USER: function (v) {
+      if (!v) return "";
+      if (!RX.ncAdmin.test(v)) return "2 bis 64 Zeichen: Buchstaben, Ziffern, Punkt, Unterstrich, Bindestrich.";
+      return "";
+    },
+    TALK_ZIEL_TOKEN: function (v) {
+      if (!v) return "";
+      if (!/^[a-zA-Z0-9]{4,64}$/.test(v)) return "Nur der Raum-Token aus der Raum-URL /call/<token> (Buchstaben und Ziffern), keine ganze URL.";
+      return "";
+    },
+    CORS_ALLOWLIST: function (v) {
+      if (!v) return "";
+      if (/\s/.test(v)) return "Komma-getrennt ohne Leerzeichen.";
+      var parts = v.split(",");
+      for (var i = 0; i < parts.length; i++) {
+        if (parts[i].indexOf("https://") !== 0 && parts[i].indexOf("http://") !== 0) return "Origin " + (i + 1) + ": inkl. Protokoll eintragen (https://…).";
+        if (parts[i].slice(-1) === "/") return "Origin " + (i + 1) + ": ohne Slash am Ende.";
+      }
+      return "";
+    },
+    VO_INTERESSENTEN_GRUPPE_ID: function (v) {
+      if (!v) return "";
+      if (!/^\d+$/.test(v)) return "Nur die numerische Gruppen-ID aus der VO-Gruppenverwaltung.";
+      return "";
+    },
+    VO_NEWSLETTER_GRUPPE_ID: function (v) {
+      if (!v) return "";
+      if (!/^\d+$/.test(v)) return "Nur die numerische Gruppen-ID aus der VO-Gruppenverwaltung.";
+      return "";
+    },
+    KONTAKT_EMAIL: function (v) {
+      if (!v) return "";
+      if (!RX.email.test(v)) return "Keine gültige Mailadresse.";
+      return "";
+    },
+    DIGITAL_EMAIL: function (v) {
+      if (!v) return "";
+      if (!RX.email.test(v)) return "Keine gültige Mailadresse.";
+      return "";
+    },
+    STADT: function (v) {
+      if (!v) return "";
+      if (hasBadChars(v)) return "Keine Anführungszeichen, Spitzklammern, $ oder Backslash.";
+      return "";
+    }
+  };
+
+  var LABELS = {
+    KREIS_NAME: "Kreisname", KREIS_KUERZEL: "Kreis-Kürzel", INSTANZ_SLUG: "Instanz-Slug",
+    SERVER_NAME: "Servername", BASIS_DOMAIN: "Basis-Domain", CLOUD_SUBDOMAIN: "Cloud-Subdomain",
+    OFFICE_SUBDOMAIN: "Office-Subdomain", FLOW_SUBDOMAIN: "Flow-Subdomain",
+    NC_DOMAIN: "Nextcloud-Domain", OFFICE_DOMAIN: "Office-Domain", FLOW_DOMAIN: "Flow-Domain",
+    SERVER_IP: "Server-IP", SSH_USER: "SSH-User", NC_LOCAL_PORT: "Nextcloud-Localhost-Port",
+    NC_ADMIN_USER: "NC-Admin-User", INITIAL_ADMIN_USERS: "Initiale Admin-Accounts",
+    STANDARD_GRUPPEN: "Standard-Gruppen", GRUPPEN_LEADS: "Gruppen-Leads",
+    USER_QUOTA_DEFAULT: "User-Quota", ADMIN_EMAIL: "Admin-Mailadresse", SMTP_FROM: "SMTP-Absender",
+    SMTP_HOST: "SMTP-Server", SMTP_PORT: "SMTP-Port", SMTP_SECURE: "SMTP-Verschlüsselung",
+    SMTP_USER: "SMTP-Login", SMTP_PASSWORD_KEY: "SMTP-Passwort-Key-Name",
+    UPDATE_ZEIT: "Update-Zeit", BACKUP_ZIEL: "Backup-Ziel", FLOW_ENABLED: "Flow-Schalter",
+    VO_API_URL: "VereinOnline-API-URL", NC_BOT_USER: "Nextcloud-Bot-User",
+    TALK_ZIEL_TOKEN: "Talk-Ziel-Raum-Token", CORS_ALLOWLIST: "CORS-Allowlist",
+    VO_INTERESSENTEN_GRUPPE_ID: "VO-Interessenten-Gruppen-ID",
+    VO_NEWSLETTER_GRUPPE_ID: "VO-Newsletter-Gruppen-ID",
+    KONTAKT_EMAIL: "Kontakt-Funktionsadresse", DIGITAL_EMAIL: "Digital-Funktionsadresse",
+    STADT: "Stadt/Region (Presse)"
+  };
+
+  var ALL_VARS = Object.keys(validators);
+
+  // ---------- Field-level validation ----------
+  function validateField(name) {
+    var box = fieldBox(name);
+    if (!box) return "";
+    var msg = validators[name](val(name));
+    box.classList.toggle("invalid", !!msg);
+    var em = box.querySelector(".error-msg");
+    if (em) em.textContent = msg;
+    return msg;
+  }
+
+  function checkSmtpPairing() {
+    var box = fieldBox("SMTP_SECURE");
+    var wm = box.querySelector(".warn-msg");
+    var port = val("SMTP_PORT"), sec = val("SMTP_SECURE");
+    var mismatch = (port === "465" && sec !== "ssl") || (port === "587" && sec !== "tls");
+    box.classList.toggle("warned", mismatch);
+    if (wm) wm.textContent = mismatch ? "Ungewöhnliche Paarung: üblich sind 465/ssl oder 587/tls." : "";
+  }
+
+  function validateAll() {
+    var errors = [];
+    ALL_VARS.forEach(function (name) {
+      var msg = validateField(name);
+      if (msg) errors.push({ name: name, msg: msg });
+    });
+    checkSmtpPairing();
+    return errors;
+  }
+
+  function showErrorSummary(errors) {
+    var box = $("error-summary"), list = $("error-list");
+    list.innerHTML = "";
+    if (!errors.length) { box.classList.remove("visible"); return; }
+    errors.forEach(function (e) {
+      var li = document.createElement("li");
+      var strong = document.createElement("strong");
+      strong.textContent = LABELS[e.name] + " (" + e.name + "): ";
+      li.appendChild(strong);
+      li.appendChild(document.createTextNode(e.msg));
+      list.appendChild(li);
+    });
+    box.classList.add("visible");
+    box.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+
+  // ---------- Live previews ----------
+  function refreshPreviews() {
+    var slug = derivedSlug();
+    $("p_slug").textContent = slug || "…";
+    $("p_srv").textContent = slug ? "/srv/" + slug : "…";
+    $("p_nc_domain").textContent = derivedDomain("CLOUD_SUBDOMAIN", "NC_DOMAIN") || "…";
+    $("p_office_domain").textContent = derivedDomain("OFFICE_SUBDOMAIN", "OFFICE_DOMAIN") || "…";
+    $("p_flow_domain").textContent = derivedDomain("FLOW_SUBDOMAIN", "FLOW_DOMAIN") || "…";
+    $("p_smtp_key").textContent = derivedSmtpKey() || "…";
+    if ($("preview-details").open) $("preview-pre").textContent = buildConf();
+  }
+
+  // ---------- Conf generation (format: scripts/kreis.conf.example) ----------
+  function q(name) { return '"' + val(name) + '"'; }
+
+  function normalizeList(name) {
+    return val(name).split(/\s+/).filter(Boolean).join(" ");
+  }
+
+  function buildConf() {
+    var heute = new Date().toISOString().slice(0, 10);
+    var L = [];
+    function add(s) { L.push(s); }
+
+    add("# ============================================================================");
+    add("# kreis.conf - Zentrale Kreis-Konfiguration (WJ-Kreis-Digital-Standard)");
+    add("# ============================================================================");
+    add("# Generiert am " + heute + " mit konfigurator.html.");
+    add("# Auf dem Server absichern: chmod 600 kreis.conf");
+    add("# Alle Scripts des Standards lesen NUR diese Datei (source kreis.conf).");
+    add("# Schema und Validierungsregeln: meta/variablen-schema.md (Contract, Namen");
+    add("# muessen exakt uebereinstimmen).");
+    add("#");
+    add("# EISERNE REGEL: In diese Datei gehoeren KEINE Passwoerter und Tokens.");
+    add("# Secrets entstehen serverseitig (.env via openssl rand, chmod 600) oder");
+    add("# liegen in eurer Secret-Ablage (siehe Block MAIL und Kapitel 06).");
+    add("# ============================================================================");
+    add("");
+    add("");
+    add("# ----------------------------------------------------------------------------");
+    add("# BLOCK 1: IDENTITAET");
+    add("# ----------------------------------------------------------------------------");
+    add("");
+    add("# Voller Name eures Kreises. Taucht in Script-Headern, Doku und UI-Texten auf.");
+    add("KREIS_NAME=" + q("KREIS_NAME"));
+    add("");
+    add("# Kurzkuerzel des Kreises: nur Kleinbuchstaben und Ziffern, 2 bis 10 Zeichen.");
+    add("# Wird fuer Slugs, Credential-Namen und abgeleitete Namen benutzt.");
+    add("KREIS_KUERZEL=" + q("KREIS_KUERZEL"));
+    add("");
+    add("# Kurzname der Nextcloud-Instanz. Leitet Compose-Projektname, Containernamen,");
+    add("# vHost-Dateien, Logs und /srv-Verzeichnis ab.");
+    if (val("INSTANZ_SLUG")) {
+      add("INSTANZ_SLUG=" + q("INSTANZ_SLUG"));
+    } else {
+      add('INSTANZ_SLUG="${KREIS_KUERZEL}cloud"');
+    }
+    add("");
+    add("# Interner Name eures Servers (Doku-Konvention, Script-Header, Credential-Namen).");
+    add("SERVER_NAME=" + q("SERVER_NAME"));
+    add("");
+    add("");
+    add("# ----------------------------------------------------------------------------");
+    add("# BLOCK 2: DOMAINS");
+    add("# ----------------------------------------------------------------------------");
+    add("# Alle Domains OHNE Protokoll (kein https://) und ohne Slash am Ende.");
+    add("");
+    add("# Basis-Domain, unter der die Betriebs-Subdomains laufen.");
+    add("BASIS_DOMAIN=" + q("BASIS_DOMAIN"));
+    add("");
+    add("# Subdomain-Labels. Ergeben LABEL.BASIS_DOMAIN.");
+    add("CLOUD_SUBDOMAIN=" + q("CLOUD_SUBDOMAIN"));
+    add("OFFICE_SUBDOMAIN=" + q("OFFICE_SUBDOMAIN"));
+    add("FLOW_SUBDOMAIN=" + q("FLOW_SUBDOMAIN"));
+    add("");
+    add("# Abgeleitete volle Domains. Nicht anfassen, ausser euer Zuschnitt weicht");
+    add("# bewusst ab (z. B. Nextcloud auf eigener Zweitdomain).");
+    add(val("NC_DOMAIN") ? "NC_DOMAIN=" + q("NC_DOMAIN") : 'NC_DOMAIN="${CLOUD_SUBDOMAIN}.${BASIS_DOMAIN}"');
+    add(val("OFFICE_DOMAIN") ? "OFFICE_DOMAIN=" + q("OFFICE_DOMAIN") : 'OFFICE_DOMAIN="${OFFICE_SUBDOMAIN}.${BASIS_DOMAIN}"');
+    add(val("FLOW_DOMAIN") ? "FLOW_DOMAIN=" + q("FLOW_DOMAIN") : 'FLOW_DOMAIN="${FLOW_SUBDOMAIN}.${BASIS_DOMAIN}"');
+    add("");
+    add("");
+    add("# ----------------------------------------------------------------------------");
+    add("# BLOCK 3: SERVER UND SSH");
+    add("# ----------------------------------------------------------------------------");
+    add("");
+    add("# Public IP eures Servers (DNS-A-Records, Rollout-Runbook Kapitel 07).");
+    add("SERVER_IP=" + q("SERVER_IP"));
+    add("");
+    add("# Admin-Login auf dem Server (SSH, Key-only). Sudoers-Regel aus Kapitel 06");
+    add("# (NOPASSWD nur fuer occ und updater.phar) muss auf diesen User zeigen.");
+    add("SSH_USER=" + q("SSH_USER"));
+    add("");
+    add("# Localhost-Port des Nextcloud-Containers hinter dem Apache-Proxy.");
+    add("NC_LOCAL_PORT=" + q("NC_LOCAL_PORT"));
+    add("");
+    add("");
+    add("# ----------------------------------------------------------------------------");
+    add("# BLOCK 4: NEXTCLOUD-KONTEN UND GRUPPEN");
+    add("# ----------------------------------------------------------------------------");
+    add("");
+    add("# Technischer Nextcloud-Admin-Account. Passwort entsteht serverseitig in der");
+    add("# .env (bootstrap.sh, openssl rand), NIE hier eintragen.");
+    add("NC_ADMIN_USER=" + q("NC_ADMIN_USER"));
+    add("");
+    add("# Initiale Admin-Accounts als Liste \"username:mailadresse\", Leerzeichen-getrennt.");
+    add('INITIAL_ADMIN_USERS="' + normalizeList("INITIAL_ADMIN_USERS") + '"');
+    add("");
+    add("# Sprecher und Ressort-Leads als Liste \"Gruppe:username\", Leerzeichen-getrennt.");
+    add("# Gruppennamen exakt wie in STANDARD_GRUPPEN.");
+    add('GRUPPEN_LEADS="' + normalizeList("GRUPPEN_LEADS") + '"');
+    add("");
+    add("# Kern-Gruppenset des Standards (Kapitel 02 Abschnitt 4).");
+    add('STANDARD_GRUPPEN="' + normalizeList("STANDARD_GRUPPEN") + '"');
+    add("");
+    add("# Persoenliche Speicher-Quota pro User (Arbeit liegt in Gruppenordnern).");
+    add("USER_QUOTA_DEFAULT=" + q("USER_QUOTA_DEFAULT"));
+    add("");
+    add("");
+    add("# ----------------------------------------------------------------------------");
+    add("# BLOCK 5: MAIL (SMTP)");
+    add("# ----------------------------------------------------------------------------");
+    add("# NUR Verbindungsdaten und Absender. Das SMTP-Passwort gehoert NICHT hierher:");
+    add("# es liegt in eurer Secret-Ablage (Kapitel 06, Secrets-Register) und wird");
+    add("# beim Setup Key-fuer-Key ohne Ausgabe uebernommen (post-install.sh-Muster).");
+    add("");
+    add("# Funktionsadresse fuer Let's-Encrypt-Registrierung und ServerAdmin.");
+    add("ADMIN_EMAIL=" + q("ADMIN_EMAIL"));
+    add("");
+    add("# Absenderadresse fuer System- und Flow-Mails.");
+    add("SMTP_FROM=" + q("SMTP_FROM"));
+    add("");
+    add("# SMTP-Server eures Mail-Providers, ohne Protokoll.");
+    add("SMTP_HOST=" + q("SMTP_HOST"));
+    add("");
+    add("# SMTP-Port und Verschluesselung: 465/ssl oder 587/tls.");
+    add("SMTP_PORT=" + q("SMTP_PORT"));
+    add("SMTP_SECURE=" + q("SMTP_SECURE"));
+    add("");
+    add("# SMTP-Login-Name (haeufig identisch mit SMTP_FROM).");
+    add("SMTP_USER=" + q("SMTP_USER"));
+    add("");
+    add("# Key-Name des SMTP-Passworts in eurer Secret-Ablage (nur der NAME, nie der Wert).");
+    add('SMTP_PASSWORD_KEY="' + derivedSmtpKey() + '"');
+    add("");
+    add("");
+    add("# ----------------------------------------------------------------------------");
+    add("# BLOCK 6: BETRIEB");
+    add("# ----------------------------------------------------------------------------");
+    add("");
+    add("# Uhrzeit des naechtlichen Autoupdate-Laufs (Format HH:MM, 24h).");
+    add("UPDATE_ZEIT=" + q("UPDATE_ZEIT"));
+    add("");
+    add("# Ziel des Backup-Trios (DB-Dump, Config, Daten; Kapitel 06).");
+    add("BACKUP_ZIEL=" + q("BACKUP_ZIEL"));
+    add("");
+    add("# Flow-Schicht (n8n + VereinOnline-Anbindung) aktiv? \"ja\" oder \"nein\".");
+    add("# \"nein\" = VO-freie Variante: Kapitel 04/05 und Flow-Variablen entfallen.");
+    add("FLOW_ENABLED=" + q("FLOW_ENABLED"));
+    add("");
+    add("");
+    add("# ----------------------------------------------------------------------------");
+    add("# BLOCK 7: AUTOMATISIERUNGEN (FLOW)");
+    add("# ----------------------------------------------------------------------------");
+    add("# Alle Werte optional; erst bei der Flow-Einrichtung noetig (Kapitel 05) und");
+    add("# nur mit FLOW_ENABLED=\"ja\" relevant. Sie speisen das Platzhalter-Ersetzen");
+    add("# der n8n-Templates in flows/ (Verzeichnis: meta/flows-bestand-manifest.md).");
+    add("# Leere Werte spaeter nachtragen.");
+    add("");
+    add("# Prod-URL eurer VereinOnline-Instanz, INKL. Protokoll und Slash am Ende");
+    add("# (Custom-Domain, NICHT www.vereinonline.org; Kapitel 04 Abschnitt 1.2).");
+    add("VO_API_URL=" + q("VO_API_URL"));
+    add("");
+    add("# Nextcloud-Username eures Bot-Users (Kapitel 03/05).");
+    add("NC_BOT_USER=" + q("NC_BOT_USER"));
+    add("");
+    add("# Raum-Token des Talk-Ziel-Raums (aus der Raum-URL /call/<token>; der");
+    add("# Bot-User muss Raum-Mitglied sein). Raum-Token, kein Passwort/Secret.");
+    add("TALK_ZIEL_TOKEN=" + q("TALK_ZIEL_TOKEN"));
+    add("");
+    add("# Origin-Liste eurer Website-Domains INKL. Protokoll, KOMMA-getrennt.");
+    add("CORS_ALLOWLIST=" + q("CORS_ALLOWLIST"));
+    add("");
+    add("# Numerische VO-Gruppen-IDs aus der VO-Gruppenverwaltung.");
+    add("VO_INTERESSENTEN_GRUPPE_ID=" + q("VO_INTERESSENTEN_GRUPPE_ID"));
+    add("VO_NEWSLETTER_GRUPPE_ID=" + q("VO_NEWSLETTER_GRUPPE_ID"));
+    add("");
+    add("# Funktionsadresse eures Vorstands fuer Kontaktanfragen (Flow 08).");
+    add("KONTAKT_EMAIL=" + q("KONTAKT_EMAIL"));
+    add("");
+    add("# Funktionsadresse eures Digital-Ressorts (Flows 02 und 08).");
+    add("DIGITAL_EMAIL=" + q("DIGITAL_EMAIL"));
+    add("");
+    add("# Stadt/Region fuer die Presse-Keywords (nur Flow 13, im Regex).");
+    add("STADT=" + q("STADT"));
+    add("");
+    return L.join("\n");
+  }
+
+  // ---------- Actions ----------
+  function setStatus(msg, ok) {
+    var el = $("status-msg");
+    el.textContent = msg;
+    el.className = ok ? "ok" : "fail";
+    if (msg) setTimeout(function () { if (el.textContent === msg) { el.textContent = ""; el.className = ""; } }, 6000);
+  }
+
+  function gate() {
+    var errors = validateAll();
+    showErrorSummary(errors);
+    if (errors.length) {
+      setStatus(errors.length + " Feld(er) noch offen oder ungültig.", false);
+      return null;
+    }
+    return buildConf();
+  }
+
+  $("btn-download").addEventListener("click", function () {
+    var conf = gate();
+    if (conf === null) return;
+    var blob = new Blob([conf], { type: "text/plain;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "kreis.conf";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+    setStatus("kreis.conf erzeugt. Auf dem Server: chmod 600 kreis.conf", true);
+  });
+
+  $("btn-copy").addEventListener("click", function () {
+    var conf = gate();
+    if (conf === null) return;
+    function fallbackCopy() {
+      var ta = document.createElement("textarea");
+      ta.value = conf;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      setStatus(ok ? "In die Zwischenablage kopiert." : "Kopieren fehlgeschlagen, nutzt die Vorschau unten.", ok);
+      if (!ok) { $("preview-details").open = true; refreshPreviews(); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(conf).then(
+        function () { setStatus("In die Zwischenablage kopiert.", true); },
+        fallbackCopy
+      );
+    } else {
+      fallbackCopy();
+    }
+  });
+
+  $("preview-details").addEventListener("toggle", function () {
+    if (this.open) $("preview-pre").textContent = buildConf();
+  });
+
+  // ---------- Wire up live validation ----------
+  ALL_VARS.forEach(function (name) {
+    var el = $("f_" + name);
+    if (!el) return;
+    el.addEventListener("input", function () {
+      validateField(name);
+      if (name === "STANDARD_GRUPPEN") validateField("GRUPPEN_LEADS");
+      if (name === "SMTP_PORT" || name === "SMTP_SECURE") checkSmtpPairing();
+      refreshPreviews();
+    });
+    el.addEventListener("change", function () {
+      validateField(name);
+      if (name === "SMTP_PORT" || name === "SMTP_SECURE") checkSmtpPairing();
+      refreshPreviews();
+    });
+  });
+
+  refreshPreviews();
+})();
+</script>
+</body>
+</html>

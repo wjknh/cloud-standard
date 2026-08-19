@@ -1,0 +1,148 @@
+{
+  "name": "WJ Event-Anmeldung (Website)",
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "event-anmeldung",
+        "responseMode": "responseNode",
+        "options": { "allowedOrigins": "<CORS_ALLOWLIST>" }
+      },
+      "id": "8b479480-f0f1-4ba4-bcf2-cf8e1532520a",
+      "name": "Anmeldung Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [240, 304]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose", "version": 2 },
+          "conditions": [
+            { "leftValue": "={{ $json.body.veranstaltungid || \"\" }}", "rightValue": "", "operator": { "type": "string", "operation": "notEmpty" } },
+            { "leftValue": "={{ $json.body.name || \"\" }}", "rightValue": "", "operator": { "type": "string", "operation": "notEmpty" } },
+            { "leftValue": "={{ $json.body.email || \"\" }}", "rightValue": "@", "operator": { "type": "string", "operation": "contains" } },
+            { "leftValue": "={{ $json.body.datenschutz }}", "rightValue": true, "operator": { "type": "boolean", "operation": "true" } }
+          ]
+        },
+        "options": {}
+      },
+      "id": "5f254ace-1123-4db7-8ba4-3de8adbd773f",
+      "name": "Eingaben gueltig?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [464, 304]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "<VO_API_URL>?api=GetMembers",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\"felder\":\"vorname,nachname,g_email,p_email\"}",
+        "options": { "timeout": 15000 }
+      },
+      "id": "adb12727-c912-466a-8aae-ae5037ea5dc6",
+      "name": "VO GetMembers",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [688, 208],
+      "executeOnce": true,
+      "credentials": { "httpHeaderAuth": { "name": "VO Header Auth (Write-User)" } }
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $('Anmeldung Webhook').first().json.body || {};\nconst email = String(body.email || '').trim().toLowerCase();\nconst hit = items.map(i => i.json).find(m =>\n  [m.g_email, m.p_email].some(e => String(e || '').trim().toLowerCase() === email && email !== ''));\nconst name = String(body.name || '').trim();\nreturn [{ json: {\n  veranstaltungid: String(body.veranstaltungid),\n  userid: hit ? String(hit.id) : null,\n  vorname: name.split(/\\s+/)[0],\n  nachname: name.split(/\\s+/).slice(1).join(' ') || '-',\n  email: String(body.email || ''),\n  anmerkung: String(body.anmerkung || ''),\n  matched: !!hit\n}}];"
+      },
+      "id": "3ccead52-58cc-4929-b4f5-2f51dbd0a9b5",
+      "name": "Mitglied matchen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [912, 208]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "<VO_API_URL>?api=CreateRegistration",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.userid ? { veranstaltungid: $json.veranstaltungid, userid: $json.userid, anmerkung: \"Anmeldung ueber Website | E-Mail: \" + $json.email + ($json.anmerkung ? \" | \" + $json.anmerkung : \"\") } : { veranstaltungid: $json.veranstaltungid, vorname: $json.vorname, nachname: $json.nachname, anmerkung: \"Anmeldung ueber Website (Gast) | E-Mail: \" + $json.email + ($json.anmerkung ? \" | \" + $json.anmerkung : \"\") }) }}",
+        "options": { "response": { "response": { "neverError": true } }, "timeout": 15000 }
+      },
+      "id": "35020a08-1b15-4e58-95c3-68d6c9a0b8d2",
+      "name": "VO CreateRegistration",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [1120, 208],
+      "credentials": { "httpHeaderAuth": { "name": "VO Header Auth (Write-User)" } }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose", "version": 2 },
+          "conditions": [
+            { "leftValue": "={{ $json.error || \"\" }}", "rightValue": "", "operator": { "type": "string", "operation": "empty" } }
+          ]
+        },
+        "options": {}
+      },
+      "id": "51ca2180-6818-4e45-9983-6d367dbe125c",
+      "name": "VO Erfolg?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [1344, 208]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: true, mitglied: $(\"Mitglied matchen\").first().json.matched }) }}",
+        "options": {}
+      },
+      "id": "50d3f728-3248-40d9-8b8b-089dd571ed69",
+      "name": "Antwort OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [1584, 128]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: \"Anmeldung konnte nicht gespeichert werden. Bitte melde dich direkt bei uns.\", detail: $json.error || null }) }}",
+        "options": { "responseCode": 502 }
+      },
+      "id": "7e7a0177-dd94-4b0d-8cdc-214ef2a10a71",
+      "name": "Antwort VO-Fehler",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [1584, 304]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"ok\": false, \"error\": \"Bitte Name, E-Mail, Veranstaltung und Datenschutz-Zustimmung angeben.\" }",
+        "options": { "responseCode": 400 }
+      },
+      "id": "4be08a90-b951-476e-8d41-a2dfa90d0fdd",
+      "name": "Antwort Eingabefehler",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [688, 480]
+    }
+  ],
+  "connections": {
+    "Anmeldung Webhook": { "main": [[{ "node": "Eingaben gueltig?", "type": "main", "index": 0 }]] },
+    "Eingaben gueltig?": { "main": [[{ "node": "VO GetMembers", "type": "main", "index": 0 }], [{ "node": "Antwort Eingabefehler", "type": "main", "index": 0 }]] },
+    "VO GetMembers": { "main": [[{ "node": "Mitglied matchen", "type": "main", "index": 0 }]] },
+    "Mitglied matchen": { "main": [[{ "node": "VO CreateRegistration", "type": "main", "index": 0 }]] },
+    "VO CreateRegistration": { "main": [[{ "node": "VO Erfolg?", "type": "main", "index": 0 }]] },
+    "VO Erfolg?": { "main": [[{ "node": "Antwort OK", "type": "main", "index": 0 }], [{ "node": "Antwort VO-Fehler", "type": "main", "index": 0 }]] }
+  }
+}

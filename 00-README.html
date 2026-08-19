@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WJ-Kreis-Digital-Standard</title>
+<style>
+  :root {
+    --blau: #003594;
+    --tuerkis: #47D7AC;
+    --ink: #15181f;
+    --muted: #5a6270;
+    --line: #cdd9ef;
+    --bg: #fcfdff;
+    --bg-soft: #e7ecf3;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--ink);
+    line-height: 1.65; font-size: 17px;
+  }
+  header {
+    background: var(--blau); color: #fff;
+    padding: 3.5rem 1.5rem 3rem;
+  }
+  .accent-bar { height: 6px; background: var(--tuerkis); }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 0 1.5rem; }
+  header .wrap { padding: 0; max-width: 860px; margin: 0 auto; padding: 0 0; }
+  header .inner { max-width: 860px; margin: 0 auto; }
+  header p.kicker {
+    text-transform: uppercase; letter-spacing: .14em; font-size: .78rem;
+    color: var(--tuerkis); font-weight: 700; margin-bottom: .8rem;
+  }
+  header h1 { font-size: clamp(1.9rem, 4.5vw, 2.8rem); line-height: 1.15; font-weight: 800; }
+  header p.sub { margin-top: 1rem; max-width: 42rem; color: #cdd9ef; font-size: 1.05rem; }
+  main { padding: 3rem 0 4rem; }
+  section { margin-bottom: 2.8rem; }
+  h2 {
+    color: var(--blau); font-size: 1.35rem; margin-bottom: .9rem;
+    padding-bottom: .35rem; border-bottom: 2px solid var(--bg-soft);
+  }
+  p + p { margin-top: .9rem; }
+  strong { color: var(--blau); }
+  .meta-note {
+    background: var(--bg-soft); border-radius: 8px;
+    padding: .9rem 1.1rem; font-size: .92rem; color: var(--muted); margin-bottom: 2.5rem;
+  }
+  .roles { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-top: 1rem; }
+  @media (max-width: 640px) { .roles { grid-template-columns: 1fr; } }
+  .role {
+    background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 1.2rem 1.3rem;
+  }
+  .role h3 { color: var(--blau); font-size: 1.02rem; margin-bottom: .5rem; }
+  .role p { font-size: .95rem; }
+  .role .path { display: inline-block; margin-top: .7rem; font-weight: 700; font-size: .88rem; color: var(--ink); background: var(--bg-soft); border-radius: 6px; padding: .15rem .6rem; }
+  .table-scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .95rem; background: #fff; }
+  th, td { text-align: left; padding: .7rem .9rem; border: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--blau); color: #fff; font-weight: 700; white-space: nowrap; }
+  td:first-child { white-space: nowrap; font-weight: 700; }
+  td:first-child a { color: var(--blau); text-decoration: none; }
+  td:first-child a:hover { text-decoration: underline; }
+  tr:nth-child(even) td { background: var(--bg); }
+  .hint { font-size: .92rem; color: var(--muted); margin-top: .8rem; }
+  nav.chapters { background: #fff; border-bottom: 1px solid var(--line); overflow-x: auto; }
+  nav.chapters .inner {
+    max-width: 860px; margin: 0 auto; padding: 0 1.5rem;
+    display: flex; gap: .2rem; white-space: nowrap;
+  }
+  nav.chapters a {
+    display: inline-block; padding: .65rem .7rem; font-size: .84rem; font-weight: 600;
+    color: var(--muted); text-decoration: none; border-bottom: 3px solid transparent;
+  }
+  nav.chapters a:hover { color: var(--blau); }
+  nav.chapters a.active { color: var(--blau); border-bottom-color: var(--tuerkis); }
+  footer {
+    border-top: 1px solid var(--line); padding: 1.6rem 0 2.5rem;
+    font-size: .88rem; color: var(--muted);
+  }
+  @media print {
+    header { background: #fff; color: var(--ink); padding: 1rem 0; }
+    header p.kicker, header p.sub { color: var(--muted); }
+    .accent-bar { display: none; }
+    th { background: #fff; color: var(--ink); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="inner wrap">
+    <p class="kicker">Wirtschaftsjunioren · Digitalressort</p>
+    <h1>WJ-Kreis-Digital-Standard</h1>
+    <p class="sub">Die digitale Welt eines WJ-Kreises als replizierbarer Standard: selbst gehostete Nextcloud als Arbeitsraum, VereinOnline als System of Record, n8n als Kurier dazwischen. Dokumentiert an der laufenden Referenz-Installation von WJ Konstanz-Hegau.</p>
+  </div>
+</header>
+<div class="accent-bar"></div>
+<nav class="chapters">
+  <div class="inner">
+    <a href="00-README.html" class="active">Start</a>
+    <a href="01-architektur-ueberblick.html">01 Architektur</a>
+    <a href="02-nextcloud-basis.html">02 Nextcloud-Basis</a>
+    <a href="03-office-talk-hpb.html">03 Office &amp; Talk</a>
+    <a href="04-vereinonline-anbindung.html">04 VereinOnline</a>
+    <a href="05-automatisierungen.html">05 Automatisierungen</a>
+    <a href="06-betrieb-und-sicherheit.html">06 Betrieb</a>
+    <a href="07-rollout-runbook.html">07 Rollout</a>
+    <a href="08-server-grundprovisionierung.html">08 Server</a>
+    <a href="09-variante-ohne-vereinonline.html">09 Ohne VO</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+  <div class="meta-note">
+    Stand: 2026-08-17 · Referenz: WJ Konstanz-Hegau (Server &bdquo;hafen&ldquo;, hafen.wj-konstanz-hegau.de) · Faktenbasis: Bestandsaufnahme vom 2026-08-13, Inventare im Ordner <code>meta/</code>
+  </div>
+
+  <section>
+    <h2>Was dieses Paket ist</h2>
+    <p>Dieses Paket ist keine Konzeptstudie. Alles hier Beschriebene läuft produktiv bei WJ Konstanz-Hegau und wurde einmal komplett repliziert, als Demo-Instanz für WJ Hochrhein. Jede Zahl, jeder Port und jede Konfiguration in den Kapiteln stammt aus der Bestandsaufnahme dieser Referenz-Installation, nicht aus Herstellerdokumentation.</p>
+    <p>Das Ziel: Jeder deutsche WJ-Kreis soll dieses System nachbauen können, ohne die Fehler noch einmal zu machen, die die Referenz bereits erlitten und gelöst hat. Der Standard ist dafür gebaut, dass er eine Amtsübergabe überlebt. Ehrenamt heißt: keine Vollzeit-IT, wenig Handarbeit, viel Automatik.</p>
+  </section>
+
+  <section>
+    <h2>Für wen</h2>
+    <div class="roles">
+      <div class="role">
+        <h3>Kreissprecherinnen und Kreissprecher</h3>
+        <p>Ihr braucht das Zielbild und den Weg dorthin, keine occ-Kommandos. Kapitel 01 erklärt, was zur digitalen Welt eines Kreises gehört, Kapitel 07 zeigt den Einstieg per Demo ohne Vorab-Investition. Zusammen die Grundlage für einen Vorstandsbeschluss.</p>
+        <span class="path">Lesepfad: 01 &rarr; 07</span>
+      </div>
+      <div class="role">
+        <h3>Technik-Verantwortliche</h3>
+        <p>Digitalressort, Stabsstelle Digitales, der Mensch mit SSH-Zugang: Ihr lest alles, beginnend mit Kapitel 08 (Server-Grundprovisionierung), das chronologisch vor Kapitel 02 gehört und nur wegen der stabilen Kapitelnummern am Ende steht. Danach 01 bis 07: erst das Zielbild, dann die Basis, dann die Schichten darüber, zuletzt Betrieb und Rollout. Kreise ohne VereinOnline lesen zusätzlich Kapitel 09.</p>
+        <span class="path">Lesepfad: 08 &rarr; 01 &rarr; 02 &rarr; &hellip; &rarr; 07</span>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Kapitel-Übersicht</h2>
+    <div class="table-scroll">
+      <table>
+        <tr><th>Kapitel</th><th>Inhalt in einem Satz</th></tr>
+        <tr><td><a href="01-architektur-ueberblick.html">01 Architektur-Überblick</a></td><td>Das Drei-Schichten-Zielbild (öffentlich, Mitglieder-Arbeitsraum, unsichtbare Infrastruktur) und die Architektur-Regel, wo welche Daten liegen.</td></tr>
+        <tr><td><a href="02-nextcloud-basis.html">02 Nextcloud-Basis</a></td><td>Aufsetzen und Strukturieren der Kreis-Nextcloud: Server-Anforderungen, zwei belegte Installationswege, App-Auswahl, Gruppen und die Gruppenordner-Rechte-Matrix.</td></tr>
+        <tr><td><a href="03-office-talk-hpb.html">03 Office, Talk und HPB</a></td><td>Die Echtzeit-Schicht: Collabora als Office im Browser, Talk als WhatsApp-Ersatz, das High-Performance-Backend für stabile Videokonferenzen und der Weg zur lokalen Anruf-Transkription mit Whisper.</td></tr>
+        <tr><td><a href="04-vereinonline-anbindung.html">04 VereinOnline-Anbindung</a></td><td>Die VO-API als Fundament der Automatisierung: Grundlagen, Service-User mit minimalen Rechten und sämtliche Fallen, die die Referenz selbst erlitten hat.</td></tr>
+        <tr><td><a href="05-automatisierungen.html">05 Automatisierungen (&bdquo;Flow&ldquo;)</a></td><td>Der Flow-Katalog in drei Ausbaustufen, die Baupläne der aktiven Referenz-Workflows und die Betriebs-Basics der n8n-Instanz.</td></tr>
+        <tr><td><a href="06-betrieb-und-sicherheit.html">06 Betrieb und Sicherheit</a></td><td>Wie das System läuft, wenn niemand hinschaut: automatische Updates mit Self-Heal, Backup-Konzept, Secrets-Handling und schlankes Monitoring.</td></tr>
+        <tr><td><a href="07-rollout-runbook.html">07 Rollout-Runbook</a></td><td>Das Demo-first-Pattern: Ein Paten-Kreis hostet eine vollwertige Demo für den Interessenten-Kreis, die später per Kopiervorgang auf einen eigenen Server umzieht.</td></tr>
+        <tr><td><a href="08-server-grundprovisionierung.html">08 Server-Grundprovisionierung</a></td><td>Der komplette Weg von &bdquo;Server bestellt&ldquo; bis &bdquo;bereit für Kapitel 02&ldquo;: Domain- und Mail-Vorarbeit, <code>kreis.conf</code>, Ubuntu 26.04, Grundhärtung und Basisdienste, scriptbar und lockout-sicher.</td></tr>
+        <tr><td><a href="09-variante-ohne-vereinonline.html">09 Variante ohne VereinOnline</a></td><td>Die V2-Architektur für Kreise ohne VO(-API): Nextcloud als System of Record mit Kontakte-App, Kreis-Kalender und Formularen, inklusive Mapping aller 20 Flows und Migrationspfad zurück zu V1.</td></tr>
+      </table>
+    </div>
+    <p class="hint">Kapitel 04 hat den größten kreisübergreifenden Sofortwert: VereinOnline hat jeder Kreis, die dokumentierten API-Erkenntnisse gelten also auch ohne eigene Nextcloud oder n8n-Instanz. Die Kapitel liegen als Markdown-Dateien im selben Ordner wie diese Seite.</p>
+  </section>
+
+  <section>
+    <h2>Was im Ordner <code>meta/</code> liegt</h2>
+    <p>Die Inventare (<code>inventory-*.md</code>), die Flow-Kataloge und die QA-Protokolle (<code>qa-*.md</code>) sind die Faktenbasis und das Prüfprotokoll der Kapitel. Sie sind interne Arbeitsunterlagen des Digitalressorts und deshalb im veröffentlichten Repo (github.com/wjknh/cloud-standard) bewusst nicht enthalten; wo Kapitel auf meta/-Dateien verweisen, ist die interne Faktenbasis der Referenz gemeint.</p>
+  </section>
+
+  <section>
+    <h2>Grundsätze aller Kapitel</h2>
+    <p>Der Standard nennt Secrets nur als Key-Namen oder Platzhalter, nie als Werte. Er enthält keine personenbezogenen Mitgliederdaten; Funktionen werden rollenbasiert beschrieben. Offene Punkte und Lücken der Referenz-Installation stehen ehrlich in den Kapiteln, statt wegdokumentiert zu werden. Wo eine Angabe nicht aus dem Inventar belegt ist, ist sie als Richtwert oder Schätzung markiert.</p>
+  </section>
+
+  <section>
+    <h2>Lizenz und Weitergabe</h2>
+    <p>Dieser Standard steht unter der Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de">Creative Commons Namensnennung - Weitergabe unter gleichen Bedingungen 4.0 International (CC BY-SA 4.0)</a>. Jeder WJ-Kreis und jede WJ-Struktur (Landes- und Bundesverband) darf das Paket damit frei nutzen, kopieren und an die eigenen Verhältnisse anpassen. Drei Bedingungen gelten dabei:</p>
+    <ol>
+      <li><strong>Namensnennung</strong>: &bdquo;<a href="https://michaelgajda.de">Michael Gajda</a> / Wirtschaftsjunioren Konstanz-Hegau&ldquo;, mit Lizenzhinweis und nach Möglichkeit einem Verweis auf die Quelle.</li>
+      <li><strong>Änderungen kennzeichnen</strong>: Wer das Paket anpasst, vermerkt das (ein Satz genügt, etwa &bdquo;angepasst für WJ Musterkreis, 2026&ldquo;).</li>
+      <li><strong>Weitergabe unter gleichen Bedingungen</strong>: Abgewandelte Fassungen werden unter derselben Lizenz weitergegeben und bleiben damit ihrerseits für alle Kreise frei.</li>
+    </ol>
+    <p>Rückfragen, Korrekturen und Erfahrungsberichte aus Nachbauten gehen an das Digitalressort von WJ Konstanz-Hegau; jeder gemeldete Stolperstein macht den Standard für den nächsten Kreis besser.</p>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">WJ-Kreis-Digital-Standard · Referenz WJ Konstanz-Hegau · Stand 2026-08-17 · Lizenz CC BY-SA 4.0 · <a href="https://michaelgajda.de">Michael Gajda</a> / WJ Konstanz-Hegau</div>
+</footer>
+</body>
+</html>

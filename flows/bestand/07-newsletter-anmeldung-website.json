@@ -1,0 +1,116 @@
+{
+  "name": "WJ Newsletter-Anmeldung (Website)",
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "newsletter",
+        "responseMode": "responseNode",
+        "options": { "allowedOrigins": "<CORS_ALLOWLIST>" }
+      },
+      "id": "f5a224d8-a1c4-485a-855f-b765abcc24bc",
+      "name": "Newsletter Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [240, 304]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose", "version": 2 },
+          "conditions": [
+            { "leftValue": "={{ $json.body.email || \"\" }}", "rightValue": "@", "operator": { "type": "string", "operation": "contains" } },
+            { "leftValue": "={{ $json.body.datenschutz }}", "rightValue": true, "operator": { "type": "boolean", "operation": "true" } },
+            { "leftValue": "={{ $json.body.website || \"\" }}", "rightValue": "", "operator": { "type": "string", "operation": "empty" } }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d61513dc-ea0a-41c6-93c7-55e102b7a001",
+      "name": "Eingaben gueltig?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [480, 304]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "<VO_API_URL>?api=CreateSubscriber",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ gruppeid: \"<VO_NEWSLETTER_GRUPPE_ID>\", vorname: (($json.body.name || \"\").trim().split(/\\s+/)[0]) || \"-\", nachname: (($json.body.name || \"\").trim().split(/\\s+/).slice(1).join(\" \")) || \"-\", g_email: $json.body.email }) }}",
+        "options": { "response": { "response": { "neverError": true } }, "timeout": 15000 }
+      },
+      "id": "8ba74ef4-2c53-48ab-b055-6aed46a93912",
+      "name": "VO CreateSubscriber",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [752, 208],
+      "credentials": { "httpHeaderAuth": { "name": "VO Header Auth (Write-User)" } }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose", "version": 2 },
+          "conditions": [
+            { "leftValue": "={{ $json.error || \"\" }}", "rightValue": "", "operator": { "type": "string", "operation": "empty" } }
+          ]
+        },
+        "options": {}
+      },
+      "id": "35b7c064-cb1a-4437-b102-d8f135f7a13e",
+      "name": "VO Erfolg?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [1008, 208]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"ok\": true, \"doubleOptIn\": true }",
+        "options": {}
+      },
+      "id": "21eb0f3c-d974-4486-bf70-91a4b048b69a",
+      "name": "Antwort OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [1264, 128]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: \"Die Anmeldung hat gerade nicht geklappt. Versuch es später nochmal.\", detail: $json.error || null }) }}",
+        "options": { "responseCode": 502 }
+      },
+      "id": "ce213b95-d335-42c9-9b4b-fffaf8c4460a",
+      "name": "Antwort VO-Fehler",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [1264, 304]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"ok\": false, \"error\": \"Bitte E-Mail-Adresse und Datenschutz-Zustimmung angeben.\" }",
+        "options": { "responseCode": 400 }
+      },
+      "id": "71ea1e52-05b2-4774-b1de-fde5a477bf14",
+      "name": "Antwort Eingabefehler",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [752, 480]
+    }
+  ],
+  "connections": {
+    "Newsletter Webhook": { "main": [[{ "node": "Eingaben gueltig?", "type": "main", "index": 0 }]] },
+    "Eingaben gueltig?": { "main": [[{ "node": "VO CreateSubscriber", "type": "main", "index": 0 }], [{ "node": "Antwort Eingabefehler", "type": "main", "index": 0 }]] },
+    "VO CreateSubscriber": { "main": [[{ "node": "VO Erfolg?", "type": "main", "index": 0 }]] },
+    "VO Erfolg?": { "main": [[{ "node": "Antwort OK", "type": "main", "index": 0 }], [{ "node": "Antwort VO-Fehler", "type": "main", "index": 0 }]] }
+  }
+}

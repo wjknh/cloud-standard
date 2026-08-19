@@ -1,0 +1,72 @@
+{
+  "name": "WJ Aktivierungs-Score (quartalsweise) [SCAFFOLD]",
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "cronExpression", "expression": "0 9 1 1,4,7,10 *" }] }
+      },
+      "id": "fd7f09ff-4f1e-4d0e-a097-487c78b4aed7",
+      "name": "Quarterly (Jan/Apr/Jul/Oct 1st)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "<VO_API_URL>?api=GetMembers",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "Content-Type", "value": "application/json" }] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"filter\": \"rolle = 'Mitglied'\" }",
+        "options": {}
+      },
+      "id": "036f41bd-82e6-4984-b1ef-114c746b2a32",
+      "name": "VO: GetMembers (active)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0],
+      "credentials": { "httpHeaderAuth": { "name": "VO Header Auth (Lese-User)" } }
+    },
+    {
+      "parameters": {
+        "jsCode": "// SCAFFOLD: Aktivierungs-Score quartalsweise\n// TODOs:\n// 1. Score-Definition mit Vorstand abstimmen:\n//    - Anwesenheit % der letzten 6 Monate?\n//    - Gewichtung Stammtisch vs Special Event vs international?\n//    - Inkludiert 'aktiv im AK' = +Punkte?\n// 2. GetRegistrations per Member ist N+1 Calls: bei z. B. 30 aktiven Mitgliedern\n//    30 zusätzliche Calls. Performance OK für quartalsweise, aber: Rate Limit von VO checken.\n// 3. Vorstand-Channel anlegen + Raum-Token hier eintragen\n// 4. Stale-Member-Threshold: 6 Monate keine Anwesenheit -> flag für persönlichen Outreach?\n//\n// Aktuell: nur Detection-Stub, kein echter Score\nlet members = $input.all().map(i => i.json);\nif (members.length === 1 && Array.isArray(members[0])) members = members[0];\n\nconst talkMessage = `📊 **Aktivierungs-Score (Scaffold)**\\n\\nAktive Mitglieder gesamt: ${members.length}\\n\\n[TODO: echte Score-Berechnung]\\n- pro Mitglied: GetRegistrations der letzten 6M\\n- Score = Anwesenheits-% × Gewichtung\\n- Top 5 / Bottom 5 / Trend\\n\\n*Quartalsweise Scaffold, Score-Definition fehlt noch.*`;\n\nreturn [{ json: { talkMessage } }];"
+      },
+      "id": "9b1d4e5c-571c-45b9-8409-23111eed2f8d",
+      "name": "Score (TODO logic)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://<CLOUD_SUBDOMAIN>.<BASIS_DOMAIN>/ocs/v2.php/apps/spreed/api/v1/chat/<TALK_ZIEL_TOKEN>",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "OCS-APIRequest", "value": "true" }, { "name": "Accept", "value": "application/json" }] },
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": { "parameters": [{ "name": "message", "value": "={{ $json.talkMessage }}" }] },
+        "options": {}
+      },
+      "id": "d69a9514-8387-41db-be81-88615b45fbcc",
+      "name": "Send Talk DM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 0],
+      "credentials": { "httpBasicAuth": { "name": "Nextcloud Bot-User" } }
+    }
+  ],
+  "connections": {
+    "Quarterly (Jan/Apr/Jul/Oct 1st)": { "main": [[{ "node": "VO: GetMembers (active)", "type": "main", "index": 0 }]] },
+    "VO: GetMembers (active)": { "main": [[{ "node": "Score (TODO logic)", "type": "main", "index": 0 }]] },
+    "Score (TODO logic)": { "main": [[{ "node": "Send Talk DM", "type": "main", "index": 0 }]] }
+  }
+}

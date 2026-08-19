@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zusammenarbeit in Echtzeit: Collabora, Talk und das High-Performance-Backend · WJ-Kreis-Digital-Standard</title>
+<style>
+  :root {
+    --blau: #003594;
+    --tuerkis: #47D7AC;
+    --ink: #15181f;
+    --muted: #5a6270;
+    --line: #cdd9ef;
+    --bg: #fcfdff;
+    --bg-soft: #e7ecf3;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--ink);
+    line-height: 1.65; font-size: 17px;
+  }
+  header { background: var(--blau); color: #fff; padding: 2rem 1.5rem 1.8rem; }
+  header .inner { max-width: 860px; margin: 0 auto; }
+  header p.kicker {
+    text-transform: uppercase; letter-spacing: .14em; font-size: .72rem;
+    color: var(--tuerkis); font-weight: 700; margin-bottom: .5rem;
+  }
+  header p.kicker a { color: inherit; text-decoration: none; }
+  header p.kicker a:hover { text-decoration: underline; }
+  header h1 { font-size: clamp(1.5rem, 3.5vw, 2.1rem); line-height: 1.2; font-weight: 800; }
+  .accent-bar { height: 5px; background: var(--tuerkis); }
+  nav.chapters { background: #fff; border-bottom: 1px solid var(--line); overflow-x: auto; }
+  nav.chapters .inner {
+    max-width: 860px; margin: 0 auto; padding: 0 1.5rem;
+    display: flex; gap: .2rem; white-space: nowrap;
+  }
+  nav.chapters a {
+    display: inline-block; padding: .65rem .7rem; font-size: .84rem; font-weight: 600;
+    color: var(--muted); text-decoration: none; border-bottom: 3px solid transparent;
+  }
+  nav.chapters a:hover { color: var(--blau); }
+  nav.chapters a.active { color: var(--blau); border-bottom-color: var(--tuerkis); }
+  main { max-width: 860px; margin: 0 auto; padding: 2.5rem 1.5rem 3rem; }
+  main h2 {
+    color: var(--blau); font-size: 1.35rem; margin: 2.2rem 0 .9rem;
+    padding-bottom: .35rem; border-bottom: 2px solid var(--bg-soft);
+  }
+  main h2:first-child { margin-top: 0; }
+  main h3 { color: var(--blau); font-size: 1.08rem; margin: 1.6rem 0 .6rem; }
+  main h4 { font-size: .98rem; margin: 1.2rem 0 .4rem; }
+  main p { margin-bottom: .9rem; }
+  main ul, main ol { margin: 0 0 1rem 1.4rem; }
+  main li { margin-bottom: .35rem; }
+  main li.check { list-style: none; margin-left: -1.4rem; padding-left: 1.6rem; position: relative; }
+  main li.check::before { content: "☐"; position: absolute; left: 0; color: var(--blau); }
+  strong { color: var(--blau); }
+  code {
+    font-family: "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .85em; background: var(--bg-soft); border-radius: 4px; padding: .1em .35em;
+  }
+  pre {
+    background: #1d2330; color: #e7ecf3; border-radius: 8px;
+    padding: 1rem 1.2rem; overflow-x: auto; margin-bottom: 1rem;
+    font-size: .85rem; line-height: 1.5;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+  blockquote {
+    border-left: 4px solid var(--tuerkis); background: #fff;
+    padding: .7rem 1.1rem; margin-bottom: 1rem; color: var(--muted); font-size: .95rem;
+  }
+  .table-scroll { overflow-x: auto; margin-bottom: 1rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fff; }
+  th, td { text-align: left; padding: .6rem .8rem; border: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--blau); color: #fff; font-weight: 700; }
+  tr:nth-child(even) td { background: var(--bg); }
+  a { color: var(--blau); }
+  .pager {
+    max-width: 860px; margin: 0 auto; padding: 0 1.5rem 3rem;
+    display: flex; justify-content: space-between; gap: 1rem;
+  }
+  .pager a {
+    text-decoration: none; font-weight: 700; font-size: .95rem;
+    border: 1px solid var(--line); border-radius: 8px; padding: .7rem 1.1rem; background: #fff;
+  }
+  .pager a:hover { border-color: var(--blau); }
+  .pager .spacer { flex: 1; }
+  footer { border-top: 1px solid var(--line); padding: 1.4rem 1.5rem 2.2rem; font-size: .85rem; color: var(--muted); }
+  footer .inner { max-width: 860px; margin: 0 auto; }
+  @media print {
+    header { background: #fff; color: var(--ink); padding: .5rem 0; }
+    header p.kicker { color: var(--muted); }
+    .accent-bar, nav.chapters, .pager { display: none; }
+    th { background: #fff; color: var(--ink); }
+    pre { background: #f4f5f7; color: var(--ink); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="inner">
+    <p class="kicker"><a href="00-README.html">WJ-Kreis-Digital-Standard</a></p>
+    <h1>Zusammenarbeit in Echtzeit: Collabora, Talk und das High-Performance-Backend</h1>
+  </div>
+</header>
+<div class="accent-bar"></div>
+<nav class="chapters">
+  <div class="inner">
+    <a href="00-README.html">Start</a>
+    <a href="01-architektur-ueberblick.html">01 Architektur</a>
+    <a href="02-nextcloud-basis.html">02 Nextcloud-Basis</a>
+    <a href="03-office-talk-hpb.html" class="active">03 Office &amp; Talk</a>
+    <a href="04-vereinonline-anbindung.html">04 VereinOnline</a>
+    <a href="05-automatisierungen.html">05 Automatisierungen</a>
+    <a href="06-betrieb-und-sicherheit.html">06 Betrieb</a>
+    <a href="07-rollout-runbook.html">07 Rollout</a>
+    <a href="08-server-grundprovisionierung.html">08 Server</a>
+    <a href="09-variante-ohne-vereinonline.html">09 Ohne VO</a>
+  </div>
+</nav>
+
+<main>
+<p>Stand: 2026-08-13 (Faktenbasis: Inventare in <code>meta/</code>). Referenz-Installation: hafen.wj-konstanz-hegau.de (WJ Konstanz-Hegau).</p>
+
+<p>Dieses Kapitel beschreibt die Echtzeit-Schicht des Standards: gemeinsames Arbeiten an Dokumenten im Browser (Collabora), Chat und Videokonferenz im eigenen Haus (Nextcloud Talk) und die Infrastruktur, die Videokonferenzen ab einer Handvoll Teilnehmenden erst stabil macht (das High-Performance-Backend, kurz HPB). Dazu kommt ein geplanter Baustein, der den Standard von "WhatsApp-Ersatz" zu "Sitzungs-Werkzeug" hebt: Anruf-Aufnahme mit lokaler Transkription. Der rote Faden durch alle vier Themen ist derselbe: Die Daten, auch Gesprächs-Audio, bleiben auf dem Server des Kreises.</p>
+
+<h2>3.1 Collabora: Office im Browser</h2>
+
+<h3>Warum Collabora</h3>
+
+<p>Ohne Office-Anbindung ist Nextcloud ein Dateiablage-System: Dokumente müssen heruntergeladen, lokal bearbeitet und wieder hochgeladen werden. Genau an dieser Stelle entstehen die Versions-Konflikte ("Protokoll_final_v3_NEU.docx"), die ehrenamtliche Teams lähmen. Collabora CODE bringt LibreOffice-Technologie als Dienst in den Browser: Mehrere Personen bearbeiten dasselbe Dokument gleichzeitig, die Datei verlässt dabei nie den Server. Für einen WJ-Kreis heißt das konkret: Vorstandsprotokolle, Event-Planungslisten und Vorlagen liegen in den Gruppenordnern (Kapitel Dateistruktur) und werden dort bearbeitet, nicht in Mail-Anhängen herumgereicht.</p>
+
+<p>Auf der Referenz-Installation läuft Collabora als Docker-Container (<code>collabora/code</code>), gebunden auf 127.0.0.1:9980, nach außen gereicht über einen eigenen Apache-vHost mit Let's-Encrypt-Zertifikat. Die Nextcloud-Seite bindet sich über die App <code>richdocuments</code> (Referenz: Version 11.1.0 auf Nextcloud 34.0.2) an. Dieses Muster, Dienst nur auf localhost plus TLS-Reverse-Proxy davor, zieht sich durch die gesamte Referenz-Installation und gilt im Standard für jeden Zusatzdienst.</p>
+
+<h3>Grenzen ehrlich benannt</h3>
+
+<p>Collabora ist LibreOffice, nicht Microsoft Office. Für den Alltag eines Kreises (Protokolle, Listen, einfache Präsentationen) reicht das vollständig. Drei Grenzen solltet ihr kennen, bevor ihr sie im Vorstand versprecht:</p>
+
+<ol>
+<li>Dokumente mit komplexen Makros, Formularfeldern oder aufwendigem Layout aus Microsoft Office können anders dargestellt werden. Wer pixelgenaue Kompatibilität braucht (etwa für extern vorgegebene Formulare), bearbeitet diese Einzelfälle weiter lokal.</li>
+<li>Die gleichzeitige Bearbeitung skaliert auf einem kleinen Kreis-Server gut für typische Gremiengrößen. Ein Kreis-Server dieser Klasse ist kein Ersatz für eine Konzern-Office-Farm, das muss er auch nicht sein.</li>
+<li>Collabora rendert serverseitig, braucht also dauerhaft RAM. Auf einem geteilten Server konkurriert es mit allen anderen Diensten (siehe 3.4 zur RAM-Realität der Referenz).</li>
+</ol>
+
+<h3>Mitnutzungs-Pattern: eine Collabora-Instanz für mehrere Kreise (aliasgroups)</h3>
+
+<p>Ein Collabora-Container kann mehrere Nextcloud-Instanzen bedienen. Das ist das zentrale Sparpotenzial im Paten-Modell, bei dem ein erfahrener Kreis einem startenden Kreis eine Demo- oder Anfangsinstanz auf dem eigenen Server mitbetreibt: Der startende Kreis braucht keinen eigenen Office-Dienst, sondern wird als zusätzliche <code>aliasgroup</code> am bestehenden Container angemeldet.</p>
+
+<p>Das Muster, wie auf der Referenz für die Demo-Replika WJ Hochrhein umgesetzt (Script <code>setup-demo-11.sh</code> im Repo):</p>
+
+<ol>
+<li>Den Collabora-Container mit erweitertem Env-File neu erstellen, das pro zusätzlicher Instanz einen Eintrag <code>aliasgroupN=https://&lt;zweite-nc-domain&gt;:443</code> enthält (Referenz: <code>aliasgroup2=https://wjhcloud.wjknh.de:443</code>).</li>
+<li>In der zweiten Nextcloud die gemeinsame Office-Domain eintragen: <code>occ config:app:set richdocuments wopi_url</code> auf die geteilte Collabora-URL (Referenz: office.wj-konstanz-hegau.de), danach <code>occ richdocuments:activate-config</code>.</li>
+<li>Nach dem Container-Recreate die Haupt-Instanz verifizieren, denn der Recreate trifft beide Mieter.</li>
+</ol>
+
+<p>Wichtig für die Einordnung: Das Mitnutzungs-Pattern ist für die Demo- und Anlaufphase gedacht. Sobald ein Kreis produktiv mit echten Mitgliederdaten arbeitet, gehört er auf einen eigenen Server mit eigener Collabora-Instanz (DSGVO-Trennung der Vereine, siehe Kapitel Rollout-Runbook).</p>
+
+<h2>3.2 Talk: der WhatsApp-Ersatz für Internes</h2>
+
+<h3>Wozu Talk, wenn es WhatsApp gibt</h3>
+
+<p>WhatsApp bleibt in der Praxis der Kanal, auf dem alle Mitglieder erreichbar sind. Der Standard versucht nicht, das zu verleugnen. Talk (App <code>spreed</code>, Referenz: Version 24.0.3) besetzt die Rolle daneben: der Kanal für alles, was nicht auf Privatgeräte von Meta gehört. Das sind vor allem drei Dinge:</p>
+
+<ol>
+<li><strong>Gremien-Kommunikation.</strong> Vorstands- und Arbeitskreis-Räume mit Bezug auf die Dateien, über die gerade gesprochen wird. Bewährtes Muster der Referenz: Gremien-Räume mit Einzeluser-Einladungen statt Gruppen-Einladungen anlegen. Wer später einer AK-Gruppe beitritt, landet dadurch nicht automatisch im Gremien-Raum; die Raumleitung behält die Kontrolle über den Teilnehmerkreis.</li>
+<li><strong>Videokonferenzen.</strong> Vorstandssitzungen und AK-Calls laufen auf der eigenen Domain statt über Zoom oder Teams, ohne Account-Zwang für Gäste (Gast-Links).</li>
+<li><strong>Bot-Kanal der Automatisierung.</strong> Auf der Referenz ist Talk der Push-Kanal des n8n-Kuriers "Flow": Event-Reminder, Foto-Drop-Links und der Montags-Digest kommen als Talk-Nachricht an eine verantwortliche Person, oft mit vorbereitetem wa.me-Link. Ein Mensch reicht die Nachricht per Tap in die WhatsApp-Gruppe weiter. So bleibt der Mensch im Loop und die ToS-Grauzone einer WhatsApp-Vollautomation wird vermieden (Details im Kapitel Flow).</li>
+</ol>
+
+<p>Talk-Räume lassen sich geskriptet anlegen (<code>occ talk:room:create</code>, im Phase-2-Setup-Script der Referenz). Achtung: Dieser Script-Teil ist nicht idempotent, ein erneuter Lauf erzeugt Duplikat-Räume.</p>
+
+<h3>Grenzen</h3>
+
+<p>Talk ersetzt WhatsApp für die interne Arbeit, nicht für die Mitglieder-Breitenkommunikation. Wer erwartet, dass gut 160 Mitglieder freiwillig eine zweite Chat-App installieren, wird enttäuscht; die Referenz plant Talk deshalb bewusst als Werkzeug für Vorstand, Ressorts und Automation, während die Mitglieder-Reichweite über die bestehenden Kanäle läuft. Und: Ohne die nächste Komponente, das HPB, bleibt Talk bei Videokonferenzen ein Werkzeug für sehr kleine Runden.</p>
+
+<h2>3.3 Das High-Performance-Backend (HPB)</h2>
+
+<h3>Wann ihr es braucht</h3>
+
+<p>Ohne HPB verbinden sich Talk-Teilnehmende direkt untereinander (Peer-to-Peer). Das funktioniert für Zweiergespräche und kleine Runden, skaliert aber quadratisch: Jeder sendet sein Video an jeden. Als Richtwert gilt: ab etwa 4 Video-Teilnehmenden braucht ihr das HPB, sonst brechen Verbindungen ein und Laptops glühen. Für einen WJ-Kreis, dessen Vorstand allein meist mehr als vier Personen hat, ist das HPB darum kein optionales Extra, sondern Teil des Standard-Kerns: Ohne HPB ist "Vorstandssitzung per Talk" ein leeres Versprechen.</p>
+
+<p>Das HPB besteht aus einem Signaling-Server (koordiniert, wer mit wem spricht) und einer Media-Bridge, die die Videoströme bündelt: Jeder sendet nur noch einmal an den Server.</p>
+
+<h3>Aufbau auf der Referenz</h3>
+
+<p>Die Referenz nutzt das aio-talk-Container-Image (<code>ghcr.io/nextcloud-releases/aio-talk:latest</code>), das Signaling, Media-Bridge und TURN-Server in einem Container bündelt. Port-Muster wie überall: Signaling auf 127.0.0.1:8081 hinter dem Apache-Proxy (<code>/standalone-signaling/</code> als WebSocket-Proxy auf <code>ws://127.0.0.1:8081/</code>), nur TURN/STUN liegt mit Port 3478 (tcp und udp) direkt im Netz, weil TURN genau dafür da ist. In Nextcloud eingetragen ist der Signaling-Server als <code>https://hafen.wj-konstanz-hegau.de/standalone-signaling/</code> mit aktivierter Verifikation.</p>
+
+<p>Ein Apache-Detail, das beim Nachbau gern kostet: Der WebSocket-Proxy für <code>/standalone-signaling/</code> muss VOR einem generischen <code>ProxyPass /</code> stehen, Apache matcht in Definitionsreihenfolge.</p>
+
+<h3>Multi-Tenant-Overlay: ein HPB für mehrere Kreise</h3>
+
+<p>Wie Collabora kann auch das HPB mehrere Nextcloud-Instanzen bedienen, die zugrunde liegende Signaling-Software (nextcloud-spreed-signaling) unterstützt beliebig viele <code>[backend-N]</code>-Sektionen. Das Hindernis ist das aio-talk-Image selbst: Sein Startskript <code>/start.sh</code> generiert die Signaling-Konfiguration bei jedem Start neu und kennt dabei nur eine einzige Domain. Config-Änderungen im laufenden Container überleben deshalb keinen Neustart.</p>
+
+<p>Der funktionierende Ansatz (Blueprint im Infra-Vault, live auf der Referenz seit 2026-08-13, Script <code>hpb-shared.sh</code> im Repo):</p>
+
+<ol>
+<li><code>/start.sh</code> aus dem Container extrahieren und patchen: <code>backends = backend-1, backend-2</code> sowie eine <code>[backend-2]</code>-Sektion mit der URL der zweiten Nextcloud und <code>secret = ${SIGNALING_SECRET}</code> (die Env-Referenz expandiert beim Container-Start, der Klartext-Wert bleibt im serverseitigen Env-File).</li>
+<li>Container neu erstellen mit dem gepatchten Skript als read-only Bind-Mount (<code>-v &lt;pfad&gt;/hpb-start.sh:/start.sh:ro</code>); das Env-File aus dem alten Container übernehmen, damit Secrets serverseitig bleiben und nie durch eine Session oder ein Repo wandern.</li>
+<li>Reverse-Proxy der zweiten Domain um den Signaling-WebSocket-Pfad ergänzen (Reihenfolge-Regel von oben beachten).</li>
+<li>Zweite Nextcloud anbinden: <code>occ talk:signaling:add wss://&lt;domain2&gt;/standalone-signaling &lt;SIGNALING_SECRET&gt; --verify</code>.</li>
+<li>Beide Endpoints per <code>curl</code> auf <code>/standalone-signaling/api/v1/welcome</code> verifizieren.</li>
+</ol>
+
+<p>Rollback ist eingebaut: Container ohne den Mount neu erstellen, dann läuft wieder das Original-Startskript (auf der Referenz zusätzlich als <code>hpb-start-orig.sh</code> gesichert). Die Merkregel hinter dem Muster gilt über diesen Fall hinaus: Generiert ein Container seine Config im Entrypoint aus Umgebungsvariablen, patcht man den Entrypoint per read-only Bind-Mount, nicht die generierte Config.</p>
+
+<p>Drei Punkte für den Betrieb des Overlays:</p>
+
+<ul>
+<li><strong>Image-Updates:</strong> Beim Update des aio-talk-Images den Mount beibehalten (sonst verliert die zweite Instanz ihr HPB) und <code>/start.sh</code> aus dem NEUEN Image frisch extrahieren und neu patchen, sonst pinnt das Overlay veraltete Upstream-Logik.</li>
+<li><strong>Secret pro Backend:</strong> Im Live-Overlay der Referenz teilen sich beide Backends denselben Signaling-Secret; das Overlay setzt für backend-2 keinen eigenen Wert. Für einen replizierbaren Standard mit mehreren Paten-Kreisen gehört pro Tenant ein eigener Secret gesetzt und geprüft (offener Punkt, im Live-Inventar vermerkt).</li>
+<li><strong>Skalierungsgrenze des Patterns:</strong> Das awk-basierte Patchen skaliert nur additiv. Ab mehr als zwei, drei Backends gehört das Overlay durch eine sauber generierte Template-Config ersetzt (Lücke Richtung nationaler Standard, im Repo-Inventar vermerkt).</li>
+</ul>
+
+<p>Auch hier gilt die Collabora-Einordnung: geteiltes HPB für Demo- und Anlaufphase, eigener Kreis-Server mit eigenem HPB für den Produktivbetrieb.</p>
+
+<h3>TURN und STUN</h3>
+
+<p>TURN löst das Problem, das Videokonferenzen in Firmennetzen und Mobilfunknetzen sonst zuverlässig killt: Teilnehmende hinter restriktiven Firewalls oder NAT bekommen keine direkte Medienverbindung. Der TURN-Server relayt die Medienströme dann über Port 3478. Auf der Referenz läuft TURN/STUN im selben aio-talk-Container (<code>turn: hafen.wj-konstanz-hegau.de:3478</code>, Protokolle udp und tcp; STUN auf demselben Endpoint).</p>
+
+<p>Die gute Nachricht für das Multi-Tenant-Setup: TURN braucht vom Overlay nichts. Die Shared-Secret-Authentifizierung ist domain-agnostisch, jede weitere Nextcloud wird schlicht per <code>occ talk:turn:add turn &lt;host&gt;:3478 udp,tcp --secret=&lt;TURN_SECRET&gt;</code> angebunden.</p>
+
+<h2>3.4 Anruf-Aufnahme und -Transkription (geplanter Baustein)</h2>
+
+<p>Vorstandssitzung aufzeichnen, Transkript erhalten, daraus das Protokoll bauen: Das ist die Ausbaustufe, die den Zeitgewinn der Digitalisierung für Ehrenamtliche am direktesten spürbar macht. Aktuelles Nextcloud Talk bringt die Funktion mit, sie besteht aus zwei Teilen, die beide auf dem eigenen Server laufen.</p>
+
+<p><strong>Wichtig für den Fakten-Check: Auf der Referenz-Installation KNH ist dieser Baustein Stand 2026-08-13 NICHT aktiv.</strong> Dieser Abschnitt beschreibt den geplanten Baustein des Standards, nicht den Ist-Zustand der Referenz. Die RAM-Konsequenz (siehe unten) ist der Grund, warum die Referenz ihn noch nicht fährt.</p>
+
+<h3>Die zwei Komponenten</h3>
+
+<ol>
+<li><strong>Talk-Recording-Backend.</strong> Ein eigener Dienst neben dem HPB (nicht Teil des aio-talk-Containers der Referenz), der als unsichtbarer Teilnehmer den Call mitschneidet und die Aufnahme als Datei in der Nextcloud der Person ablegt, die die Aufnahme gestartet hat. Er wird in Talk analog zum Signaling-Server mit URL und Shared Secret registriert.</li>
+<li><strong>Speech-to-Text-Provider in Nextcloud.</strong> Nextcloud kennt STT als austauschbaren Provider (App bzw. ExApp). Ist ein Provider registriert, kann Talk Aufnahmen transkribieren und Transkripte beziehungsweise Zusammenfassungen zu Calls liefern.</li>
+</ol>
+
+<h3>Standard-Empfehlung: lokales Whisper, kein Cloud-STT</h3>
+
+<p>Der Standard empfiehlt als STT-Provider ausdrücklich ein LOKAL laufendes Whisper-Modell (als Nextcloud-STT-App/ExApp auf dem eigenen Server). Das ist keine Geschmacksfrage, sondern DAS Datenschutz-Argument dieses Standards: Gesprächs-Audio einer Vorstandssitzung ist mit das Sensibelste, was ein Kreis digital produziert. Mit lokalem Whisper verlässt dieses Audio nie den eigenen Server. Ein US-Cloud-STT-Dienst an dieser Stelle würde das Souveränitäts-Versprechen des gesamten Standards ("eure Daten liegen bei euch") an seiner empfindlichsten Stelle brechen. Auch die naheliegende Abkürzung über eine externe Inference-API scheidet aus; für die Referenz-Umgebung ist dokumentiert, dass die dort verfügbare Hetzner-Inference-API kein Audio verarbeitet und externe STT-APIs dem Souveränitäts-Versprechen widersprechen.</p>
+
+<h3>Hardware ehrlich benennen</h3>
+
+<p>Recording-Backend plus lokales Whisper kosten spürbar Ressourcen: Als Richtwert solltet ihr ab etwa 8 GB zusätzlichem RAM für den kombinierten Recording- und Whisper-Betrieb planen, dazu Plattenplatz für die Aufnahmen. Die Konsequenz für die Architektur ist eindeutig und im Replika-Wissen der Referenz so festgehalten: Dieser Baustein gehört auf den EIGENEN Server eines Kreises, nicht auf geteilte Paten-Instanzen. Die Referenz-Maschine ist nach dem Aufbau der Demo-Replika mit rund 2,7 GB freiem RAM voll belegt; genau deshalb ist Recording dort ein geplanter Baustein und kein Live-Feature. Wer Recording will, dimensioniert den Kreis-Server von Anfang an entsprechend größer oder rüstet nach.</p>
+
+<h3>DSGVO und Transparenz</h3>
+
+<p>Eine Aufnahme ist eine Verarbeitung personenbezogener Daten und braucht die Einwilligung der Teilnehmenden. Praktisch heißt das: Zu Beginn der Sitzung ankündigen und Widerspruch ermöglichen, bei Gästen explizit fragen, den Zweck benennen (Protokollerstellung) und Aufnahmen nach Erstellung des Protokolls löschen statt zu horten. Talk unterstützt euch dabei, weil die laufende Aufnahme für alle Teilnehmenden sichtbar angezeigt wird; heimliches Mitschneiden ist im Werkzeug nicht vorgesehen. Nehmt den Umgang mit Aufnahmen (wer darf starten, wo liegen sie, wann werden sie gelöscht) in die Datenschutz-Unterlagen des Kreises auf, bevor ihr die Funktion aktiviert.</p>
+
+<h3>Ehrliche Grenzen</h3>
+
+<p>Whisper-Transkripte sind gut, aber nicht fehlerfrei: Fachbegriffe, Namen und Dialekt werden verstolpert, Sprecherzuordnung ist nicht die Stärke des Ansatzes. Das Transkript ist Rohstoff für das Protokoll, nicht das Protokoll. Und auf einem CPU-Server dauert die Transkription einer längeren Sitzung entsprechend; plant sie als Hintergrund-Job nach der Sitzung ein, nicht als Live-Untertitel.</p>
+
+<h2>Checkliste</h2>
+
+<p>Collabora:</p>
+
+<ul>
+<li class="check">Collabora-Container läuft, gebunden nur auf 127.0.0.1, mit TLS-vHost davor?</li>
+<li class="check"><code>richdocuments</code> installiert und <code>wopi_url</code> gesetzt (<code>occ config:app:get richdocuments wopi_url</code>)?</li>
+<li class="check">Testdokument von zwei Accounts gleichzeitig im Browser bearbeitet?</li>
+<li class="check">Bei Mitnutzung: <code>aliasgroupN</code>-Eintrag für jede weitere Instanz gesetzt und Haupt-Instanz nach Container-Recreate verifiziert?</li>
+</ul>
+
+<p>Talk und HPB:</p>
+
+<ul>
+<li class="check">HPB eingerichtet und in Talk als Signaling-Server mit Verifikation eingetragen?</li>
+<li class="check">Signaling-Endpoint antwortet (<code>curl https://&lt;domain&gt;/standalone-signaling/api/v1/welcome</code>)?</li>
+<li class="check">Apache: Signaling-WebSocket-Proxy steht VOR dem generischen <code>ProxyPass /</code>?</li>
+<li class="check">TURN eingetragen (<code>occ talk:turn:add</code>, Port 3478 udp und tcp offen) und Testanruf aus einem Mobilfunknetz erfolgreich?</li>
+<li class="check">Gremien-Räume mit Einzeluser-Einladungen statt Gruppen-Einladungen angelegt?</li>
+<li class="check">Testcall mit 4 oder mehr Video-Teilnehmenden stabil?</li>
+<li class="check">Bei geteiltem HPB: Overlay-Mount dokumentiert, Original-Startskript gesichert, Update-Prozedur (Mount behalten, start.sh neu extrahieren) notiert?</li>
+<li class="check">Bei geteiltem HPB: eigener Signaling-Secret pro Backend gesetzt?</li>
+</ul>
+
+<p>Recording und Transkription (nur eigener Kreis-Server):</p>
+
+<ul>
+<li class="check">Server hat ausreichend RAM-Reserve für Recording plus Whisper (Richtwert ~8 GB zusätzlich)?</li>
+<li class="check">Recording-Backend als eigener Dienst installiert und in Talk registriert?</li>
+<li class="check">Lokaler Whisper-STT-Provider installiert; KEIN externer Cloud-STT konfiguriert?</li>
+<li class="check">Testaufnahme: Anzeige der laufenden Aufnahme für alle Teilnehmenden sichtbar, Datei landet in der Nextcloud der startenden Person?</li>
+<li class="check">Einwilligungs- und Lösch-Regeln für Aufnahmen in den Datenschutz-Unterlagen des Kreises dokumentiert?</li>
+</ul>
+
+<h2>Referenz KNH</h2>
+
+<p>So läuft es bei Konstanz-Hegau konkret (Stand 2026-08-13):</p>
+
+<ul>
+<li><strong>Collabora:</strong> Container <code>collabora/code</code> auf 127.0.0.1:9980, eigener Apache-vHost, Office-Domain office.wj-konstanz-hegau.de. Nextcloud-Seite: <code>richdocuments</code> 11.1.0 auf Nextcloud 34.0.2. Mitnutzung live: Die Demo-Replika WJ Hochrhein (wjhcloud.wjknh.de) hängt als <code>aliasgroup2</code> am selben Container (Script <code>setup-demo-11.sh</code>).</li>
+<li><strong>Talk:</strong> <code>spreed</code> 24.0.3. Interner Push-Kanal der n8n-Automation: Foto-Drop-Links, Event-Reminder (7 Tage und 24 Stunden vorher) und der Montags-Digest kommen als Talk-Nachricht mit wa.me-Weiterreich-Link.</li>
+<li><strong>HPB:</strong> Container <code>nextcloud-talk-hpb</code> (Image <code>ghcr.io/nextcloud-releases/aio-talk:latest</code>), Signaling auf 127.0.0.1:8081 hinter Apache (<code>/standalone-signaling/</code>, verify aktiv), TURN/STUN öffentlich auf hafen.wj-konstanz-hegau.de:3478 (udp und tcp).</li>
+<li><strong>Multi-Tenant:</strong> Seit 2026-08-13 bedient das HPB per start.sh-Overlay zwei Backends: backend-1 = hafen.wj-konstanz-hegau.de, backend-2 = wjhcloud.wjknh.de. Overlay-Skript <code>/srv/wjhcloud/hpb-start.sh</code> als read-only Mount, Original gesichert als <code>/srv/wjhcloud/hpb-start-orig.sh</code>, Aufbau-Script <code>hpb-shared.sh</code> im Repo. Bekannter offener Punkt: backend-2 hat noch keinen eigenen Signaling-Secret-Eintrag.</li>
+<li><strong>Recording/Transkription:</strong> NICHT aktiv, geplanter Baustein. Blocker ist der RAM: Nach dem Demo-Aufbau sind auf hafen noch rund 2,7 GB frei, der Baustein kommt erst mit dem Umzug eines Kreises auf einen eigenen, größer dimensionierten Server.</li>
+<li><strong>Bekannte harmlose Warnung:</strong> "Server unterstützt nicht alle Funktionen dieser Talk-Version, fehlend: changed-users" bedeutet nur, dass der Signaling-Server im Image der spreed-App hinterherhinkt; sichtbar nur für Admins, behoben mit dem nächsten Image-Release.</li>
+</ul>
+</main>
+
+<div class="pager">
+<a href="02-nextcloud-basis.html">&larr; 02 Nextcloud-Basis</a><span class="spacer"></span><a href="04-vereinonline-anbindung.html">Weiter: 04 VereinOnline &rarr;</a>
+</div>
+
+<footer>
+  <div class="inner">WJ-Kreis-Digital-Standard · Referenz WJ Konstanz-Hegau · Stand 2026-08-17 · Lizenz CC BY-SA 4.0 · <a href="https://michaelgajda.de">Michael Gajda</a> / WJ Konstanz-Hegau</div>
+</footer>
+</body>
+</html>

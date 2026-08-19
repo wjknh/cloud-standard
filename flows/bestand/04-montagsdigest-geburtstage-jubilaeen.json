@@ -1,0 +1,83 @@
+{
+  "name": "WJ Montagsdigest (Geburtstage und Jubiläen)",
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "weeks", "weeksInterval": 1, "triggerAtDay": [1], "triggerAtHour": 8 }] }
+      },
+      "id": "85dcf75b-d983-47da-8b36-b7be9e3735c9",
+      "name": "Monday 08:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "<VO_API_URL>?api=GetMembers",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "Content-Type", "value": "application/json" }] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"felder\": \"vorname,nachname,geburtstag,aufnahmemitglied,rollen\" }",
+        "options": {}
+      },
+      "id": "bd43d786-969c-470a-ba80-46ef9eb9394b",
+      "name": "VO: GetMembers (enriched)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [240, 0],
+      "credentials": { "httpHeaderAuth": { "name": "VO Header Auth (Lese-User)" } }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Combined filter: birthdays + anniversaries this week (single-call data already enriched)\nlet members = $input.all().map(i => i.json);\nif (members.length === 1 && Array.isArray(members[0])) members = members[0];\n\nconst today = new Date(); today.setHours(0,0,0,0);\nconst in7 = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);\nconst WDAY = ['So','Mo','Di','Mi','Do','Fr','Sa'];\n\nfunction parseUpcoming(dateStr) {\n  if (!dateStr || dateStr === '0000-00-00') return null;\n  const parts = dateStr.split('-');\n  if (parts.length !== 3) return null;\n  const y = parseInt(parts[0], 10);\n  const mo = parseInt(parts[1], 10);\n  const d = parseInt(parts[2], 10);\n  if (!mo || !d) return null;\n  let next = new Date(today.getFullYear(), mo - 1, d);\n  if (next < today) next = new Date(today.getFullYear() + 1, mo - 1, d);\n  return { nextDate: next, originalYear: y };\n}\n\nconst items = [];\nfor (const m of members) {\n  const display = ((m.vorname || '') + ' ' + (m.nachname || '')).trim() || m.name || '(unbekannt)';\n\n  const bd = parseUpcoming(m.geburtstag);\n  if (bd && bd.nextDate >= today && bd.nextDate <= in7) {\n    items.push({ json: {\n      type: 'birthday',\n      name: display,\n      dateLabel: bd.nextDate.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', timeZone: 'Europe/Berlin' }),\n      weekday: WDAY[bd.nextDate.getDay()],\n      sortKey: bd.nextDate.toISOString()\n    }});\n  }\n\n  const an = parseUpcoming(m.aufnahmemitglied);\n  if (an && an.nextDate >= today && an.nextDate <= in7 && an.originalYear) {\n    const years = an.nextDate.getFullYear() - an.originalYear;\n    if (years > 0) {\n      items.push({ json: {\n        type: 'anniversary',\n        name: display,\n        years,\n        dateLabel: an.nextDate.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', timeZone: 'Europe/Berlin' }),\n        weekday: WDAY[an.nextDate.getDay()],\n        sortKey: an.nextDate.toISOString()\n      }});\n    }\n  }\n}\nreturn items;"
+      },
+      "id": "2abd31f3-5e17-4f97-bf2e-95bed2d9ff04",
+      "name": "Filter: Birthdays + Anniversaries",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().map(i => i.json);\nconst birthdays = items.filter(i => i.type === 'birthday').sort((a,b) => a.sortKey.localeCompare(b.sortKey));\nconst annivers = items.filter(i => i.type === 'anniversary').sort((a,b) => a.sortKey.localeCompare(b.sortKey));\n\nif (birthdays.length === 0 && annivers.length === 0) return [];\n\nconst now = new Date();\nconst dateStr = now.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Berlin' });\n\nconst emojiFor = (y) => y >= 25 ? '💎' : y >= 10 ? '🥇' : y >= 5 ? '🥈' : '🥉';\n\nconst parts = [`☕️ **Monday Morning · ${dateStr}**`];\n\nif (birthdays.length) {\n  parts.push('');\n  parts.push(`🎂 **Geburtstage diese Woche** (${birthdays.length})`);\n  for (const b of birthdays) parts.push(`- **${b.name}** · ${b.weekday}, ${b.dateLabel}`);\n}\n\nif (annivers.length) {\n  parts.push('');\n  parts.push(`🎉 **WJ-Jubiläen diese Woche** (${annivers.length})`);\n  for (const a of annivers) parts.push(`- ${emojiFor(a.years)} **${a.name}** · ${a.years} Jahr${a.years !== 1 ? 'e' : ''} · ${a.weekday}, ${a.dateLabel}`);\n}\n\nparts.push('');\nparts.push('_Auto-Digest aus VO, jeden Montag 8:00._');\n\nreturn [{ json: { talkMessage: parts.join('\\n') } }];"
+      },
+      "id": "e19bd4b0-8e95-4849-97f2-c36b892d910e",
+      "name": "Build Combined Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [720, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://<CLOUD_SUBDOMAIN>.<BASIS_DOMAIN>/ocs/v2.php/apps/spreed/api/v1/chat/<TALK_ZIEL_TOKEN>",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "OCS-APIRequest", "value": "true" }, { "name": "Accept", "value": "application/json" }] },
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": { "parameters": [{ "name": "message", "value": "={{ $json.talkMessage }}" }] },
+        "options": {}
+      },
+      "id": "d81bba2c-25ad-4df6-8a48-00a3b4e3f800",
+      "name": "Send Talk DM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [960, 0],
+      "credentials": { "httpBasicAuth": { "name": "Nextcloud Bot-User" } }
+    }
+  ],
+  "connections": {
+    "Monday 08:00": { "main": [[{ "node": "VO: GetMembers (enriched)", "type": "main", "index": 0 }]] },
+    "VO: GetMembers (enriched)": { "main": [[{ "node": "Filter: Birthdays + Anniversaries", "type": "main", "index": 0 }]] },
+    "Filter: Birthdays + Anniversaries": { "main": [[{ "node": "Build Combined Digest", "type": "main", "index": 0 }]] },
+    "Build Combined Digest": { "main": [[{ "node": "Send Talk DM", "type": "main", "index": 0 }]] }
+  }
+}

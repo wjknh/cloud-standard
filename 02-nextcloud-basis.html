@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nextcloud-Basis: Aufsetzen und Strukturieren · WJ-Kreis-Digital-Standard</title>
+<style>
+  :root {
+    --blau: #003594;
+    --tuerkis: #47D7AC;
+    --ink: #15181f;
+    --muted: #5a6270;
+    --line: #cdd9ef;
+    --bg: #fcfdff;
+    --bg-soft: #e7ecf3;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--ink);
+    line-height: 1.65; font-size: 17px;
+  }
+  header { background: var(--blau); color: #fff; padding: 2rem 1.5rem 1.8rem; }
+  header .inner { max-width: 860px; margin: 0 auto; }
+  header p.kicker {
+    text-transform: uppercase; letter-spacing: .14em; font-size: .72rem;
+    color: var(--tuerkis); font-weight: 700; margin-bottom: .5rem;
+  }
+  header p.kicker a { color: inherit; text-decoration: none; }
+  header p.kicker a:hover { text-decoration: underline; }
+  header h1 { font-size: clamp(1.5rem, 3.5vw, 2.1rem); line-height: 1.2; font-weight: 800; }
+  .accent-bar { height: 5px; background: var(--tuerkis); }
+  nav.chapters { background: #fff; border-bottom: 1px solid var(--line); overflow-x: auto; }
+  nav.chapters .inner {
+    max-width: 860px; margin: 0 auto; padding: 0 1.5rem;
+    display: flex; gap: .2rem; white-space: nowrap;
+  }
+  nav.chapters a {
+    display: inline-block; padding: .65rem .7rem; font-size: .84rem; font-weight: 600;
+    color: var(--muted); text-decoration: none; border-bottom: 3px solid transparent;
+  }
+  nav.chapters a:hover { color: var(--blau); }
+  nav.chapters a.active { color: var(--blau); border-bottom-color: var(--tuerkis); }
+  main { max-width: 860px; margin: 0 auto; padding: 2.5rem 1.5rem 3rem; }
+  main h2 {
+    color: var(--blau); font-size: 1.35rem; margin: 2.2rem 0 .9rem;
+    padding-bottom: .35rem; border-bottom: 2px solid var(--bg-soft);
+  }
+  main h2:first-child { margin-top: 0; }
+  main h3 { color: var(--blau); font-size: 1.08rem; margin: 1.6rem 0 .6rem; }
+  main h4 { font-size: .98rem; margin: 1.2rem 0 .4rem; }
+  main p { margin-bottom: .9rem; }
+  main ul, main ol { margin: 0 0 1rem 1.4rem; }
+  main li { margin-bottom: .35rem; }
+  main li.check { list-style: none; margin-left: -1.4rem; padding-left: 1.6rem; position: relative; }
+  main li.check::before { content: "☐"; position: absolute; left: 0; color: var(--blau); }
+  strong { color: var(--blau); }
+  code {
+    font-family: "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .85em; background: var(--bg-soft); border-radius: 4px; padding: .1em .35em;
+  }
+  pre {
+    background: #1d2330; color: #e7ecf3; border-radius: 8px;
+    padding: 1rem 1.2rem; overflow-x: auto; margin-bottom: 1rem;
+    font-size: .85rem; line-height: 1.5;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+  blockquote {
+    border-left: 4px solid var(--tuerkis); background: #fff;
+    padding: .7rem 1.1rem; margin-bottom: 1rem; color: var(--muted); font-size: .95rem;
+  }
+  .table-scroll { overflow-x: auto; margin-bottom: 1rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fff; }
+  th, td { text-align: left; padding: .6rem .8rem; border: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--blau); color: #fff; font-weight: 700; }
+  tr:nth-child(even) td { background: var(--bg); }
+  a { color: var(--blau); }
+  .pager {
+    max-width: 860px; margin: 0 auto; padding: 0 1.5rem 3rem;
+    display: flex; justify-content: space-between; gap: 1rem;
+  }
+  .pager a {
+    text-decoration: none; font-weight: 700; font-size: .95rem;
+    border: 1px solid var(--line); border-radius: 8px; padding: .7rem 1.1rem; background: #fff;
+  }
+  .pager a:hover { border-color: var(--blau); }
+  .pager .spacer { flex: 1; }
+  footer { border-top: 1px solid var(--line); padding: 1.4rem 1.5rem 2.2rem; font-size: .85rem; color: var(--muted); }
+  footer .inner { max-width: 860px; margin: 0 auto; }
+  @media print {
+    header { background: #fff; color: var(--ink); padding: .5rem 0; }
+    header p.kicker { color: var(--muted); }
+    .accent-bar, nav.chapters, .pager { display: none; }
+    th { background: #fff; color: var(--ink); }
+    pre { background: #f4f5f7; color: var(--ink); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="inner">
+    <p class="kicker"><a href="00-README.html">WJ-Kreis-Digital-Standard</a></p>
+    <h1>Nextcloud-Basis: Aufsetzen und Strukturieren</h1>
+  </div>
+</header>
+<div class="accent-bar"></div>
+<nav class="chapters">
+  <div class="inner">
+    <a href="00-README.html">Start</a>
+    <a href="01-architektur-ueberblick.html">01 Architektur</a>
+    <a href="02-nextcloud-basis.html" class="active">02 Nextcloud-Basis</a>
+    <a href="03-office-talk-hpb.html">03 Office &amp; Talk</a>
+    <a href="04-vereinonline-anbindung.html">04 VereinOnline</a>
+    <a href="05-automatisierungen.html">05 Automatisierungen</a>
+    <a href="06-betrieb-und-sicherheit.html">06 Betrieb</a>
+    <a href="07-rollout-runbook.html">07 Rollout</a>
+    <a href="08-server-grundprovisionierung.html">08 Server</a>
+    <a href="09-variante-ohne-vereinonline.html">09 Ohne VO</a>
+  </div>
+</nav>
+
+<main>
+<p>Nextcloud ist der Schlüssel eures Kreis-Systems: Hier liegen die Dateien, hier melden sich eure Mitglieder an (Identity), hier läuft Talk. Dieses Kapitel beschreibt, wie ihr eine Kreis-Nextcloud aufsetzt und so strukturiert, dass sie ohne hauptamtliche IT betreibbar bleibt. Alles hier Beschriebene läuft produktiv in der Referenz-Installation von WJ Konstanz-Hegau (Server "hafen", Nextcloud 34.0.2, Stand 2026-08-13) und wurde einmal komplett repliziert (Demo-Instanz für WJ Hochrhein). Die Struktur ist also nicht Theorie, sondern zweimal gebauter Ist-Zustand.</p>
+
+<p>Die Architektur-Regel aus Kapitel 01 gilt durchgehend: VereinOnline bleibt System of Record für Mitglieder und Events. Nextcloud hält keine eigene Mitgliederverwaltung, sondern Dateien, Accounts und Kommunikation.</p>
+
+<h2>1. Server-Anforderungen</h2>
+
+<p>Die Referenz läuft auf einem Hetzner-Cloud-Server mit Ubuntu 24.04, Apache als Webserver und Let's-Encrypt-Zertifikaten. Für einen einzelnen Kreis mit Nextcloud, Talk-Hochleistungs-Backend (HPB) und Collabora rechnet ihr mit ca. 5 bis 10 Euro pro Monat für einen eigenen Cloud-Server im Hetzner-Account des Kreises.</p>
+
+<p>Was ihr vor dem ersten Befehl entscheiden müsst (Rollout-Checkliste aus der Hochrhein-Anbahnung):</p>
+
+<ol>
+  <li><strong>Server-Ownership</strong>: eigener Hetzner-Account des Kreises (empfohlen) oder Mitnutzung eines bestehenden Servers. Achtung: Echte Mitgliederdaten gehören aus DSGVO-Sicht auf einen Server im Verantwortungsbereich des eigenen Vereins, nicht auf den Co-Tenant eines anderen Kreises.</li>
+  <li><strong>Domain und DNS-Verwaltung</strong>: Legt von Anfang an die finale Domain fest. Wer mit einer Übergangs-Domain startet, baut sich einen Umzug ein; mit finaler Domain ist ein späterer Serverwechsel nur rsync plus DB-Dump plus DNS-Flip.</li>
+  <li><strong>Scope</strong>: Kern ist Nextcloud + Talk-HPB + Collabora (+ Whiteboard). Kompetenz-Hub, eigene n8n-Instanz und Analytics sind kreisspezifische Extras.</li>
+  <li><strong>Langfrist-Admin</strong>: zentraler Admin mit SSH-Zugang oder der Kreis selbst mit Übergabe-Doku.</li>
+</ol>
+
+<p>Kapazitäts-Erfahrungswert: Auf der Referenz-Maschine waren nach dem Aufbau der zweiten (Demo-)Instanz noch 2,7 GB RAM frei; ein Server dieser Klasse trägt also eine Instanz komfortabel, zwei mit Ach und Krach, drei nicht. Erweiterungen wie Talk-Recording plus lokales Whisper-STT brauchen zusätzlich ca. 8 GB RAM und damit eine größere Maschine.</p>
+
+<p>Das Netzwerk-Muster der Referenz gilt als Standard: Alle Dienste binden nur auf 127.0.0.1 und werden über Apache-vHosts mit TLS nach außen gereicht. Einzige Ausnahme ist TURN/STUN für Talk (Port 3478 tcp/udp öffentlich, siehe Kapitel Talk).</p>
+
+<h2>2. Zwei Wege zur Installation</h2>
+
+<p>Es gibt zwei belegte Wege, beide laufen produktiv:</p>
+
+<p><strong>Weg A: Docker Compose (Empfehlung für neue Kreise).</strong> So ist die Hochrhein-Demo gebaut: ein Compose-Stack aus <code>nextcloud:stable-apache</code>, <code>postgres:16-alpine</code> und <code>redis:alpine</code>, gebunden an 127.0.0.1 (Demo: Port 8085), davor ein Apache-vHost als Reverse Proxy mit Let's-Encrypt-Zertifikat. Secrets entstehen serverseitig in einer <code>.env</code> (chmod 600, per <code>openssl rand</code> generiert) und landen nie im Repo oder in einer Session. Für den Betrieb hinter dem Proxy sind <code>OVERWRITEHOST</code>, <code>OVERWRITEPROTOCOL=https</code>, <code>TRUSTED_PROXIES</code> und <code>APACHE_DISABLE_REWRITE_IP</code> gesetzt. Der komplette Weg ist geskriptet (Repo <code>wj/Nextcloud/wjhcloud-demo/</code>):</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th>Script</th><th>Was es tut</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>bootstrap.sh</code></td><td>legt das Verzeichnis an, generiert <code>.env</code>, <code>docker compose up -d</code>, aktiviert den vHost, wartet auf <code>status.php</code> mit <code>"installed":true</code>, holt das Zertifikat via certbot</td></tr>
+    <tr><td><code>post-install.sh</code></td><td>Basiskonfig (<code>default_phone_region DE</code>, <code>maintenance_window_start</code>), SMTP-Übernahme, Admin-User mit generiertem Passwort (nur serverseitig abgelegt)</td></tr>
+    <tr><td><code>setup-demo-11.sh</code></td><td>Apps, Gruppen, Gruppenordner-Matrix, Collabora-Anbindung; occ läuft via <code>docker exec -u www-data &lt;container&gt; php occ</code></td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Warum Docker die Empfehlung ist: reproduzierbar aus Scripts, sauber getrennte Datenhaltung (DB, Redis, App-Volume), und der Umzug auf einen anderen Server ist ein Volume-Transfer statt einer Server-Archäologie.</p>
+
+<p><strong>Weg B: Bare-metal (die historische Referenz).</strong> So läuft hafen selbst: Nextcloud unter <code>/var/www/html</code>, Apache direkt, PHP 8.3. Das funktioniert und ist mit <code>setup-wj-nextcloud.sh</code> ebenfalls geskriptet (occ via <code>sudo -u www-data php /var/www/html/occ</code>), aber es ist gewachsener Zustand. Für neue Kreise gibt es keinen Grund, diesen Weg zu wählen; er ist dokumentiert, damit die Referenz nachvollziehbar bleibt.</p>
+
+<p>In beiden Wegen ist das Struktur-Setup (Abschnitte 4 bis 6) identisch, nur der occ-Aufruf unterscheidet sich (docker exec vs. sudo). Die Setup-Scripts sind idempotent gebaut: gefahrlos wiederholbar, jeder Lauf stellt den Soll-Zustand her.</p>
+
+<p>Ein Hinweis zur Parametrisierung: Die vorhandenen Scripts tragen noch Konstanz-Hegau-spezifische Werte (Domain, Kreisname, Usernamen der Gruppen-Leads). Für euren Kreis ersetzt ihr diese Werte; eine parametrisierte Fassung ist als Ausbaustufe des Standards vorgesehen.</p>
+
+<h2>3. Apps-Grundausstattung</h2>
+
+<p>Die Referenz fährt 70 aktivierte Apps; das meiste davon ist Nextcloud-Serienausstattung. Installieren müsst ihr gezielt die tragenden Apps des Standards:</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th>App</th><th>Rolle</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>groupfolders</td><td>Team-Ordnerstruktur mit Rechte-Matrix (das Rückgrat, Abschnitt 5)</td></tr>
+    <tr><td>spreed (Talk)</td><td>Videokonferenz und Chat (eigenes Kapitel)</td></tr>
+    <tr><td>richdocuments</td><td>Collabora-Anbindung, Office im Browser (eigenes Kapitel)</td></tr>
+    <tr><td>calendar, contacts, tasks, notes, mail</td><td>Grundausstattung Zusammenarbeit</td></tr>
+    <tr><td>forms</td><td>Umfragen und Anmeldungen</td></tr>
+    <tr><td>polls</td><td>Terminfindung</td></tr>
+    <tr><td>deck</td><td>Kanban-Boards für Ressorts und Projekte</td></tr>
+    <tr><td>guests</td><td>Gast-Accounts für Externe (Abschnitt 7)</td></tr>
+    <tr><td>twofactor_totp, twofactor_webauthn</td><td>2FA-Provider (Abschnitt 8)</td></tr>
+    <tr><td>files_automatedtagging</td><td>Auto-Tagging für DSGVO-Tags (Abschnitt 6)</td></tr>
+    <tr><td>whiteboard</td><td>Whiteboard (braucht einen eigenen Container, optional)</td></tr>
+    <tr><td>notify_push</td><td>Push statt Polling für Client-Sync (optional, braucht systemd-Service plus Apache-Proxy <code>/push</code>; Gotcha: <code>trusted_proxies</code> muss die eigene Public-IP enthalten, sonst scheitert der interne Loop)</td></tr>
+    <tr><td>oidc</td><td>Nextcloud als Identity Provider für weitere Kreis-Dienste (optional; auf der Referenz live, die Einrichtung ist aber noch nicht als eigenes Kapitel dokumentiert, siehe <code>meta/qa-luecken.md</code>)</td></tr>
+    <tr><td>webhook_listeners</td><td>Webhooks Richtung Flow/n8n (optional; im Standard bislang ungenutzt, alle Referenz-Flows arbeiten pull-basiert)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Sicherheits-Apps, die in der Referenz aktiv sind und die ihr aktiviert lassen solltet: admin_audit, bruteforcesettings, password_policy, suspicious_login, twofactor_backupcodes.</p>
+
+<h2>4. Standard-Gruppenstruktur</h2>
+
+<p>Das Benennungs-Prinzip der Referenz: Gruppen heißen nach Themen, nicht nach Organisationsform. Also <code>Events</code>, nicht <code>AK_Events</code>. Der Grund ist Rotationssicherheit: Wenn ein Arbeitskreis zur Stabsstelle wird oder dieselbe Person das Ressort wechselt, bleibt die Gruppe stabil und nur die Mitgliedschaften ändern sich.</p>
+
+<p>Drei Schichten von Gruppen, dazu technische Gruppen:</p>
+
+<p><strong>Rollen-Gruppen</strong>: <code>admin</code> (technische Administration), <code>Vorstand</code> (Vorstand und Geschäftsführung), <code>Finanzen</code>.</p>
+
+<p><strong>Themen-Gruppen</strong> (Ressorts und Arbeitskreise, Auswahl nach eurer Kreisstruktur): <code>Mitglieder_Interessenten</code>, <code>Technik_Digitales</code>, <code>Kommunikation</code>, <code>Internationales</code>, <code>Events</code>, dazu AK-Gruppen wie in der Referenz <code>A-Team</code> und Projektgruppen wie <code>LAKO_2029</code>.</p>
+
+<p><strong>Breite Mitglieder-Gruppen</strong>: <code>Aktive_Mitglieder</code> (alle aktiven Mitglieder), <code>Interessenten</code> (noch keine Mitglieder), <code>Foerderer</code> (Fördermitglieder). Diese drei steuern, wie weit Lesezugriff in die Breite geht.</p>
+
+<p><strong>Technische Gruppen</strong>: <code>Automation</code> für den Service-User des n8n-Kuriers (in der Referenz <code>wj-bot</code>, eigenes Kapitel), plus die Gruppen, die Integrationen selbst anlegen (in der Referenz <code>OpenProject</code> und <code>guest_app</code>).</p>
+
+<h2>5. Gruppenordner 01 bis 09 mit Rechte-Matrix</h2>
+
+<p>Die Arbeit findet in Gruppenordnern (Group Folders) statt, nicht in persönlichen Dateien. Neun nummerierte Ordner bilden die Kreisarbeit ab. Die Rechte-Matrix stammt wörtlich aus dem Live-Inventar der Referenz-Installation (Stand 2026-08-13). Permission-Codes: 31 = Vollzugriff (lesen, schreiben, anlegen, löschen, teilen), 1 = nur lesen, leer = kein Zugriff. Alle Ordner laufen mit <code>separate-storage: true</code> und Quota unbegrenzt (-3).</p>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th>#</th><th>Mountpoint</th><th>ACL</th><th>admin</th><th>Vorstand</th><th>Finanzen</th><th>Mitgl_Int</th><th>Technik_Dig</th><th>Kommunikation</th><th>Internationales</th><th>A-Team</th><th>Events</th><th>Aktive_Mitgl</th><th>Interessenten</th><th>Foerderer</th><th>Automation</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>01_Allgemeines &amp; Vorlagen</td><td>nein</td><td>31</td><td>31</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td></td><td></td></tr>
+    <tr><td>2</td><td>02_Vorstand &amp; Geschaeftsfuehrung</td><td>nein</td><td>31</td><td>31</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>3</td><td>03_Finanzen</td><td>nein</td><td>31</td><td>1</td><td>31</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>4</td><td>04_Mitglieder &amp; Interessenten</td><td>nein</td><td>31</td><td>31</td><td></td><td>31</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>5</td><td>05_Stabsstellen</td><td>ja</td><td>31</td><td>1</td><td></td><td>1</td><td>1</td><td>1</td><td>1</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>6</td><td>06_Arbeitskreise</td><td>ja</td><td>31</td><td>1</td><td></td><td></td><td></td><td></td><td></td><td>1</td><td>1</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td>7</td><td>07_Sonderprojekte</td><td>ja</td><td>31</td><td>1</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>1</td><td></td><td></td><td></td></tr>
+    <tr><td>8</td><td>08_Archiv</td><td>nein</td><td>31</td><td>31</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>1</td><td></td><td></td><td></td></tr>
+    <tr><td>9</td><td>09_Fotos</td><td>nein</td><td>31</td><td>31</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>1</td><td>1</td><td>1</td><td>31</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>(In der Referenz existiert zusätzlich ein zehnter Gruppenordner <code>OpenProject</code> als exklusiver Mount der OpenProject-Integration; er gehört nicht zum Kern-Standard.)</p>
+
+<p>Die Logik hinter der Matrix in drei Sätzen: <code>01_Allgemeines &amp; Vorlagen</code> liest der ganze Kreis bis hinunter zu Interessenten, schreiben tut der Vorstand. <code>02</code> bis <code>04</code> sind geschlossene Bereiche der jeweiligen Rolle, wobei der Vorstand in <code>03_Finanzen</code> bewusst nur liest (Transparenz ohne Durchgriff, die Finanzen-Gruppe arbeitet). <code>09_Fotos</code> ist der einzige Ordner mit Schreibrecht für die <code>Automation</code>-Gruppe (der n8n-Kurier legt dort Event-Foto-Ordner an) und mit Leserecht bis zu Interessenten und Förderern.</p>
+
+<p><strong>Advanced Permissions (ACL) auf 05, 06 und 07.</strong> Diese drei Ordner fahren "Mode B": Am Ordner-Root haben die operativen Gruppen nur READ (Code 1 in der Matrix), WRITE/SHARE/DELETE bekommt jede Gruppe per Advanced Permissions nur am eigenen Unterordner. Effekt: Lese-Transparenz über alle Stabsstellen und Arbeitskreise hinweg, Schreib-Isolation im eigenen Bereich. Aktiviert wird das via <code>occ groupfolders:permissions --enable</code>. Das Regelwerk dazu: Bei Konflikt auf demselben Pfad schlägt ALLOW das DENY; ein DENY am Group-Folder-Root ist dagegen harter Boden und lässt sich nicht per Sub-ALLOW überschreiben. <code>acl_default_no_permission</code> bleibt überall false.</p>
+
+<p><strong>Unterordner</strong> legt ihr per WebDAV MKCOL an (idempotent, HTTP 405 heißt "existiert schon"), nicht per Filesystem-mkdir: Nextcloud indexiert direkt ins Dateisystem gelegte Ordner ohne <code>files:scan</code> nicht. Dasselbe gilt für Demo- oder Startinhalte: per WebDAV-PUT hochladen, nicht per docker cp in <code>__groupfolders/</code>.</p>
+
+<h2>6. Feinschliff nach dem Struktur-Setup</h2>
+
+<p><strong>Quota-Strategie</strong>: Da die Arbeit in Gruppenordnern stattfindet (deren Quota unbegrenzt ist), bleibt die persönliche Files-Nutzung klein: Default-Quota 250 MB für normale User, unbegrenzt für Vorstand und admin.</p>
+
+<p><strong>Aufgeräumter Start für neue User</strong>: <code>skeletondirectory</code> und <code>templatedirectory</code> leer setzen (keine Nextcloud-Demo-Ordner für neue Accounts), <code>defaultapp</code> auf <code>files</code>.</p>
+
+<p><strong>DSGVO-System-Tags</strong>: Drei Tags per <code>occ tag:add</code> anlegen: "Vertraulich (DSGVO)" als restricted, "Streng vertraulich" als invisible, "Öffentlich" als public. Dazu Auto-Tagging-Regeln über die Workflow Engine (App files_automatedtagging). Gotcha aus der Praxis: Der "Dateiname"-Check der Workflow Engine matcht nur den Basename; wer nach Pfaden taggen will, muss den Filter auf "Anfrage-URL" (RequestURL) stellen, sonst feuern die Regeln nie.</p>
+
+<p><strong>Basiskonfig</strong>: <code>default_phone_region</code> auf DE, <code>maintenance_window_start</code> setzen, SMTP für Systemmails konfigurieren (die Demo übernimmt die SMTP-Konfiguration Key für Key aus der Haupt-Instanz, ohne Werte auszugeben).</p>
+
+<p><strong>Background-Jobs auf Cron</strong>: Stellt die Nextcloud-Hintergrundjobs auf den Cron-Modus (<code>occ background:cron</code>) mit einem System-Cron alle 5 Minuten als www-data (bare-metal) bzw. einem Host-Cron mit <code>docker exec -u www-data &lt;container&gt; php cron.php</code> (Docker-Weg). Der AJAX-Default läuft nur, wenn gerade jemand die Weboberfläche offen hat, und lässt sonst Erinnerungen, Mail-Abruf und Aufräumjobs liegen. Ehrlicher Hinweis: Dieser Punkt ist im Demo-Compose-Stack der Referenz noch nicht als Script abgedeckt und auf der Haupt-Instanz nicht verifiziert erhoben (offener Punkt im Live-Inventar).</p>
+
+<h2>7. Gäste-Konzept</h2>
+
+<p>Externe (Referentinnen, Sponsoren, Partner-Kreise) bekommen keinen Mitglieder-Account, sondern einen von drei abgestuften Zugängen:</p>
+
+<ol>
+  <li><strong>Gast-Account (App guests)</strong>: ein echter Login mit stark eingeschränktem App-Zugriff, technisch in der Gruppe <code>guest_app</code>. Richtig für Externe, die über längere Zeit an konkreten Dateien mitarbeiten. Gäste sind nie Mitglied in den Standard-Gruppen und tauchen damit in keiner Zeile der Rechte-Matrix auf; sie sehen nur, was ihnen explizit geteilt wird.</li>
+  <li><strong>Link-Share</strong>: der normale Freigabe-Link für Einzeldateien und -ordner, bei Bedarf mit Passwort, Ablaufdatum und Download-Limit (App files_downloadlimit).</li>
+  <li><strong>File-Drop</strong>: ein Upload-only-Link (OCS-Share mit Permission 4: anlegen ja, lesen nein). Das ist das Foto-Drop-Pattern der Referenz: Teilnehmende laden Event-Fotos in einen Ordner unter <code>09_Fotos</code> hoch, ohne die Fotos der anderen zu sehen. Ablauf, Passwort und Label lassen sich per OCS-API nachträglich setzen.</li>
+</ol>
+
+<p>Für Fördermitglieder und Interessenten gilt: Sie sind keine Gäste, sondern haben eigene Gruppen mit gezieltem Leserecht (siehe Matrix: <code>01_Allgemeines &amp; Vorlagen</code> und <code>09_Fotos</code>).</p>
+
+<p>Ergänzendes Muster für Gremien-Vertraulichkeit: Talk-Räume für Gremien werden mit Einzeluser-Invites statt Gruppen-Invites angelegt. Wer später einer AK-Gruppe beitritt, landet so nicht automatisch im Gremien-Raum; die Raum-Leitung behält die Kontrolle.</p>
+
+<h2>8. 2FA-Rollout</h2>
+
+<p>Beide 2FA-Provider gehören zur Grundausstattung: twofactor_webauthn (Passkeys, Empfehlung) und twofactor_totp (Authenticator-Apps, Alternative), dazu twofactor_backupcodes für den Notfall-Zugang.</p>
+
+<p>Der empfohlene Rollout in drei Stufen:</p>
+
+<ol>
+  <li><strong>Provider installieren und Anleitung verteilen.</strong> Die Referenz hat eine fertige Rollout-Anleitung für den Vorstand (WebAuthn/Passkey bevorzugt, TOTP als Alternative); schreibt eine kreiseigene Fassung oder übernehmt das Muster.</li>
+  <li><strong>Pflicht für privilegierte Accounts</strong>: Vorstand und Schatzmeister zuerst, danach Stabsstellen. Setzt euch dafür Fristen und verfolgt sie nach. Ehrlicher Erfahrungswert aus der Referenz: Dort sind TOTP und WebAuthn installiert, aber nicht enforced (Opt-in je User), und die intern gesetzten Rollout-Fristen für Vorstand (2026-05-15) und Stabsstellen (2026-06-30) wurden gerissen. Ohne Enforcement bleibt 2FA ein Vorsatz.</li>
+  <li><strong>Enforcement-Entscheidung explizit treffen.</strong> Nextcloud kann 2FA gruppenweise erzwingen. Ob ihr das für <code>admin</code> und <code>Vorstand</code> scharf schaltet, ist eine Vorstandsentscheidung, keine Technikfrage; der Standard empfiehlt es. Entscheidet es bewusst und protokolliert die Entscheidung.</li>
+</ol>
+
+<h2>Checkliste</h2>
+
+<p>Vorbereitung:</p>
+
+<ul>
+  <li class="check">Server-Ownership entschieden (eigener Hetzner-Account des Kreises)?</li>
+  <li class="check">Finale Domain festgelegt, A-Record zeigt auf den Server?</li>
+  <li class="check">Scope entschieden (Kern: NC + Talk-HPB + Collabora)?</li>
+  <li class="check">Langfrist-Admin benannt?</li>
+</ul>
+
+<p>Installation (Weg A, Docker):</p>
+
+<ul>
+  <li class="check">Compose-Stack (nextcloud:stable-apache, postgres:16-alpine, redis:alpine) bindet nur auf 127.0.0.1?</li>
+  <li class="check"><code>.env</code> serverseitig generiert, chmod 600, kein Secret im Repo oder in einer Chat-Session?</li>
+  <li class="check"><code>OVERWRITEHOST</code>, <code>OVERWRITEPROTOCOL</code>, <code>TRUSTED_PROXIES</code> gesetzt?</li>
+  <li class="check">Apache-vHost aktiv, Let's-Encrypt-Zertifikat geholt, <code>status.php</code> meldet <code>"installed":true</code>?</li>
+  <li class="check"><code>default_phone_region</code>, <code>maintenance_window_start</code>, SMTP gesetzt; Admin-Passwort nur serverseitig abgelegt?</li>
+</ul>
+
+<p>Struktur:</p>
+
+<ul>
+  <li class="check">Tragende Apps aus Abschnitt 3 installiert und aktiviert?</li>
+  <li class="check">Gruppen angelegt (Rollen-, Themen-, breite Mitglieder-, technische Gruppen), Namen ohne AK_/Stab_-Präfix?</li>
+  <li class="check">Gruppenordner 01 bis 09 angelegt, Rechte exakt nach der Matrix in Abschnitt 5 gesetzt?</li>
+  <li class="check">Advanced Permissions auf 05, 06, 07 aktiviert (<code>occ groupfolders:permissions --enable</code>), Schreibrechte je Gruppe nur am eigenen Unterordner?</li>
+  <li class="check">Unterordner per WebDAV MKCOL angelegt (nicht per Filesystem-mkdir)?</li>
+  <li class="check">Default-Quota 250 MB gesetzt, unbegrenzt für Vorstand/admin?</li>
+  <li class="check"><code>skeletondirectory</code>/<code>templatedirectory</code> leer, <code>defaultapp = files</code>?</li>
+  <li class="check">DSGVO-Tags angelegt, Auto-Tagging-Regeln mit RequestURL-Filter (nicht Dateiname)?</li>
+</ul>
+
+<p>Sicherheit:</p>
+
+<ul>
+  <li class="check">Sicherheits-Apps aktiv (admin_audit, bruteforcesettings, password_policy, suspicious_login)?</li>
+  <li class="check">2FA-Provider installiert (WebAuthn + TOTP + Backup-Codes)?</li>
+  <li class="check">2FA-Pflicht für admin/Vorstand entschieden und protokolliert? Fristen gesetzt?</li>
+  <li class="check">Gäste-Konzept kommuniziert (Gast-Account vs. Link-Share vs. File-Drop)?</li>
+</ul>
+
+<h2>Referenz KNH</h2>
+
+<p>So läuft es bei Konstanz-Hegau konkret (Live-Inventar 2026-08-13):</p>
+
+<ul>
+  <li><strong>Server</strong>: "hafen", Hetzner, Ubuntu 24.04, <code>hafen.wj-konstanz-hegau.de</code>. Nextcloud 34.0.2 bare-metal unter <code>/var/www/html</code> mit Apache und PHP 8.3 (historischer Weg B). Alle Dienste außer TURN/STUN binden auf 127.0.0.1 hinter Apache-vHosts mit Let's-Encrypt-TLS.</li>
+  <li><strong>Zweitinstanz als Beleg für Weg A</strong>: Die Hochrhein-Demo (<code>wjhcloud.wjknh.de</code>) läuft als Docker-Compose-Stack in <code>/srv/wjhcloud</code> auf demselben Server (Port 127.0.0.1:8085) und wurde komplett per Script aufgebaut; Collabora und Talk-HPB werden von der Hauptinstanz mitgenutzt.</li>
+  <li><strong>Apps</strong>: 70 aktivierte Apps, darunter alle tragenden Apps aus Abschnitt 3; OpenProject-Integration als kreisspezifisches Extra.</li>
+  <li><strong>Gruppen</strong>: 17 Gruppen nach dem Schema aus Abschnitt 4, inklusive Projektgruppe <code>LAKO_2029</code> und der technischen Gruppen <code>Automation</code> (Service-User wj-bot), <code>OpenProject</code> und <code>guest_app</code>.</li>
+  <li><strong>Gruppenordner</strong>: 01 bis 09 exakt nach der Matrix in Abschnitt 5, plus der OpenProject-Sondermount. Belegung zum Erhebungszeitpunkt: <code>09_Fotos</code> ca. 540 MB, <code>02_Vorstand</code> ca. 5,7 MB, <code>08_Archiv</code> ca. 0,1 MB, Rest leer (Struktur steht, Befüllung läuft).</li>
+  <li><strong>Automation im Ordner-Modell</strong>: Der n8n-Kurier legt über den Service-User wj-bot Foto-Ordner unter <code>09_Fotos</code> an und verteilt File-Drop-Links (Permission 4) per Talk.</li>
+  <li><strong>2FA</strong>: Provider installiert, Rollout-Anleitung fertig, Enforcement noch offen; der Vorstands-Rollout ist der letzte offene Punkt der 2026-08-13-Betriebsrunde.</li>
+  <li><strong>Setup-Artefakte</strong>: <code>wj/Nextcloud/setup-wj-nextcloud.sh</code> (bare-metal), <code>wj/Nextcloud/setup-wj-nextcloud-phase2.sh</code> (Tags, Talk-Raum, Unterordner via WebDAV) und <code>wj/Nextcloud/wjhcloud-demo/</code> (kompletter Docker-Weg: bootstrap, post-install, setup-demo-11).</li>
+</ul>
+</main>
+
+<div class="pager">
+<a href="01-architektur-ueberblick.html">&larr; 01 Architektur</a><span class="spacer"></span><a href="03-office-talk-hpb.html">Weiter: 03 Office &amp; Talk &rarr;</a>
+</div>
+
+<footer>
+  <div class="inner">WJ-Kreis-Digital-Standard · Referenz WJ Konstanz-Hegau · Stand 2026-08-17 · Lizenz CC BY-SA 4.0 · <a href="https://michaelgajda.de">Michael Gajda</a> / WJ Konstanz-Hegau</div>
+</footer>
+</body>
+</html>

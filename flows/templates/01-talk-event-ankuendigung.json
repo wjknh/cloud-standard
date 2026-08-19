@@ -1,0 +1,133 @@
+{
+  "name": "WJ Talk-Event-Ankuendigung bei neuem VO-Event",
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Talk-Event-Ankuendigung (WJD-Standard-Template)\nStandard-Template, INAKTIV lassen bis Credentials und Talk-Kanal gesetzt sind.\n\n- Voraussetzung je Kreis: api.events.alledaten=ja in der VO-Basiskonfiguration\n- Erster Lauf: Seeding, merkt sich alle bestehenden Events und sendet nichts\n- Danach: jedes neu angelegte VO-Event genau einmal in den Talk-Kanal\n- Blacklist wie Flow 03 (Stammtisch, abgesagt, Vorstandssitzung)\n- Credentials: VO Header Auth (Lese-User) + Nextcloud Bot-User (Bot muss Raum-Mitglied sein)\n- Kein WhatsApp-Auto-Posting: wa.me-Link wird von Hand weitergereicht",
+        "color": 4,
+        "width": 740,
+        "height": 200
+      },
+      "id": "c51f9b0a-f1e4-447e-a3eb-cd53302538ba",
+      "name": "Hinweis Template",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-50, -50]
+    },
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "hours", "hoursInterval": 1 }] }
+      },
+      "id": "e60158e8-729d-4261-94c5-7f0d5ac4a56a",
+      "name": "Jede Stunde",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "<VO_API_URL>?api=GetEvents",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "Content-Type", "value": "application/json" }] },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"filter\": \"datum >= '{{ $now.toFormat('yyyy-MM-dd') }}'\" }",
+        "options": {}
+      },
+      "id": "277a6aa4-01cc-4090-9dfc-a9ed8d9e209a",
+      "name": "VO GetEvents",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [220, 0],
+      "credentials": { "httpHeaderAuth": { "name": "VO Header Auth (Lese-User)" } }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Parser fuer VO GetEvents mit Feld-Gotchas (Kapitel 04 Abschnitt 3.5):\n//   zeit kann Stunde-only sein (\"19\" statt \"19:00\"), anzahltage kann fehlen,\n//   freieplaetze kommt als String, ort kann leer sein, datum ist immer ISO.\n// Diff-Filter: nur Event-IDs, die noch nicht in staticData.announcedIds stehen.\nlet events = $input.all().map(i => i.json);\nif (events.length === 1 && Array.isArray(events[0])) events = events[0];\n\nconst s = $getWorkflowStaticData('global');\nif (!s.announcedIds) s.announcedIds = [];\n\nconst now = Date.now();\n// Gleiche Titel-Blacklist wie im Event-Reminder (Flow 03)\nconst blacklistRegex = /stammtisch|abgesagt|(vorstand.*sitzung)|(sitzung.*vorstand)/i;\n\nconst candidates = [];\nfor (const event of events) {\n  if (!event || !event.id || !event.datum) continue;\n  if (blacklistRegex.test(event.titel || '')) continue;\n\n  const [y, mo, d] = String(event.datum).split('-').map(Number);\n  const zm = String(event.zeit || '').match(/^(\\d{1,2})(?::(\\d{2}))?/);\n  const startTs = new Date(y, mo - 1, d, zm ? Number(zm[1]) : 0, zm && zm[2] ? Number(zm[2]) : 0).getTime();\n  if (!(startTs > now)) continue;\n\n  candidates.push({\n    eventId: event.id,\n    eventName: event.titel || 'Unbenanntes Event',\n    eventDate: event.datum,\n    eventTime: zm ? (String(zm[1]).padStart(2, '0') + ':' + (zm[2] || '00')) : '',\n    eventLocation: event.ort || '',\n    freeSeats: Number(event.freieplaetze) || null\n  });\n}\n\n// Seeding beim allerersten Lauf: bestehende Events merken, nichts senden.\n// So werden nur Events angekuendigt, die NACH der Aktivierung neu angelegt werden.\nif (!s.announceSeeded) {\n  s.announceSeeded = true;\n  s.announcedIds = candidates.map(c => c.eventId);\n  return [];\n}\n\nconst fresh = candidates.filter(c => !s.announcedIds.includes(c.eventId));\nreturn fresh.map(c => ({ json: c }));"
+      },
+      "id": "cbffd632-7747-4f32-a2f9-5c80f61d009f",
+      "name": "Parse + Filter",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 0],
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose", "version": 2 },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.eventId }}",
+              "rightValue": "",
+              "operator": { "type": "string", "operation": "notEmpty", "singleValue": true }
+            }
+          ]
+        },
+        "looseTypeValidation": true
+      },
+      "id": "513e47dd-5e50-4410-b94f-5dbfa0ff8426",
+      "name": "Neue Events?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [660, 0]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Talk-Ankuendigung pro neuem Event, plus vorbefuellter wa.me-Link.\n// Bewusst KEIN WhatsApp-Auto-Posting: ein Mensch reicht die Nachricht weiter.\nconst e = $input.item.json;\nconst eventUrl = '<VO_API_URL>?veranstaltung=' + e.eventId;\n\nconst waText = '\\uD83C\\uDD95 Neues WJ-Event: ' + e.eventName + '\\n' +\n  '\\uD83D\\uDCC5 ' + e.eventDate + (e.eventTime ? ', ' + e.eventTime + ' Uhr' : '') + '\\n' +\n  (e.eventLocation ? '\\uD83D\\uDCCD ' + e.eventLocation + '\\n' : '') +\n  'Anmeldung: ' + eventUrl;\nconst waLink = 'https://wa.me/?text=' + encodeURIComponent(waText);\n\nconst talkMessage = '\\uD83C\\uDD95 Neues Event: **' + e.eventName + '**\\n\\n' +\n  '\\uD83D\\uDCC5 ' + e.eventDate + (e.eventTime ? ' \\u00B7 \\uD83D\\uDD52 ' + e.eventTime + ' Uhr' : '') + '\\n' +\n  (e.eventLocation ? '\\uD83D\\uDCCD ' + e.eventLocation + '\\n' : '') +\n  '\\uD83D\\uDC49 [Zur Anmeldung](' + eventUrl + ')\\n\\n' +\n  '\\uD83D\\uDCE3 [In WJ-Gruppe teilen](' + waLink + ')';\n\nreturn { talkMessage, eventId: e.eventId };"
+      },
+      "id": "180d7e49-0b28-4c6f-95c2-7e24e4fc4d0b",
+      "name": "Nachricht bauen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [880, -80]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://<CLOUD_SUBDOMAIN>.<BASIS_DOMAIN>/ocs/v2.php/apps/spreed/api/v1/chat/<TALK_ZIEL_TOKEN>",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "OCS-APIRequest", "value": "true" }, { "name": "Accept", "value": "application/json" }] },
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": { "parameters": [{ "name": "message", "value": "={{ $json.talkMessage }}" }] },
+        "options": {}
+      },
+      "id": "bb6f328f-6cc1-4727-adc1-3f48ecc2278a",
+      "name": "Talk senden",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [1100, -80],
+      "credentials": { "httpBasicAuth": { "name": "Nextcloud Bot-User" } }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Erst NACH erfolgreichem Talk-Post als angekuendigt markieren.\n// Schlaegt der Post fehl, versucht es der naechste Lauf erneut.\nconst eventId = $('Nachricht bauen').item.json.eventId;\nif (eventId) {\n  const s = $getWorkflowStaticData('global');\n  if (!s.announcedIds) s.announcedIds = [];\n  if (!s.announcedIds.includes(eventId)) {\n    s.announcedIds.push(eventId);\n    // Kappung wie in Flow 06, damit die Liste nicht unbegrenzt waechst\n    if (s.announcedIds.length > 1000) s.announcedIds = s.announcedIds.slice(-1000);\n  }\n}\nreturn $input.item.json;"
+      },
+      "id": "28f8b5a3-6961-4b0e-8b3a-7ec34fa91892",
+      "name": "Mark announced",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1320, -80]
+    }
+  ],
+  "connections": {
+    "Jede Stunde": { "main": [[{ "node": "VO GetEvents", "type": "main", "index": 0 }]] },
+    "VO GetEvents": { "main": [[{ "node": "Parse + Filter", "type": "main", "index": 0 }]] },
+    "Parse + Filter": { "main": [[{ "node": "Neue Events?", "type": "main", "index": 0 }]] },
+    "Neue Events?": { "main": [[{ "node": "Nachricht bauen", "type": "main", "index": 0 }]] },
+    "Nachricht bauen": { "main": [[{ "node": "Talk senden", "type": "main", "index": 0 }]] },
+    "Talk senden": { "main": [[{ "node": "Mark announced", "type": "main", "index": 0 }]] }
+  }
+}

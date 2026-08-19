@@ -1,0 +1,133 @@
+{
+  "name": "WJ Erstkontakt Mitglied werden (Website)",
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "erstkontakt",
+        "responseMode": "responseNode",
+        "options": { "allowedOrigins": "<CORS_ALLOWLIST>" }
+      },
+      "id": "046462f1-fb8b-40e1-86eb-a1370f782bc7",
+      "name": "Erstkontakt Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose", "version": 2 },
+          "conditions": [
+            { "leftValue": "={{ $json.body.name || \"\" }}", "rightValue": "", "operator": { "type": "string", "operation": "notEmpty" } },
+            { "leftValue": "={{ $json.body.email || \"\" }}", "rightValue": "@", "operator": { "type": "string", "operation": "contains" } },
+            { "leftValue": "={{ $json.body.datenschutz }}", "rightValue": true, "operator": { "type": "boolean", "operation": "true" } },
+            { "leftValue": "={{ $json.body.website || \"\" }}", "rightValue": "", "operator": { "type": "string", "operation": "empty" } }
+          ]
+        }
+      },
+      "id": "f72489fd-c198-46d3-b917-48a5df18cf49",
+      "name": "Eingaben gueltig?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "<VO_API_URL>?api=CreateSubscriber",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "contentType": "json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ gruppeid: \"<VO_INTERESSENTEN_GRUPPE_ID>\", vorname: ($json.body.name || \"\").trim().split(/\\s+/)[0], nachname: ($json.body.name || \"\").trim().split(/\\s+/).slice(1).join(\" \") || \"-\", g_email: $json.body.email }) }}",
+        "options": { "response": { "response": { "neverError": true } }, "timeout": 15000 }
+      },
+      "id": "95843895-cb29-4efc-a899-2c9c702995aa",
+      "name": "VO CreateSubscriber",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [740, 200],
+      "credentials": { "httpHeaderAuth": { "name": "VO Header Auth (Write-User)" } }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose", "version": 2 },
+          "conditions": [
+            { "leftValue": "={{ $json.error || \"\" }}", "rightValue": "", "operator": { "type": "string", "operation": "empty" } }
+          ]
+        }
+      },
+      "id": "1a87aea2-53ca-4b5f-af5f-98fae3ea778d",
+      "name": "VO Erfolg?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [1000, 200]
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "fromEmail": "<KREIS_NAME> Website <<SMTP_FROM>>",
+        "toEmail": "<DIGITAL_EMAIL>",
+        "subject": "={{ \"Neue:r Website-Interessent:in: \" + $(\"Erstkontakt Webhook\").first().json.body.name }}",
+        "emailFormat": "text",
+        "text": "={{ \"Über das Mitglied-werden-Formular auf <BASIS_DOMAIN>:\\n\\nName: \" + $(\"Erstkontakt Webhook\").first().json.body.name + \"\\nE-Mail: \" + $(\"Erstkontakt Webhook\").first().json.body.email + \"\\nNachricht: \" + ($(\"Erstkontakt Webhook\").first().json.body.nachricht || \"(keine)\") + \"\\n\\nDer Kontakt liegt in VO in der Gruppe Website-Interessenten (<VO_INTERESSENTEN_GRUPPE_ID>). VO hat eine Double-Opt-In-Mail an die Person geschickt.\" }}",
+        "options": { "appendAttribution": false }
+      },
+      "id": "313ff832-8091-4d2a-ba24-11e18bf1df6d",
+      "name": "Ping an Digital-Team",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [1260, 120],
+      "credentials": { "smtp": { "name": "Flow SMTP" } }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"ok\": true, \"doubleOptIn\": true }"
+      },
+      "id": "591d35b1-9dc3-4711-bf0c-70b5e38bde5c",
+      "name": "Antwort OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [1500, 120]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ok: false, error: \"Das hat gerade nicht geklappt. Schreib uns direkt, wir melden uns!\", detail: $json.error || null }) }}",
+        "options": { "responseCode": 502 }
+      },
+      "id": "b1ceb993-d92d-4a6c-81a9-5fe1a574fd3e",
+      "name": "Antwort VO-Fehler",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [1260, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"ok\": false, \"error\": \"Bitte Name, E-Mail und Datenschutz-Zustimmung angeben.\" }",
+        "options": { "responseCode": 400 }
+      },
+      "id": "525b9bd2-e930-4272-9d08-9cf228911187",
+      "name": "Antwort Eingabefehler",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [740, 480]
+    }
+  ],
+  "connections": {
+    "Erstkontakt Webhook": { "main": [[{ "node": "Eingaben gueltig?", "type": "main", "index": 0 }]] },
+    "Eingaben gueltig?": { "main": [[{ "node": "VO CreateSubscriber", "type": "main", "index": 0 }], [{ "node": "Antwort Eingabefehler", "type": "main", "index": 0 }]] },
+    "VO CreateSubscriber": { "main": [[{ "node": "VO Erfolg?", "type": "main", "index": 0 }]] },
+    "VO Erfolg?": { "main": [[{ "node": "Ping an Digital-Team", "type": "main", "index": 0 }], [{ "node": "Antwort VO-Fehler", "type": "main", "index": 0 }]] },
+    "Ping an Digital-Team": { "main": [[{ "node": "Antwort OK", "type": "main", "index": 0 }]] }
+  }
+}

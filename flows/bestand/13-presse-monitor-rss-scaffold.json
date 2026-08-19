@@ -1,0 +1,63 @@
+{
+  "name": "WJ Presse-Monitor (Google Alerts) [SCAFFOLD]",
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "nodes": [
+    {
+      "parameters": {
+        "rule": { "interval": [{ "field": "hours" }] }
+      },
+      "id": "e7deac35-15c8-4021-9985-05ec30c6de67",
+      "name": "Every 1 Hour",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "url": "https://example.com/PLACEHOLDER-google-alert-rss-url",
+        "options": {}
+      },
+      "id": "888b6a0d-323c-4d3f-a82e-0d71a5580cc1",
+      "name": "RSS Read (TODO URL)",
+      "type": "n8n-nodes-base.rssFeedRead",
+      "typeVersion": 1.2,
+      "position": [240, 0]
+    },
+    {
+      "parameters": {
+        "jsCode": "// SCAFFOLD: Press-Mention-Tracker für euren Kreis\n// TODOs:\n// 1. Google Alert anlegen, z. B. für: 'Wirtschaftsjunioren <Stadt>', 'WJ <Region>', 'JCI <Stadt>'\n// 2. RSS-Feed-URL vom Google Alert hier eintragen (statt Placeholder)\n// 3. Optional: lokale News-RSS-Quellen ergänzen (Lokalzeitung Wirtschaft, regionale IHK)\n//\n// Aktuell: leerer Scaffold, fired nichts bis RSS-URL gesetzt ist\nconst items = $input.all().map(i => i.json);\nif (items.length === 0) return [];\n\n// Keyword-Regex an euren Kreis anpassen:\nconst keywordRegex = /wirtschaftsjunior|WJ <STADT>|JCI <STADT>/i;\nconst matches = items.filter(i => keywordRegex.test((i.title || '') + ' ' + (i.contentSnippet || '')));\n\nreturn matches.map(m => ({ json: {\n  talkMessage: `📰 **Press-Mention:** ${m.title || '(no title)'}\\n\\n${m.contentSnippet || ''}\\n\\n🔗 ${m.link || ''}`\n}}));"
+      },
+      "id": "e3e7074a-8bbf-459a-9046-f179ae3a4279",
+      "name": "Filter Keywords",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://<CLOUD_SUBDOMAIN>.<BASIS_DOMAIN>/ocs/v2.php/apps/spreed/api/v1/chat/<TALK_ZIEL_TOKEN>",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "OCS-APIRequest", "value": "true" }, { "name": "Accept", "value": "application/json" }] },
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": { "parameters": [{ "name": "message", "value": "={{ $json.talkMessage }}" }] },
+        "options": {}
+      },
+      "id": "428b3f4e-c1c4-4dc0-9cc8-24fb36c35126",
+      "name": "Send Talk DM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [720, 0],
+      "credentials": { "httpBasicAuth": { "name": "Nextcloud Bot-User" } }
+    }
+  ],
+  "connections": {
+    "Every 1 Hour": { "main": [[{ "node": "RSS Read (TODO URL)", "type": "main", "index": 0 }]] },
+    "RSS Read (TODO URL)": { "main": [[{ "node": "Filter Keywords", "type": "main", "index": 0 }]] },
+    "Filter Keywords": { "main": [[{ "node": "Send Talk DM", "type": "main", "index": 0 }]] }
+  }
+}

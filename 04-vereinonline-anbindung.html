@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VereinOnline anzapfen · WJ-Kreis-Digital-Standard</title>
+<style>
+  :root {
+    --blau: #003594;
+    --tuerkis: #47D7AC;
+    --ink: #15181f;
+    --muted: #5a6270;
+    --line: #cdd9ef;
+    --bg: #fcfdff;
+    --bg-soft: #e7ecf3;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--ink);
+    line-height: 1.65; font-size: 17px;
+  }
+  header { background: var(--blau); color: #fff; padding: 2rem 1.5rem 1.8rem; }
+  header .inner { max-width: 860px; margin: 0 auto; }
+  header p.kicker {
+    text-transform: uppercase; letter-spacing: .14em; font-size: .72rem;
+    color: var(--tuerkis); font-weight: 700; margin-bottom: .5rem;
+  }
+  header p.kicker a { color: inherit; text-decoration: none; }
+  header p.kicker a:hover { text-decoration: underline; }
+  header h1 { font-size: clamp(1.5rem, 3.5vw, 2.1rem); line-height: 1.2; font-weight: 800; }
+  .accent-bar { height: 5px; background: var(--tuerkis); }
+  nav.chapters { background: #fff; border-bottom: 1px solid var(--line); overflow-x: auto; }
+  nav.chapters .inner {
+    max-width: 860px; margin: 0 auto; padding: 0 1.5rem;
+    display: flex; gap: .2rem; white-space: nowrap;
+  }
+  nav.chapters a {
+    display: inline-block; padding: .65rem .7rem; font-size: .84rem; font-weight: 600;
+    color: var(--muted); text-decoration: none; border-bottom: 3px solid transparent;
+  }
+  nav.chapters a:hover { color: var(--blau); }
+  nav.chapters a.active { color: var(--blau); border-bottom-color: var(--tuerkis); }
+  main { max-width: 860px; margin: 0 auto; padding: 2.5rem 1.5rem 3rem; }
+  main h2 {
+    color: var(--blau); font-size: 1.35rem; margin: 2.2rem 0 .9rem;
+    padding-bottom: .35rem; border-bottom: 2px solid var(--bg-soft);
+  }
+  main h2:first-child { margin-top: 0; }
+  main h3 { color: var(--blau); font-size: 1.08rem; margin: 1.6rem 0 .6rem; }
+  main h4 { font-size: .98rem; margin: 1.2rem 0 .4rem; }
+  main p { margin-bottom: .9rem; }
+  main ul, main ol { margin: 0 0 1rem 1.4rem; }
+  main li { margin-bottom: .35rem; }
+  main li.check { list-style: none; margin-left: -1.4rem; padding-left: 1.6rem; position: relative; }
+  main li.check::before { content: "☐"; position: absolute; left: 0; color: var(--blau); }
+  strong { color: var(--blau); }
+  code {
+    font-family: "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .85em; background: var(--bg-soft); border-radius: 4px; padding: .1em .35em;
+  }
+  pre {
+    background: #1d2330; color: #e7ecf3; border-radius: 8px;
+    padding: 1rem 1.2rem; overflow-x: auto; margin-bottom: 1rem;
+    font-size: .85rem; line-height: 1.5;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+  blockquote {
+    border-left: 4px solid var(--tuerkis); background: #fff;
+    padding: .7rem 1.1rem; margin-bottom: 1rem; color: var(--muted); font-size: .95rem;
+  }
+  .table-scroll { overflow-x: auto; margin-bottom: 1rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fff; }
+  th, td { text-align: left; padding: .6rem .8rem; border: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--blau); color: #fff; font-weight: 700; }
+  tr:nth-child(even) td { background: var(--bg); }
+  a { color: var(--blau); }
+  .pager {
+    max-width: 860px; margin: 0 auto; padding: 0 1.5rem 3rem;
+    display: flex; justify-content: space-between; gap: 1rem;
+  }
+  .pager a {
+    text-decoration: none; font-weight: 700; font-size: .95rem;
+    border: 1px solid var(--line); border-radius: 8px; padding: .7rem 1.1rem; background: #fff;
+  }
+  .pager a:hover { border-color: var(--blau); }
+  .pager .spacer { flex: 1; }
+  footer { border-top: 1px solid var(--line); padding: 1.4rem 1.5rem 2.2rem; font-size: .85rem; color: var(--muted); }
+  footer .inner { max-width: 860px; margin: 0 auto; }
+  @media print {
+    header { background: #fff; color: var(--ink); padding: .5rem 0; }
+    header p.kicker { color: var(--muted); }
+    .accent-bar, nav.chapters, .pager { display: none; }
+    th { background: #fff; color: var(--ink); }
+    pre { background: #f4f5f7; color: var(--ink); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="inner">
+    <p class="kicker"><a href="00-README.html">WJ-Kreis-Digital-Standard</a></p>
+    <h1>VereinOnline anzapfen</h1>
+  </div>
+</header>
+<div class="accent-bar"></div>
+<nav class="chapters">
+  <div class="inner">
+    <a href="00-README.html">Start</a>
+    <a href="01-architektur-ueberblick.html">01 Architektur</a>
+    <a href="02-nextcloud-basis.html">02 Nextcloud-Basis</a>
+    <a href="03-office-talk-hpb.html">03 Office &amp; Talk</a>
+    <a href="04-vereinonline-anbindung.html" class="active">04 VereinOnline</a>
+    <a href="05-automatisierungen.html">05 Automatisierungen</a>
+    <a href="06-betrieb-und-sicherheit.html">06 Betrieb</a>
+    <a href="07-rollout-runbook.html">07 Rollout</a>
+    <a href="08-server-grundprovisionierung.html">08 Server</a>
+    <a href="09-variante-ohne-vereinonline.html">09 Ohne VO</a>
+  </div>
+</nav>
+
+<main>
+<blockquote>
+<p>Teil des WJ-Kreis-Digital-Standards. Referenz-Installation: WJ Konstanz-Hegau (KNH).
+Stand: 2026-08-14. Faktenbasis: Inventare in <code>meta/</code> (live, n8n, repo, knowledge).</p>
+</blockquote>
+
+<p>Jeder WJ-Kreis hat VereinOnline (VO). Damit ist dieses Kapitel das mit dem größten
+kreisübergreifenden Wert: Was hier steht, könnt ihr eins zu eins anwenden, auch wenn
+ihr (noch) keine eigene Nextcloud oder n8n-Instanz betreibt. VO ist in unserer
+Architektur das System of Record für Mitglieder und Events. Alles andere (Nextcloud,
+Website, Automatisierung) liest aus VO oder schreibt gezielt dorthin zurück, hält
+aber nie eine eigene Kopie der Wahrheit. Möglich macht das die VO-API, allerdings
+mit einigen Verhaltensweisen, die man kennen muss, bevor man ihr Produktivdaten
+anvertraut. Dieses Kapitel dokumentiert die API-Grundlagen, das Service-User-Konzept
+mit minimalen Rechten und sämtliche Fallen, die wir in der Referenz-Installation
+selbst erlitten und gelöst haben.</p>
+
+<h2>1. API-Grundlagen</h2>
+
+<h3>1.1 Charakter der API</h3>
+
+<p>Die VO-API ist pull-only. Es gibt keine Webhooks: VO meldet sich nie von selbst,
+wenn sich ein Mitglied ändert oder ein Event angelegt wird. Synchronisation heißt
+deshalb immer zeitgesteuertes Polling. Unsere Empfehlung: nicht häufiger als alle
+5 Minuten pollen. Rate Limits sind undokumentiert, also behandelt die API pfleglich.
+In der Referenz-Installation pollt der dichteste Workflow (Foto-Drop) alle 10 Minuten,
+die übrigen alle 4 Stunden oder seltener.</p>
+
+<p>Aufrufe laufen als HTTP-Requests gegen die VO-Instanz des Kreises mit einem
+<code>?api=</code>-Parameter, z. B. <code>?api=GetMembers</code> oder <code>?api=GetEvents</code>. Eine vollständige
+Matrix der API-Fähigkeiten (GetEvents, CreateRegistration, CreateSubscriber usw.)
+liegt in <code>wj/DigitalWorld/vo-integration-capabilities.md</code>.</p>
+
+<h3>1.2 URL-Konvention (Verwechslungsgefahr!)</h3>
+
+<p>VO betreibt mehrere Umgebungen, und die Namensgebung führt in die Irre:</p>
+
+<div class="table-scroll">
+<table>
+<thead>
+<tr><th>Instanz</th><th>Pattern</th></tr>
+</thead>
+<tbody>
+<tr><td>Test/Sandbox</td><td><code>https://test.vereinonline.org/&lt;KREIS&gt;/?api=...</code></td></tr>
+<tr><td>Staging via VO-Hauptdomain</td><td><code>https://www.vereinonline.org/&lt;KREIS&gt;/?api=...</code> (trotz "www" NICHT Prod!)</td></tr>
+<tr><td>Prod (Live-Daten)</td><td>Custom-Domain des Kreises ohne Kreis-Prefix, z. B. <code>https://www.wj-konstanz-hegau.de/?api=...</code></td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Merkt euch besonders die zweite Zeile: Die URL mit <code>www.vereinonline.org</code> sieht aus
+wie Produktion, ist es aber nicht. Wer dort testet und sich wundert, warum die
+Live-Daten fehlen, sitzt dieser Falle auf.</p>
+
+<h3>1.3 Authentifizierung</h3>
+
+<p>Das Token hat das Format <code>A/&lt;username&gt;/&lt;md5(passwort)&gt;</code> und lässt sich lokal
+generieren. Übergabe entweder als <code>Authorization</code>-Header oder als URL-Parameter
+<code>&amp;token=</code>. Zwei Konsequenzen daraus:</p>
+
+<ol>
+<li>MD5 ist kryptografisch gebrochen, aber VO-Stand der Technik. Kompensiert das
+mit einem starken, langen Passwort pro Service-User und ausschließlich
+HTTPS-Transport. Beides ist Pflicht, nicht Kür.</li>
+<li>Das Token hängt am Passwort-Hash. Token-Rotation heißt also schlicht:
+Passwort des Service-Users wechseln, Token neu generieren, in der Automation
+(z. B. n8n-Credential) hinterlegen.</li>
+</ol>
+
+<p>Achtung, das Auth-Verhalten hat eine gefährliche Eigenheit (stiller Fallback auf
+anonym), die in Abschnitt 3.1 ausführlich beschrieben ist. Lest sie, bevor ihr
+den ersten Write-Workflow baut.</p>
+
+<h2>2. Service-User-Konzept: Least Privilege statt Admin-Token</h2>
+
+<p>Die bequeme Abkürzung wäre ein Admin-Account als API-User. Macht das nicht.
+Ein geleaktes Admin-Token bedeutet Vollzugriff auf alle Mitgliederdaten eures
+Kreises. Der Standard sieht stattdessen dedizierte Service-User vor, jeder mit
+der minimalen Rolle für genau seinen Zweck. In der Referenz-Installation sind
+es drei; für den Einstieg reichen die ersten beiden:</p>
+
+<div class="table-scroll">
+<table>
+<thead>
+<tr><th>Service-User (Muster)</th><th>Zweck</th><th>Rechte (minimal)</th></tr>
+</thead>
+<tbody>
+<tr><td>Lese-User (KNH: eigener Sync-Account)</td><td>Mitglieder, Events, Gruppen lesen für Sync und Anzeige</td><td>read-only, z. B. <code>eventList:r</code></td></tr>
+<tr><td>Write-User (KNH: eigener Write-Account)</td><td>Event-Anmeldungen und Kontakte/Subscriber schreiben</td><td>Mitglieder lesen + anmelden, sonst nichts</td></tr>
+<tr><td>Event-User (KNH: der Event-User)</td><td>Events anlegen und ändern (CreateEvent, UpdateEvent)</td><td>nur "Veranstaltungen = ändern/+"</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Die Trennung von Lese- und Write-User ist der Kern: Der Sync-User, der ständig
+im Einsatz ist (Polling alle paar Minuten), kann im schlimmsten Fall nur lesen.
+Der Write-User kommt nur in den wenigen Workflows zum Einsatz, die tatsächlich
+nach VO schreiben (bei KNH: Event-Anmeldung, Erstkontakt, Newsletter), und kann
+selbst dann keine Mitgliederdaten ändern oder löschen.</p>
+
+<p>Drei Betriebsregeln dazu:</p>
+
+<ul>
+<li>API-User dürfen ausdrücklich NICHT Admin sein. Prüft das nach jeder
+Rollenänderung in VO nach.</li>
+<li>Ein Gruppen-Eintrag in VO (z. B. Mitgliedschaft in einem Arbeitskreis) ist
+keine Rechte-Aufwertung. Der KNH-Lese-User steht als reiner Gruppen-Eintrag
+im "AK Mitglieder", ohne zusätzliche Rechte. Verlasst euch trotzdem nie auf
+die Annahme, sondern testet die effektiven Rechte per Probe-Request.</li>
+<li>Rechte-Verifikation per Probe: Ob ein User ein Recht wirklich hat, sieht man
+am Fehlertyp. Beispiel aus der Referenz: <code>CreateRegistration</code> mit dem
+Write-User liefert bei absichtlich unvollständigen Daten einen
+Validierungs-Fehler (Recht vorhanden, Eingabe schlecht) statt eines
+Permission-Fehlers (Recht fehlt). So testet ihr Schreibrechte, ohne echte
+Datensätze anzulegen.</li>
+</ul>
+
+<p>Credential-Ablage: Token gehören in den Credential-Store der Automation
+(n8n-Credentials) bzw. in einen verschlüsselten Vault, niemals in Workflow-JSONs,
+Repos oder Doku. Dieser Standard nennt deshalb ausschließlich Key-Namen und
+Platzhalter, nie Werte.</p>
+
+<h2>3. Die Verhaltensfallen (alle selbst erlitten)</h2>
+
+<h3>3.1 Stiller Fallback auf anonym</h3>
+
+<p>Ein ungültiges Token erzeugt KEINEN Auth-Fehler. Die API antwortet stattdessen,
+als wäre niemand angemeldet: leerer Username, anonyme Basisrechte. Sichtbar wird
+das nur indirekt, etwa an Meldungen wie
+<code>Zugriff verweigert (... (eventList:r eventAnmelden:ab))</code>.</p>
+
+<p>Praktische Regel: Wenn ihr eine Rechte-Fehlermeldung seht, prüft ZUERST Token
+und Username, nicht die Rolle. Ein Tippfehler im Passwort sieht in VO exakt so
+aus wie eine fehlende Berechtigung.</p>
+
+<h3>3.2 Die Anonym-Rolle kann Events anmelden</h3>
+
+<p>In der Referenz-Instanz hat die anonyme Basis-Rolle die Rechte <code>eventList:r</code>
+UND <code>eventAnmelden:ab</code>. Das heißt: unauthentifizierte API-Writes
+(Event-Anmeldungen) sind möglich. In Kombination mit 3.1 entsteht daraus die
+eigentliche Gefahr: Ein Workflow mit kaputtem Token fällt nicht mit einem
+Fehler auf, sondern schreibt einfach anonym weiter. Anmeldungen landen dann
+ohne den erwarteten User-Kontext in VO, und niemand merkt es.</p>
+
+<p>Konsequenzen für euren Kreis:</p>
+
+<ul>
+<li>Prüft in eurer VO-Rollenkonfiguration, welche Rechte die Anonym-Rolle hat,
+und dreht zu, was ihr nicht braucht. Ob sich <code>eventAnmelden</code> für anonym
+vollständig entziehen lässt, ist zum Stand dieses Kapitels ungeklärt
+(offener Punkt der Referenz-Installation); dokumentiert das Ergebnis eurer
+Prüfung.</li>
+<li>Baut in jeden Write-Workflow einen Verifikations-Schritt ein: entweder ein
+expliziter Login-Check (VerifyLogin/CheckLogin) vor dem Write oder eine
+Inspektion der Response auf den erwarteten Usernamen. Ein Write-Workflow,
+der nicht beweisen kann, dass er als der richtige Service-User schreibt,
+ist nicht fertig.</li>
+</ul>
+
+<h3>3.3 Basiskonfiguration gated die Sichtbarkeit: <code>api.getmembers=alle</code></h3>
+
+<p>Ohne den Parameter <code>api.getmembers=alle</code> in der VO-Basis-Konfiguration
+(Administration, Basis-Konfiguration, Parameter) liefert <code>GetMembers</code> nur
+"freigegebene" Datensätze. Das ist kein theoretisches Problem: In Konstanz-Hegau
+kamen so nur 95 von 162 Mitgliedern über die API, und zwar ohne jede
+Fehlermeldung. Der Fix kam 2026-05-13 vom VO-Support. Ein Sync auf dieser Basis
+hätte ein Drittel des Kreises schlicht nicht gekannt.</p>
+
+<p>Das Events-Pendant ist <code>api.events.alledaten=ja</code>: Erst damit liefert die API
+alle Event-Felder unabhängig vom Rollenrecht des abfragenden Users.</p>
+
+<p>Beide Parameter sind NICHT Default. Sie gehören in die Erstkonfiguration jedes
+Kreises, der die API nutzt (siehe Checkliste). Weitere Basiskonfig-Parameter,
+die das API-Verhalten verändern können (in der Referenz-Instanz nicht gesetzt,
+aber bekannt): <code>api.getmembers.datensatz.freigegeben</code>, <code>api.getmembers.einheiten</code>
+(Cross-Mandant-Sicht), <code>api.getmembers.felder.freigegeben</code> (Feld-Whitelist),
+<code>api.getmembers.filter</code>, <code>api.getevents=alle|sub|up|eigen</code>. Wenn eure API-Antworten
+von den Erwartungen abweichen, prüft zuerst diese Parameter.</p>
+
+<h3>3.4 Encoding und Transport bei Write-Endpoints</h3>
+
+<p>VO behandelt API-Input intern als Latin-1, auch wenn die Doku UTF-8 behauptet
+(konsistent mit dem ISO-8859-1-CSV-Export). Die Folgen, alle 2026-07-29 in der
+Referenz-Installation verifiziert:</p>
+
+<ul>
+<li>JSON-Body mit UTF-8 oder \u-Escapes: Umlaute werden doppelkodiert gespeichert
+(der "TAeren"-Effekt bei "Türen").</li>
+<li>JSON-Body in Latin-1-Bytes: Parser-Fehler, die API antwortet mit <code>{"id":0}</code>,
+denn das serverseitige json_decode braucht valides UTF-8.</li>
+<li>Funktionierendes Pattern: <code>application/x-www-form-urlencoded</code> mit
+Latin-1-prozentkodierten Werten (z. B. <code>%FC</code> für ue).</li>
+<li>Zusatzfalle: Bei Form-Encoding wird der <code>Authorization</code>-Header IGNORIERT.
+Das Token muss dann als <code>&amp;token=</code> in die URL.</li>
+</ul>
+
+<p>Und eine Beruhigung für Event-Writes: <code>sichtbar:0, oeffentlich:0</code> ist bei frisch
+angelegten Events der Normalzustand, kein Fehler. Nicht "reparieren".</p>
+
+<h3>3.5 Feld-Gotchas beim Parsen von GetEvents und GetMembers</h3>
+
+<p>Die API liefert Felder in Formaten, die jeden naiven Parser brechen
+(bestätigt 2026-06-26, der Foto-Drop-Trigger fiel genau darüber):</p>
+
+<div class="table-scroll">
+<table>
+<thead>
+<tr><th>Feld</th><th>Verhalten</th><th>Absicherung</th></tr>
+</thead>
+<tbody>
+<tr><td><code>zeit</code></td><td>kann Stunde-only sein (<code>"10"</code> statt <code>"10:00"</code>)</td><td>Regex <code>/^(\d{1,2})(?::(\d{2}))?/</code>, Minuten-Default 0</td></tr>
+<tr><td><code>anzahltage</code></td><td>String oder fehlt komplett</td><td><code>Number(...) || 1</code></td></tr>
+<tr><td><code>freieplaetze</code></td><td>String</td><td>explizit casten</td></tr>
+<tr><td><code>ort</code></td><td>kann leer sein</td><td>Fallback vorsehen</td></tr>
+<tr><td><code>datum</code></td><td>verlässlich, immer ISO <code>YYYY-MM-DD</code></td><td>der einzige Anker</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Außerdem: Der <code>max=N</code>-Parameter bei <code>GetMembers</code> wird ignoriert; Begrenzung geht
+nur über den <code>filter</code>-Parameter (SQL-where). Zusatzfelder holt ihr über den
+<code>felder</code>-Parameter im GetMembers-Call statt über einzelne GetMember-Aufrufe
+pro Mitglied. Jeder parsende Workflow muss diese Edge-Cases abdecken, sonst gibt
+es stille Ausfälle (silent skips) oder NaN-Werte, die niemand bemerkt.</p>
+
+<h2>4. Sicherheits-Baseline für die VO-Basiskonfiguration</h2>
+
+<p>Aus den Fallen oben ergibt sich eine kleine, harte Baseline, die jeder Kreis vor
+dem ersten produktiven API-Einsatz herstellen sollte:</p>
+
+<ol>
+<li><strong>Anonym-Rechte inventarisieren.</strong> Welche Rechte hat die Anonym-Rolle eurer
+Instanz? Alles entziehen, was nicht bewusst öffentlich sein soll,
+insbesondere Schreibrechte wie <code>eventAnmelden</code> (soweit VO das zulässt).</li>
+<li><strong>Service-User statt Admin.</strong> Kein API-Zugang über Admin- oder persönliche
+Accounts. Lese- und Write-User trennen (Abschnitt 2).</li>
+<li><strong>Starke Passwörter, HTTPS only.</strong> Wegen MD5-Token ist das Passwort die
+gesamte Verteidigung. Rotation über Passwortwechsel einplanen (z. B. bei
+Vorstandswechsel oder Verdacht).</li>
+<li><strong>Sichtbarkeits-Parameter setzen.</strong> <code>api.getmembers=alle</code> und
+<code>api.events.alledaten=ja</code> in der Basis-Konfiguration, sonst arbeitet ihr auf
+unvollständigen Daten, ohne es zu merken. Falls euer Kreis die
+Mitglieder-Sicht bewusst einschränken will: nutzt dafür die expliziten
+Parameter (Feld-Whitelist, Filter) statt des impliziten Defaults.</li>
+<li><strong>Write-Workflows verifizieren ihre Identität.</strong> Login-Check oder
+Response-Inspektion auf den Usernamen, damit der stille Anonym-Fallback
+auffliegt.</li>
+<li><strong>Secrets nur im Credential-Store.</strong> Token und Passwörter liegen im
+n8n-Credential-Store oder einem verschlüsselten Vault. In Doku, Repos und
+Chats stehen nur Key-Namen und Platzhalter.</li>
+</ol>
+
+<h2>Checkliste</h2>
+
+<p>Mechanisch abhakbar, in dieser Reihenfolge:</p>
+
+<ul>
+<li class="check">Prod-URL des Kreises identifiziert (Custom-Domain, NICHT <code>www.vereinonline.org/&lt;KREIS&gt;</code>)</li>
+<li class="check">Lese-Service-User angelegt, Rolle minimal (read-only), NICHT Admin</li>
+<li class="check">Write-Service-User angelegt, Rechte nur Mitglieder lesen + anmelden, NICHT Admin</li>
+<li class="check">(Optional) Event-Service-User angelegt, Rechte nur "Veranstaltungen = ändern/+"</li>
+<li class="check">Tokens generiert (<code>A/&lt;username&gt;/&lt;md5(passwort)&gt;</code>) und ausschließlich im Credential-Store abgelegt</li>
+<li class="check"><code>api.getmembers=alle</code> in der Basis-Konfiguration gesetzt</li>
+<li class="check"><code>api.events.alledaten=ja</code> in der Basis-Konfiguration gesetzt</li>
+<li class="check">Vollständigkeit geprüft: Anzahl der Mitglieder aus <code>GetMembers</code> gegen den Stand in der VO-Oberfläche verglichen</li>
+<li class="check">Rechte der Anonym-Rolle inventarisiert und dokumentiert; überzählige Rechte entzogen (soweit möglich)</li>
+<li class="check">Probe mit absichtlich falschem Token gemacht und den Anonym-Fallback einmal selbst gesehen</li>
+<li class="check">Schreibrechte des Write-Users per Probe verifiziert (Validierungs- statt Permission-Fehler)</li>
+<li class="check">Jeder Write-Workflow enthält einen Identitäts-Check (Login-Check oder Response-Inspektion)</li>
+<li class="check">Write-Calls als <code>application/x-www-form-urlencoded</code> mit Latin-1-Prozentkodierung, Token als <code>&amp;token=</code> in der URL</li>
+<li class="check">Parser für <code>zeit</code>, <code>anzahltage</code>, <code>freieplaetze</code>, <code>ort</code> gegen die Feld-Gotchas abgesichert</li>
+<li class="check">Polling-Intervalle festgelegt (Richtwert: nicht unter 5 Minuten)</li>
+<li class="check">Rotations-Prozedur dokumentiert (Passwort wechseln, Token neu erzeugen, Credential aktualisieren)</li>
+</ul>
+
+<h2>Referenz KNH</h2>
+
+<p>So läuft es bei Konstanz-Hegau konkret (Stand 2026-08-13):</p>
+
+<p><strong>Service-User.</strong> Drei User nach dem Muster aus Abschnitt 2: der Lese-User
+(read-only, Rolle "WJ-Bot", seit dem Lockdown 2026-05-13), der Write-User
+(Anmeldungen und Subscriber) und der Event-User (Event-CRUD). Die Tokens liegen
+in den n8n-Credentials <code>VO Header Auth (KNH-Prod)</code> und <code>VO Header Auth (KNH-Write)</code>
+sowie für den Event-User als Key <code>WJ_VO_EVENTS_API_TOKEN</code> im SOPS-Vault.</p>
+
+<p><strong>Lesende Nutzung.</strong> Drei aktive n8n-Workflows pollen VO read-only: der
+Foto-Drop (alle 10 Minuten <code>GetEvents</code>, legt 2 Stunden nach Event-Start einen
+Upload-Ordner in Nextcloud an), der Event-Reminder (alle 4 Stunden <code>GetEvents</code>,
+erinnert 7 Tage und 24 Stunden vorher) und der Montagspush (montags 08:00
+<code>GetMembers</code> mit <code>felder=vorname,nachname,geburtstag,aufnahmemitglied,rollen</code>
+für Geburtstage und Jubiläen). Dazu kommt außerhalb von n8n ein
+Server-Cronjob für den Events-Sync der Website (täglich 06:00 und 16:00,
+VO als synced source statt Live-Backend).</p>
+
+<p><strong>Schreibende Nutzung.</strong> Drei Website-Workflows schreiben über den Write-User
+nach VO: Event-Anmeldung (<code>GetMembers</code>-Match auf die E-Mail, dann
+<code>CreateRegistration</code> als Mitglied per userid oder als Gast; E2E verifiziert
+2026-07-03), Erstkontakt (<code>CreateSubscriber</code> in die Interessenten-Gruppe,
+Double-Opt-In-Mail verschickt VO selbst) und Newsletter-Anmeldung
+(<code>CreateSubscriber</code> in die Newsletter-Gruppe).</p>
+
+<p><strong>Gelebte Lehren.</strong> Der <code>api.getmembers=alle</code>-Fix (95 von 162 Mitgliedern
+sichtbar, behoben 2026-05-13) und die Encoding-Erkenntnisse vom 2026-07-29
+stammen direkt aus diesem Setup. Offener Punkt: ob die Anonym-Rolle das
+<code>eventAnmelden</code>-Recht verlieren kann, ist mit dem VO-Support noch zu klären.
+Vertiefende Betriebsdoku liegt im wj-Vault unter
+<code>08-infrastructure/vereinonline-api-credentials.md</code> (Achtung: enthält
+historische Klartext-Notizen, nichts davon in Standard-Dokumente übernehmen).</p>
+</main>
+
+<div class="pager">
+<a href="03-office-talk-hpb.html">&larr; 03 Office &amp; Talk</a><span class="spacer"></span><a href="05-automatisierungen.html">Weiter: 05 Automatisierungen &rarr;</a>
+</div>
+
+<footer>
+  <div class="inner">WJ-Kreis-Digital-Standard · Referenz WJ Konstanz-Hegau · Stand 2026-08-17 · Lizenz CC BY-SA 4.0 · <a href="https://michaelgajda.de">Michael Gajda</a> / WJ Konstanz-Hegau</div>
+</footer>
+</body>
+</html>

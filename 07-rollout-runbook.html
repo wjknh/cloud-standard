@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rollout-Runbook: Ein neuer Kreis in einem Tag · WJ-Kreis-Digital-Standard</title>
+<style>
+  :root {
+    --blau: #003594;
+    --tuerkis: #47D7AC;
+    --ink: #15181f;
+    --muted: #5a6270;
+    --line: #cdd9ef;
+    --bg: #fcfdff;
+    --bg-soft: #e7ecf3;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--ink);
+    line-height: 1.65; font-size: 17px;
+  }
+  header { background: var(--blau); color: #fff; padding: 2rem 1.5rem 1.8rem; }
+  header .inner { max-width: 860px; margin: 0 auto; }
+  header p.kicker {
+    text-transform: uppercase; letter-spacing: .14em; font-size: .72rem;
+    color: var(--tuerkis); font-weight: 700; margin-bottom: .5rem;
+  }
+  header p.kicker a { color: inherit; text-decoration: none; }
+  header p.kicker a:hover { text-decoration: underline; }
+  header h1 { font-size: clamp(1.5rem, 3.5vw, 2.1rem); line-height: 1.2; font-weight: 800; }
+  .accent-bar { height: 5px; background: var(--tuerkis); }
+  nav.chapters { background: #fff; border-bottom: 1px solid var(--line); overflow-x: auto; }
+  nav.chapters .inner {
+    max-width: 860px; margin: 0 auto; padding: 0 1.5rem;
+    display: flex; gap: .2rem; white-space: nowrap;
+  }
+  nav.chapters a {
+    display: inline-block; padding: .65rem .7rem; font-size: .84rem; font-weight: 600;
+    color: var(--muted); text-decoration: none; border-bottom: 3px solid transparent;
+  }
+  nav.chapters a:hover { color: var(--blau); }
+  nav.chapters a.active { color: var(--blau); border-bottom-color: var(--tuerkis); }
+  main { max-width: 860px; margin: 0 auto; padding: 2.5rem 1.5rem 3rem; }
+  main h2 {
+    color: var(--blau); font-size: 1.35rem; margin: 2.2rem 0 .9rem;
+    padding-bottom: .35rem; border-bottom: 2px solid var(--bg-soft);
+  }
+  main h2:first-child { margin-top: 0; }
+  main h3 { color: var(--blau); font-size: 1.08rem; margin: 1.6rem 0 .6rem; }
+  main h4 { font-size: .98rem; margin: 1.2rem 0 .4rem; }
+  main p { margin-bottom: .9rem; }
+  main ul, main ol { margin: 0 0 1rem 1.4rem; }
+  main li { margin-bottom: .35rem; }
+  main li.check { list-style: none; margin-left: -1.4rem; padding-left: 1.6rem; position: relative; }
+  main li.check::before { content: "☐"; position: absolute; left: 0; color: var(--blau); }
+  strong { color: var(--blau); }
+  code {
+    font-family: "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .85em; background: var(--bg-soft); border-radius: 4px; padding: .1em .35em;
+  }
+  pre {
+    background: #1d2330; color: #e7ecf3; border-radius: 8px;
+    padding: 1rem 1.2rem; overflow-x: auto; margin-bottom: 1rem;
+    font-size: .85rem; line-height: 1.5;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+  blockquote {
+    border-left: 4px solid var(--tuerkis); background: #fff;
+    padding: .7rem 1.1rem; margin-bottom: 1rem; color: var(--muted); font-size: .95rem;
+  }
+  .table-scroll { overflow-x: auto; margin-bottom: 1rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fff; }
+  th, td { text-align: left; padding: .6rem .8rem; border: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--blau); color: #fff; font-weight: 700; }
+  tr:nth-child(even) td { background: var(--bg); }
+  a { color: var(--blau); }
+  .pager {
+    max-width: 860px; margin: 0 auto; padding: 0 1.5rem 3rem;
+    display: flex; justify-content: space-between; gap: 1rem;
+  }
+  .pager a {
+    text-decoration: none; font-weight: 700; font-size: .95rem;
+    border: 1px solid var(--line); border-radius: 8px; padding: .7rem 1.1rem; background: #fff;
+  }
+  .pager a:hover { border-color: var(--blau); }
+  .pager .spacer { flex: 1; }
+  footer { border-top: 1px solid var(--line); padding: 1.4rem 1.5rem 2.2rem; font-size: .85rem; color: var(--muted); }
+  footer .inner { max-width: 860px; margin: 0 auto; }
+  @media print {
+    header { background: #fff; color: var(--ink); padding: .5rem 0; }
+    header p.kicker { color: var(--muted); }
+    .accent-bar, nav.chapters, .pager { display: none; }
+    th { background: #fff; color: var(--ink); }
+    pre { background: #f4f5f7; color: var(--ink); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="inner">
+    <p class="kicker"><a href="00-README.html">WJ-Kreis-Digital-Standard</a></p>
+    <h1>Rollout-Runbook: Ein neuer Kreis in einem Tag</h1>
+  </div>
+</header>
+<div class="accent-bar"></div>
+<nav class="chapters">
+  <div class="inner">
+    <a href="00-README.html">Start</a>
+    <a href="01-architektur-ueberblick.html">01 Architektur</a>
+    <a href="02-nextcloud-basis.html">02 Nextcloud-Basis</a>
+    <a href="03-office-talk-hpb.html">03 Office &amp; Talk</a>
+    <a href="04-vereinonline-anbindung.html">04 VereinOnline</a>
+    <a href="05-automatisierungen.html">05 Automatisierungen</a>
+    <a href="06-betrieb-und-sicherheit.html">06 Betrieb</a>
+    <a href="07-rollout-runbook.html" class="active">07 Rollout</a>
+    <a href="08-server-grundprovisionierung.html">08 Server</a>
+    <a href="09-variante-ohne-vereinonline.html">09 Ohne VO</a>
+  </div>
+</nav>
+
+<main>
+<p>Dieses Kapitel beschreibt, wie ein WJ-Kreis den Digital-Standard bei sich einführt, ohne vorher Server kaufen, Vereinsbeschlüsse fassen oder Vertrauen auf Zuruf aufbringen zu müssen. Der Weg dahin ist das Demo-first-Pattern: Ein Paten-Kreis, der den Standard bereits betreibt, hostet auf seinem Server eine vollwertige Demo-Instanz für den Interessenten-Kreis. Der testet mit echtem Look-and-Feel, aber mit Testdaten. Überzeugt die Demo, zieht sie auf einen eigenen Server des Kreises um, und zwar so, dass der Umzug technisch ein Kopiervorgang ist und kein Neuaufbau.</p>
+<p>Das Pattern ist keine Theorie. Es ist die dokumentierte Praxis der Referenz-Installation: WJ Konstanz-Hegau (Paten-Kreis, Server "hafen") hat für WJ Hochrhein die Demo <code>wjhcloud.wjknh.de</code> als Docker-Compose-Stack aufgesetzt. Alle Schritte liegen als Scripts im Repo (<code>wj/Nextcloud/wjhcloud-demo/</code>), sind idempotent gebaut und wurden am lebenden System verifiziert. Dieses Kapitel generalisiert diese Scripts zum Runbook.</p>
+
+<h2>1. Warum Demo-first</h2>
+<p>Ein Kreis, der über ein eigenes Digital-System nachdenkt, steht vor einem Henne-Ei-Problem: Ohne laufendes System keine Vorstands-Zustimmung, ohne Zustimmung kein Budget für einen Server. Das Demo-first-Pattern löst das auf, indem der Paten-Kreis die Anlaufkosten trägt: Die Demo läuft als Co-Tenant auf seinem bestehenden Server, braucht keine eigene Hardware und keine eigenen Verträge. Der Interessenten-Kreis bekommt binnen eines Tages eine klickbare, vollständige Instanz mit der Gruppen- und Ordnerstruktur des Standards, Office im Browser (Collabora) und Videokonferenzen (Talk mit High-Performance-Backend).</p>
+<p>Drei Grenzen des Patterns, die von Anfang an klar kommuniziert gehören:</p>
+<ol>
+  <li><strong>Nur Testdaten.</strong> Echte Mitgliederdaten kommen erst nach dem Umzug auf einen eigenen Server des Ziel-Kreises in das System. Zwei Vereine sind zwei Verantwortliche im Sinne der DSGVO; die Datentrennung ist keine Formalie, sondern die Bedingung, unter der ein Paten-Kreis überhaupt hosten darf.</li>
+  <li><strong>Der Paten-Server ist endlich.</strong> Auf der Referenz-Installation waren nach dem Aufbau der einen Demo noch 2,7 GB RAM frei; hafen ist damit voll und kann keine weiteren Co-Tenants aufnehmen. Ein Paten-Kreis betreut realistisch eine Demo gleichzeitig, nicht fünf.</li>
+  <li><strong>Manche Features gibt es erst nach dem Umzug.</strong> Die Demo teilt sich Collabora und Talk-HPB mit der Instanz des Paten-Kreises. Was ein eigener Server zusätzlich ermöglicht, steht in Abschnitt 6.</li>
+</ol>
+
+<h2>2. Vorab-Entscheidungen (vor dem ersten Kommando)</h2>
+<p>Vier Fragen muss der Interessenten-Kreis beantworten, bevor der Paten-Kreis das erste Script startet. Sie stammen aus der Hochrhein-Anbahnung und haben sich als die Punkte erwiesen, an denen Rollouts sonst hängen bleiben:</p>
+<ol>
+  <li><strong>Server-Ownership.</strong> Wer besitzt später den Server? Empfehlung: eigener Hetzner-Account des Kreises (Größenordnung 5 bis 10 Euro pro Monat) statt dauerhafter Mitnutzung. Der Account gehört dem Verein, nicht einer Privatperson, sonst ist der nächste Vorstandswechsel ein Infrastruktur-Risiko.</li>
+  <li><strong>Domain und DNS-Verwaltung.</strong> Welche Domain, wer verwaltet die DNS-Zone? Siehe Abschnitt 3, die Antwort bestimmt, wie schmerzhaft der spätere Umzug wird.</li>
+  <li><strong>Scope.</strong> Was gehört in den ersten Ausbau? Der Kern des Standards ist Nextcloud plus Talk-HPB plus Collabora plus Whiteboard. Kompetenz-Hub, eigene n8n-Instanz und Analytics sind kreisspezifische Extras und gehören nicht in den Tag-1-Scope.</li>
+  <li><strong>Langfrist-Admin.</strong> Wer betreut das System nach dem Umzug? Zwei Modelle: zentraler Admin mit SSH-Zugang (etwa der Paten-Kreis oder eine WJD-Struktur) oder der Kreis selbst mit sauberer Übergabe-Doku. Beides ist legitim, aber es muss vor dem Umzug entschieden sein, weil davon Sudo-Konfiguration, Backup-Verantwortung und Update-Betrieb abhängen.</li>
+</ol>
+<p>Wenn der Kreis VereinOnline nutzt und die Flow-Automationen (Kapitel n8n) will, gehört eine fünfte Entscheidung dazu: Anlage der VO-Service-User nach dem Least-Privilege-Muster und Setzen der VO-Basiskonfig-Parameter <code>api.getmembers=alle</code> und <code>api.events.alledaten=ja</code>. Beide sind nicht Default; ohne sie liefert die VO-API unvollständige Daten (in der Referenz-Instanz waren es 95 von 162 Mitgliedern, bis der Parameter gesetzt war).</p>
+
+<h2>3. Domain-Empfehlung: finale Domain ab Tag 1</h2>
+<p>Der wichtigste Einzel-Kniff dieses Kapitels: <strong>Die Demo läuft von Anfang an unter der Domain, die der Kreis dauerhaft behalten will.</strong> Nicht unter <code>demo.paten-kreis.de</code>, nicht unter einer Wegwerf-Subdomain.</p>
+<p>Der Grund ist der Umzug. Eine Nextcloud-Instanz hängt an ihrer Domain (Trusted Domains, OIDC-Issuer, Share-Links, Talk-Signaling-Backend, Zertifikate, App-Passwörter in Clients). Bleibt die Domain beim Umzug identisch, reduziert sich der Serverwechsel auf drei mechanische Schritte: Daten rsyncen, Datenbank dumpen und einspielen, DNS-A-Record auf die neue IP drehen. Ändert sich die Domain, wird aus dem Umzug eine Re-Konfiguration mit Nutzer-Sichtbarkeit (neue Login-URL, tote Links, neu einzurichtende Clients).</p>
+<p>Konkret heißt das für Tag 0:</p>
+<ul>
+  <li>Der Interessenten-Kreis besorgt oder benennt seine Ziel-Domain (Empfehlung: eine kurze Zweitdomain nach dem Muster der Referenz, dort ist <code>wjknh.de</code> die kurze Betriebsdomain neben der langen Vereinsdomain).</li>
+  <li>In der DNS-Zone wird ein A-Record der finalen Subdomain (z. B. <code>cloud.&lt;kreis&gt;.de</code>) auf die IP des Paten-Servers gesetzt. Beim Umzug wird genau dieser eine Record auf die neue IP geändert, sonst nichts.</li>
+  <li>In der Referenz wurde für die Hochrhein-Demo <code>wjhcloud.wjknh.de</code> verwendet, also eine Subdomain der Paten-Domain. Das war der Anbahnungsphase geschuldet und ist die Ausnahme, die die Regel bestätigt: Sobald der Ziel-Kreis committed ist, sollte die Instanz auf seine eigene Domain, und zwar so früh wie möglich.</li>
+</ul>
+
+<h2>4. Tag 1: Die Demo aufsetzen</h2>
+<p>Voraussetzung auf dem Paten-Server: Ubuntu mit Apache, Docker, certbot, eine laufende Standard-Installation (Nextcloud, Collabora, Talk-HPB) und genug freier RAM für einen weiteren Nextcloud-Stack. Die Scripts liegen in <code>wj/Nextcloud/wjhcloud-demo/</code> und werden für den neuen Kreis kopiert und parametrisiert (Domain, Instanzname, Port).</p>
+<p>Der Ablauf in sechs Schritten, jeweils mit dem Script, das ihn trägt:</p>
+<p><strong>Schritt 1: DNS.</strong> A-Record der finalen Domain auf die IP des Paten-Servers (Abschnitt 3).</p>
+<p><strong>Schritt 2: Stack hochziehen (<code>bootstrap.sh</code> + <code>docker-compose.yml</code> + <code>vhost.conf</code>).</strong> Das Root-Bootstrap legt das Instanz-Verzeichnis an (Referenz: <code>/srv/wjhcloud</code>), generiert die <code>.env</code> mit allen Secrets serverseitig via <code>openssl rand</code> (chmod 600, die Werte verlassen den Server nie), startet den Compose-Stack aus <code>nextcloud:stable-apache</code>, <code>postgres:16-alpine</code> und <code>redis:alpine</code>, aktiviert den Apache-vHost (<code>a2ensite</code> plus <code>apache2ctl configtest</code>), wartet per Poll auf <code>status.php</code> mit <code>"installed":true</code> und holt das Let's-Encrypt-Zertifikat via <code>certbot --apache</code>. Der Stack bindet ausschließlich auf <code>127.0.0.1</code> (Referenz: Port 8085; Port-Vergabe gegen die Belegungsliste des Servers prüfen, auf hafen war 8090 bereits von PocketBase belegt). Für den Betrieb hinter dem Apache-Proxy setzt das Compose-File <code>OVERWRITEHOST</code>, <code>OVERWRITEPROTOCOL</code>, <code>TRUSTED_PROXIES</code> und <code>APACHE_DISABLE_REWRITE_IP</code>.</p>
+<p><strong>Schritt 3: Basiskonfiguration (<code>post-install.sh</code>).</strong> Setzt <code>default_phone_region</code> und <code>maintenance_window_start</code>, übernimmt die SMTP-Konfiguration aus der Haupt-Instanz Key für Key (ohne Werte auszugeben) und legt die Admin- und Demo-User mit generierten Passwörtern an (<code>occ user:add --password-from-env</code>). Die Zugangsdaten landen ausschließlich serverseitig in einer chmod-600-Datei, aus der der Paten-Kreis sie dem Ziel-Kreis auf einem sicheren Kanal übergibt.</p>
+<p><strong>Schritt 4: Struktur-Setup (<code>setup-demo-11.sh</code>).</strong> Das Herzstück, occ via <code>docker exec -u www-data</code>: installiert das volle App-Set des Standards (inkl. <code>richdocuments</code>, <code>spreed</code>, <code>groupfolders</code>, <code>deck</code>, <code>guests</code>), legt die Gruppen des Standard-Modells an, baut die Gruppenordner-Matrix <code>01_Allgemeines &amp; Vorlagen</code> bis <code>09_Fotos</code> samt Berechtigungen deckungsgleich zur Referenz nach und bindet Collabora an: Die Demo wird per <code>aliasgroupN</code>-Env an den bestehenden Collabora-Container des Paten-Servers gehängt (Container-Recreate mit erweitertem Env-File, ein Collabora bedient N Instanzen), danach <code>occ config:app:set richdocuments wopi_url</code> und <code>occ richdocuments:activate-config</code>.</p>
+<p><strong>Schritt 5: Talk-HPB anbinden (<code>hpb-shared.sh</code>).</strong> Der aio-talk-Container des Paten-Servers wird multi-tenant gemacht: <code>/start.sh</code> aus dem Container extrahieren, eine <code>[backend-N]</code>-Sektion mit der Demo-URL hineinpatchen (<code>backends = backend-1, backend-2, ...</code>), Container mit dem gepatchten Script als read-only Overlay-Mount (<code>-v &lt;pfad&gt;:/start.sh:ro</code>) neu erstellen, Env via env-file übernehmen (Secrets bleiben serverseitig). Im vHost der Demo kommt der Signaling-Websocket-Proxy (<code>ProxyPass "/standalone-signaling/" "ws://127.0.0.1:8081/"</code>) VOR den generischen <code>ProxyPass /</code>. In der Demo-NC dann <code>occ talk:signaling:add</code> und <code>occ talk:turn:add</code>; TURN braucht keine Backend-Konfiguration, die Shared-Secret-Auth ist domain-agnostisch. Verifikation per curl auf <code>/standalone-signaling/api/v1/welcome</code> für beide Domains. Rollback: Container ohne den Mount neu erstellen. Bekannte Baustelle bei der Generalisierung: Im Referenz-Overlay hat backend-2 keinen eigenen <code>secret =</code>-Eintrag; für den Standard gehört das Secret pro Backend sauber gesetzt bzw. geprüft. Update-Gotcha: Bei Image-Updates des aio-talk-Containers den Mount behalten und <code>/start.sh</code> aus dem neuen Image frisch extrahieren und neu patchen.</p>
+<p><strong>Schritt 6: Demo-Inhalte und Verifikation (<code>content/</code>, <code>dav-upload.sh</code>, <code>dav-check.sh</code>).</strong> Beispiel-Inhalte per WebDAV-PUT in die Gruppenordner (nicht per docker-cp ins Dateisystem, das indexiert Nextcloud auch mit <code>groupfolders:scan</code> nicht zuverlässig), danach Endkontrolle per WebDAV-PROPFIND und im Browser: Login, Ordner-Sichtbarkeit je Test-User, ein Collabora-Dokument öffnen, einen Talk-Anruf mit Video starten.</p>
+<p>Damit steht am Ende von Tag 1 eine vollständige Instanz unter der finalen Domain. Die Referenz hat gezeigt, dass der gesamte Ablauf inklusive Multi-Tenant-Umbau von Collabora und HPB an einem Tag machbar ist, weil jeder Schritt als Script vorliegt.</p>
+
+<h2>5. Testphase</h2>
+<p>Empfehlung: zwei Wochen strukturiertes Testen durch den Interessenten-Kreis, mit Testdaten und einer kleinen Testgruppe (Vorstand plus Digital-Verantwortliche). Was in dieser Zeit passieren sollte:</p>
+<ul>
+  <li>Jede Rolle des Berechtigungsmodells einmal durchspielen: Sieht der Finanzen-Test-User nur, was er sehen soll? Kann der Vorstand-User in <code>02_Vorstand</code> schreiben, der normale User nicht?</li>
+  <li>Die Kern-Workflows anfassen: Datei ablegen und teilen, Dokument gemeinsam in Collabora bearbeiten, Talk-Videokonferenz mit mehreren Teilnehmern, Umfrage mit Forms, Terminfindung mit Polls.</li>
+  <li>Die Vorab-Entscheidungen aus Abschnitt 2 finalisieren, insbesondere Server-Ownership und Langfrist-Admin, damit der Umzug direkt nach dem Go-Beschluss starten kann.</li>
+</ul>
+<p>Für den Paten-Kreis ist die Testphase zugleich eine Frist: Eine Demo, die nach Monaten weder umgezogen noch abgebaut ist, blockiert seinen RAM und seine Betreuungskapazität. Empfehlung: Demo-Laufzeit von vornherein befristen (z. B. auf 4 Wochen) und den Abbau als normalen Ausgang einplanen, falls der Kreis nicht übernimmt.</p>
+
+<h2>6. Umzug auf den eigenen Server</h2>
+<p>Der Umzug ist die Belohnung für die Domain-Disziplin aus Abschnitt 3. Weil die Instanz bereits unter ihrer finalen Domain läuft und alle Daten in benannten Docker-Volumes bzw. der Postgres-DB liegen, ist der Serverwechsel ein Kopiervorgang:</p>
+<ol>
+  <li><strong>Neuen Server provisionieren.</strong> Eigener Cloud-Server des Kreises (Abschnitt 2, Punkt 1), Ubuntu, Apache, Docker, certbot. Achtung, bekannte Lücke des Standards: Diese Grundprovisionierung existiert bislang nur als gelebter Zustand der Referenz, nicht als Script; bis dahin ist sie Handarbeit nach dem Muster des Paten-Servers.</li>
+  <li><strong>Stack-Definition übertragen.</strong> <code>docker-compose.yml</code>, <code>vhost.conf</code> und die serverseitige <code>.env</code> (auf sicherem Weg, nie durch Chat oder Repo) auf den neuen Server kopieren, Stack starten, aber noch nicht öffentlich schalten.</li>
+  <li><strong>Daten umziehen.</strong> Auf dem alten Server die Instanz in den Wartungsmodus setzen, Postgres-Dump ziehen, App- und Daten-Volumes per rsync übertragen, Dump auf dem neuen Server einspielen, Wartungsmodus beenden.</li>
+  <li><strong>DNS-Flip.</strong> Den A-Record der Kreis-Domain von der IP des Paten-Servers auf die neue IP drehen, certbot auf dem neuen Server das Zertifikat holen lassen. Für die Nutzer ändert sich nichts Sichtbares, Login-URL und Links bleiben identisch.</li>
+  <li><strong>Rückbau beim Paten.</strong> Demo-Stack stoppen und nach einer Karenzzeit (Empfehlung: 2 Wochen als Rollback-Fenster) entfernen, HPB-Overlay um das Backend der umgezogenen Instanz bereinigen, Collabora-<code>aliasgroupN</code> zurücknehmen, vHost deaktivieren.</li>
+  <li><strong>Betrieb einrichten.</strong> Erst jetzt, auf dem eigenen Server, kommen echte Mitgliederdaten in das System. Dazu gehört das Betriebs-Fundament der Referenz: <code>nextcloud-autoupdate.sh</code> als täglicher Cron (App-Updates, Core-Point-Releases, Self-Heal bei hängendem Wartungsmodus), unattended-upgrades für das OS, ein Backup-Regime (auf der Referenz gelebte Praxis, als Script noch Repo-Lücke) und der 2FA-Rollout mindestens für Vorstand und Schatzmeister.</li>
+</ol>
+
+<h2>7. Was der eigene Server zusätzlich freischaltet</h2>
+<p>Zwei Fähigkeiten sind auf der geteilten Demo bewusst nicht drin und werden erst nach dem Umzug eingerichtet:</p>
+<p><strong>Eigenes Talk-HPB statt Mitnutzung.</strong> Auf dem eigenen Server bekommt der Kreis seinen eigenen aio-talk-Container ohne Multi-Tenant-Overlay. Das entkoppelt ihn vom Paten-Server (kein gemeinsamer Ausfallpunkt, keine geteilten Signaling-Secrets) und macht künftige Updates auf beiden Seiten einfacher, weil das Overlay-Patch-Muster entfällt. Gleiches gilt für Collabora: eigene Instanz statt <code>aliasgroupN</code>-Eintrag beim Paten.</p>
+<p><strong>Recording und lokale Transkription.</strong> Ein Recording-Backend für Talk plus lokales Whisper-Speech-to-Text braucht in der Größenordnung 8 GB RAM und passt damit nicht als Co-Tenant auf einen ausgelasteten Paten-Server. Wichtig für die Positionierung des Standards: Die Transkription läuft lokal auf dem Kreis-Server. Externe STT-APIs widersprechen dem Souveränitäts-Versprechen des Systems ("euer Audio verlässt nie euren Server"), und die günstigen Inference-Angebote der Hoster können kein Audio. Wer Transkription will, plant den Server entsprechend größer.</p>
+
+<h2>8. Kostenrahmen</h2>
+<p>Belegte Zahl aus der Referenz-Praxis: Ein eigener Hetzner-Cloud-Server für den Kern-Stack liegt bei etwa 5 bis 10 Euro pro Monat. Alles Weitere ist Empfehlung, keine erhobene Zahl:</p>
+<ul>
+  <li><strong>Demo-Phase: 0 Euro für den Interessenten-Kreis.</strong> Der Paten-Kreis trägt die Grenzkosten (im Wesentlichen RAM auf vorhandener Hardware).</li>
+  <li><strong>Domain:</strong> Größenordnung 10 bis 20 Euro pro Jahr beim Registrar, abhängig von TLD und Anbieter (unbestätigt, marktüblich).</li>
+  <li><strong>Größerer Server für Recording/Whisper:</strong> Der RAM-Bedarf von rund 8 GB zusätzlich schiebt den Kreis in eine höhere Serverklasse; konkrete Preise je nach Anbieter und Zeitpunkt selbst prüfen.</li>
+  <li><strong>Personalkosten: 0 Euro, aber nicht 0 Aufwand.</strong> Der Standard ist auf Wartungsarmut gebaut (Auto-Update mit Self-Heal, idempotente Setup-Scripts), aber jemand muss Admin-Verantwortung tragen (Abschnitt 2, Punkt 4).</li>
+</ul>
+
+<h2>9. Bekannte Lücken dieses Runbooks</h2>
+<p>Ehrlichkeit gehört in einen Standard. Vier Punkte deckt der heutige Code-Stand noch nicht ab, sie sind Handarbeit oder offene Aufgabe:</p>
+<ol>
+  <li>Die Server-Grundprovisionierung (Ubuntu, Apache, Docker, Firewall, certbot) existiert nur als gelebter Zustand der Referenz, nicht als Script.</li>
+  <li>Kreis-spezifische Werte (Domain, Kreisname, Usernamen, Gruppen-Leads) sind in den Scripts teilweise hart codiert und müssen bei jedem Rollout von Hand parametrisiert werden.</li>
+  <li>Das HPB-Overlay-Patch skaliert nur additiv (awk-Patch pro Backend); ab mehreren gleichzeitigen Demos braucht es eine saubere Config-Generierung, inklusive Secret pro Backend.</li>
+  <li>Backup und Offsite-Kopie sind dokumentierte Praxis der Referenz, aber ohne Repo-Artefakt; das Umzugs-Kapitel setzt einen manuellen DB-Dump voraus.</li>
+</ol>
+
+<h2>Checkliste</h2>
+<p>Vorab (Tag 0):</p>
+<ul>
+  <li class="check">Server-Ownership entschieden (eigener Kreis-Account als Ziel benannt)</li>
+  <li class="check"><code>kreis.conf</code> ausgefüllt (per <code>konfigurator.html</code> im Browser oder aus <code>scripts/kreis.conf.example</code>, Details in <a href="08-server-grundprovisionierung.html">Kapitel 08</a>, Abschnitt 1.4)</li>
+  <li class="check">Finale Domain benannt und DNS-Zugriff geklärt</li>
+  <li class="check">Scope festgelegt (Kern: NC + Talk-HPB + Collabora + Whiteboard; Extras explizit raus oder rein)</li>
+  <li class="check">Langfrist-Admin benannt (zentral vs. Kreis selbst)</li>
+  <li class="check">Falls VO + Flow geplant: VO-Service-User-Muster und Basiskonfig-Parameter (<code>api.getmembers=alle</code>, <code>api.events.alledaten=ja</code>) auf der Checkliste</li>
+  <li class="check">Paten-Server hat freie Kapazität für einen weiteren NC-Stack (RAM geprüft)</li>
+  <li class="check">Demo-Laufzeit befristet und Abbau-Szenario vereinbart</li>
+</ul>
+<p>Tag 1 (Demo):</p>
+<ul>
+  <li class="check">A-Record der finalen Domain zeigt auf den Paten-Server</li>
+  <li class="check"><code>bootstrap.sh</code> durchgelaufen: Stack up, vHost aktiv, <code>status.php</code> meldet installed, Zertifikat da</li>
+  <li class="check"><code>.env</code> und Credentials-Datei liegen chmod 600 serverseitig, nichts davon in Chat/Repo</li>
+  <li class="check"><code>post-install.sh</code>: phone_region, maintenance window, SMTP, Admin-User</li>
+  <li class="check"><code>setup-demo-11.sh</code>: Apps, Gruppen, Gruppenordner-Matrix, Collabora-Anbindung (aliasgroup + wopi_url)</li>
+  <li class="check"><code>hpb-shared.sh</code>: Signaling-Proxy im vHost VOR ProxyPass /, <code>talk:signaling:add</code> + <code>talk:turn:add</code>, welcome-Endpoint beider Domains antwortet</li>
+  <li class="check">Demo-Content per WebDAV hochgeladen, <code>dav-check.sh</code> grün</li>
+  <li class="check">Browser-Smoke-Test: Login, Rechte-Matrix stichprobenhaft, Collabora-Dokument, Talk-Call mit Video</li>
+</ul>
+<p>Testphase:</p>
+<ul>
+  <li class="check">Alle Rollen des Berechtigungsmodells einmal durchgespielt</li>
+  <li class="check">Kern-Workflows getestet (Dateien, Collabora, Talk, Forms, Polls)</li>
+  <li class="check">Keine echten Mitgliederdaten auf der Demo (Stichprobe)</li>
+  <li class="check">Go/No-Go-Entscheid des Kreises dokumentiert</li>
+</ul>
+<p>Umzug:</p>
+<ul>
+  <li class="check">Eigener Server provisioniert (OS, Apache, Docker, certbot)</li>
+  <li class="check">Stack-Definition + <code>.env</code> sicher übertragen</li>
+  <li class="check">Wartungsmodus an, DB-Dump + rsync, Dump eingespielt, Wartungsmodus aus</li>
+  <li class="check">DNS-Flip auf neue IP, Zertifikat auf neuem Server geholt</li>
+  <li class="check">Login unter der unveränderten Domain funktioniert, Stichprobe Dateien + Talk</li>
+  <li class="check">Eigenes Talk-HPB und eigenes Collabora eingerichtet (Entkopplung vom Paten)</li>
+  <li class="check">Rückbau beim Paten: Demo-Stack, HPB-Backend-Eintrag, aliasgroup, vHost entfernt (nach Rollback-Fenster)</li>
+  <li class="check">Betrieb: Auto-Update-Cron, unattended-upgrades, Backup-Regime, 2FA-Rollout Vorstand/Schatzmeister</li>
+  <li class="check">Erst jetzt: echte Mitgliederdaten und ggf. Flow-Workflows</li>
+</ul>
+
+<h2>Referenz KNH</h2>
+<p>So läuft das Pattern bei Konstanz-Hegau konkret (Stand 2026-08-13):</p>
+<ul>
+  <li><strong>Paten-Server:</strong> "hafen" (Hetzner, Ubuntu 24.04, <code>hafen.wj-konstanz-hegau.de</code>), trägt die Haupt-Nextcloud 34.0.2 bare-metal plus Collabora, Talk-HPB, n8n und weitere Dienste als Docker-Container hinter Apache-vHosts mit Let's-Encrypt-TLS. Muster: alles außer TURN/STUN (3478) bindet nur auf 127.0.0.1.</li>
+  <li><strong>Demo-Instanz:</strong> WJ Hochrhein unter <code>wjhcloud.wjknh.de</code>, Docker-Compose in <code>/srv/wjhcloud</code> (nextcloud:stable-apache, postgres:16-alpine, redis:alpine), Port 127.0.0.1:8085, Nextcloud 34.0.2. Bewusst weggelassen: OpenProject, LAKO-Sonderordner, wj-bot/n8n, notify_push, Whiteboard.</li>
+  <li><strong>Geteilte Dienste:</strong> Collabora bedient beide Instanzen via <code>aliasgroup2</code>; der Talk-HPB läuft seit 2026-08-13 multi-tenant via start.sh-Overlay (<code>backend-1</code> = hafen, <code>backend-2</code> = wjhcloud). Original-Startskript als Rollback gesichert (<code>/srv/wjhcloud/hpb-start-orig.sh</code>).</li>
+  <li><strong>Secrets:</strong> <code>.env</code> und <code>demo-user-credentials.txt</code> liegen root-only mit chmod 600 in <code>/srv/wjhcloud</code>; Signaling- und TURN-Secrets wandern bei Container-Updates per env-file mit und nie durch eine Session.</li>
+  <li><strong>Kapazität:</strong> Nach dem Demo-Aufbau 2,7 GB RAM frei, hafen nimmt keine weitere Demo auf.</li>
+  <li><strong>Scripts:</strong> komplett in <code>wj/Nextcloud/wjhcloud-demo/</code> (bootstrap.sh, post-install.sh, setup-demo-11.sh, hpb-shared.sh, dav-upload.sh, dav-check.sh, inventory.sh, content/), occ auf der Demo via <code>docker exec -u www-data wjhcloud-app-1 php occ</code>.</li>
+  <li><strong>Nächster Meilenstein:</strong> Umzug auf einen eigenen Hochrhein-Server nach Abschnitt 6, sobald die Vorab-Entscheidungen (Server-Ownership, Domain, Langfrist-Admin) auf Hochrhein-Seite gefallen sind.</li>
+</ul>
+</main>
+
+<div class="pager">
+<a href="06-betrieb-und-sicherheit.html">&larr; 06 Betrieb</a><span class="spacer"></span><a href="08-server-grundprovisionierung.html">Weiter: 08 Server &rarr;</a>
+</div>
+
+<footer>
+  <div class="inner">WJ-Kreis-Digital-Standard · Referenz WJ Konstanz-Hegau · Stand 2026-08-17 · Lizenz CC BY-SA 4.0 · <a href="https://michaelgajda.de">Michael Gajda</a> / WJ Konstanz-Hegau</div>
+</footer>
+</body>
+</html>

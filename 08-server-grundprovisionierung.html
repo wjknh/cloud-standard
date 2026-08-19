@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Server-Grundprovisionierung: Von &bdquo;Server bestellt&ldquo; bis &bdquo;bereit für Kapitel 02&ldquo; · WJ-Kreis-Digital-Standard</title>
+<style>
+  :root {
+    --blau: #003594;
+    --tuerkis: #47D7AC;
+    --ink: #15181f;
+    --muted: #5a6270;
+    --line: #cdd9ef;
+    --bg: #fcfdff;
+    --bg-soft: #e7ecf3;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--ink);
+    line-height: 1.65; font-size: 17px;
+  }
+  header { background: var(--blau); color: #fff; padding: 2rem 1.5rem 1.8rem; }
+  header .inner { max-width: 860px; margin: 0 auto; }
+  header p.kicker {
+    text-transform: uppercase; letter-spacing: .14em; font-size: .72rem;
+    color: var(--tuerkis); font-weight: 700; margin-bottom: .5rem;
+  }
+  header p.kicker a { color: inherit; text-decoration: none; }
+  header p.kicker a:hover { text-decoration: underline; }
+  header h1 { font-size: clamp(1.5rem, 3.5vw, 2.1rem); line-height: 1.2; font-weight: 800; }
+  .accent-bar { height: 5px; background: var(--tuerkis); }
+  nav.chapters { background: #fff; border-bottom: 1px solid var(--line); overflow-x: auto; }
+  nav.chapters .inner {
+    max-width: 860px; margin: 0 auto; padding: 0 1.5rem;
+    display: flex; gap: .2rem; white-space: nowrap;
+  }
+  nav.chapters a {
+    display: inline-block; padding: .65rem .7rem; font-size: .84rem; font-weight: 600;
+    color: var(--muted); text-decoration: none; border-bottom: 3px solid transparent;
+  }
+  nav.chapters a:hover { color: var(--blau); }
+  nav.chapters a.active { color: var(--blau); border-bottom-color: var(--tuerkis); }
+  main { max-width: 860px; margin: 0 auto; padding: 2.5rem 1.5rem 3rem; }
+  main h2 {
+    color: var(--blau); font-size: 1.35rem; margin: 2.2rem 0 .9rem;
+    padding-bottom: .35rem; border-bottom: 2px solid var(--bg-soft);
+  }
+  main h2:first-child { margin-top: 0; }
+  main h3 { color: var(--blau); font-size: 1.08rem; margin: 1.6rem 0 .6rem; }
+  main h4 { font-size: .98rem; margin: 1.2rem 0 .4rem; }
+  main p { margin-bottom: .9rem; }
+  main ul, main ol { margin: 0 0 1rem 1.4rem; }
+  main li { margin-bottom: .35rem; }
+  main li.check { list-style: none; margin-left: -1.4rem; padding-left: 1.6rem; position: relative; }
+  main li.check::before { content: "☐"; position: absolute; left: 0; color: var(--blau); }
+  strong { color: var(--blau); }
+  code {
+    font-family: "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .85em; background: var(--bg-soft); border-radius: 4px; padding: .1em .35em;
+  }
+  pre {
+    background: #1d2330; color: #e7ecf3; border-radius: 8px;
+    padding: 1rem 1.2rem; overflow-x: auto; margin-bottom: 1rem;
+    font-size: .85rem; line-height: 1.5;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+  blockquote {
+    border-left: 4px solid var(--tuerkis); background: #fff;
+    padding: .7rem 1.1rem; margin-bottom: 1rem; color: var(--muted); font-size: .95rem;
+  }
+  .table-scroll { overflow-x: auto; margin-bottom: 1rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fff; }
+  th, td { text-align: left; padding: .6rem .8rem; border: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--blau); color: #fff; font-weight: 700; }
+  tr:nth-child(even) td { background: var(--bg); }
+  a { color: var(--blau); }
+  .pager {
+    max-width: 860px; margin: 0 auto; padding: 0 1.5rem 3rem;
+    display: flex; justify-content: space-between; gap: 1rem;
+  }
+  .pager a {
+    text-decoration: none; font-weight: 700; font-size: .95rem;
+    border: 1px solid var(--line); border-radius: 8px; padding: .7rem 1.1rem; background: #fff;
+  }
+  .pager a:hover { border-color: var(--blau); }
+  .pager .spacer { flex: 1; }
+  footer { border-top: 1px solid var(--line); padding: 1.4rem 1.5rem 2.2rem; font-size: .85rem; color: var(--muted); }
+  footer .inner { max-width: 860px; margin: 0 auto; }
+  @media print {
+    header { background: #fff; color: var(--ink); padding: .5rem 0; }
+    header p.kicker { color: var(--muted); }
+    .accent-bar, nav.chapters, .pager { display: none; }
+    th { background: #fff; color: var(--ink); }
+    pre { background: #f4f5f7; color: var(--ink); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="inner">
+    <p class="kicker"><a href="00-README.html">WJ-Kreis-Digital-Standard</a></p>
+    <h1>Server-Grundprovisionierung: Von &bdquo;Server bestellt&ldquo; bis &bdquo;bereit für Kapitel 02&ldquo;</h1>
+  </div>
+</header>
+<div class="accent-bar"></div>
+<nav class="chapters">
+  <div class="inner">
+    <a href="00-README.html">Start</a>
+    <a href="01-architektur-ueberblick.html">01 Architektur</a>
+    <a href="02-nextcloud-basis.html">02 Nextcloud-Basis</a>
+    <a href="03-office-talk-hpb.html">03 Office &amp; Talk</a>
+    <a href="04-vereinonline-anbindung.html">04 VereinOnline</a>
+    <a href="05-automatisierungen.html">05 Automatisierungen</a>
+    <a href="06-betrieb-und-sicherheit.html">06 Betrieb</a>
+    <a href="07-rollout-runbook.html">07 Rollout</a>
+    <a href="08-server-grundprovisionierung.html" class="active">08 Server</a>
+    <a href="09-variante-ohne-vereinonline.html">09 Ohne VO</a>
+  </div>
+</nav>
+
+<main>
+<p>Kapitel 02 beginnt mit einem Server, auf dem Apache, Docker und certbot schon laufen. Dieses Kapitel schließt die Lücke davor: der komplette Weg von der Entscheidung "wir bestellen einen Server" bis zu genau diesem Zustand. Es gehört chronologisch VOR Kapitel 02, steht aber als 08 am Ende der Reihe, weil es nachträglich ergänzt wurde und die Kapitelnummern stabile Referenzen sind.</p>
+<p>Ein ehrlicher Hinweis vorweg: Die Referenz-Installation von WJ Konstanz-Hegau (Server "hafen") läuft auf Ubuntu 24.04 LTS und wurde historisch von Hand aufgebaut. Dieses Kapitel beschreibt den Standard für NEUE Server, und der heißt Ubuntu 26.04 LTS. Die Schrittfolge ist auf 26.04 recherchiert und im Script <code>scripts/01-provision-server.sh</code> ausführbar hinterlegt; die Faktengrundlage mit Quellen-URLs und Verifikations-Stand liegt in <code>meta/recherche-ubuntu-2604.md</code> (Stand 2026-08-14). Wo eine Aussage dort nur als Richtwert geführt ist, sagen wir das auch hier dazu.</p>
+<p>Der rote Faden des ganzen Kapitels ist Lockout-Vermeidung: Jeder Schritt, der einen Zugang schließen kann (SSH-Härtung, Firewall), wird erst ausgeführt, nachdem der neue Zugang nachweislich funktioniert. Das ist keine Erfindung von uns, sondern der gemeinsame Kern der Initial-Server-Setup-Guides von DigitalOcean und Hetzner (Quellen im Recherche-Dossier, Abschnitt 3).</p>
+<h2>1. Vorarbeit: Alles Entscheidbare passiert VOR dem Server</h2>
+<p>Drei Entscheidungen und eine Datei könnt ihr komplett ohne Server treffen. Wer sie vorzieht, provisioniert später in einem Rutsch durch, statt zwischen Bestellformular, DNS-Panel und Terminal zu springen.</p>
+<h3>1.1 Domain und Subdomain-Plan</h3>
+<p>Ihr braucht Zugriff auf die DNS-Verwaltung EINER Zone. Das ist die einzige harte Voraussetzung. Zwei Fälle:</p>
+<ol>
+  <li><strong>Der Kreis verfügt über seine Domain</strong> (Provider-Login vorhanden, Records selbst setzbar): Nehmt die Bestandsdomain als <code>BASIS_DOMAIN</code>.</li>
+  <li><strong>Die Bestandsdomain ist unbeweglich</strong> (liegt beim Verband, beim alten Vorstand, bei einer Agentur): Registriert eine günstige, kurze Zweitdomain im eigenen Hetzner-Account des Kreises. Das ist das Referenz-Muster: Konstanz-Hegau betreibt die Infra-Dienste unter <code>wjknh.de</code> (Records per <code>hcloud</code> scriptbar), während die lange Vereinsdomain <code>wj-konstanz-hegau.de</code> beim ursprünglichen Provider bleibt. Ihr müsst die alte Domain nicht umziehen; es reicht, in einer Zone selbst schalten zu können.</li>
+</ol>
+<p>Der Subdomain-Plan des Standards, parametrisiert auf <code>BASIS_DOMAIN</code>:</p>
+<div class="table-scroll">
+  <table>
+    <tr><th>Subdomain</th><th>Dienst</th><th>Pflicht</th></tr>
+    <tr><td><code>cloud.&lt;BASIS_DOMAIN&gt;</code></td><td>Nextcloud</td><td>ja</td></tr>
+    <tr><td><code>office.&lt;BASIS_DOMAIN&gt;</code></td><td>Collabora</td><td>ja</td></tr>
+    <tr><td><code>flow.&lt;BASIS_DOMAIN&gt;</code></td><td>n8n</td><td>nur bei <code>FLOW_ENABLED="ja"</code> (Kapitel 04/05)</td></tr>
+    <tr><td><code>analytics.&lt;BASIS_DOMAIN&gt;</code></td><td>Umami</td><td>optional</td></tr>
+    <tr><td><code>pm.&lt;BASIS_DOMAIN&gt;</code></td><td>OpenProject</td><td>optional</td></tr>
+  </table>
+</div>
+<p>Die Labels <code>cloud</code>, <code>office</code>, <code>flow</code> sind die Defaults der <code>kreis.conf</code> und unsere Empfehlung: selbsterklärend für Mitglieder, die eine Adresse eintippen. Die Referenz nennt ihre Nextcloud "hafen", der Name ist frei; wer keinen eigenen Servernamen pflegen will, fährt mit <code>cloud</code> am klarsten. Wichtig ist nur eines (Lehre aus der Hochrhein-Demo): Wählt ab Tag 1 die Domain, die ihr dauerhaft behaltet. Mit finaler Domain ist ein späterer Serverwechsel nur Daten-Sync plus DNS-Flip; mit Übergangs-Domain baut ihr euch einen Umzug ein.</p>
+<p>Talk-TURN/STUN braucht keine eigene Subdomain, es läuft über den Cloud-Hostnamen (Kapitel 03).</p>
+<h3>1.2 DNS-Records setzen</h3>
+<p>Pro Dienst genau ein A-Record auf die Server-IP, optional ein AAAA-Record auf die IPv6-Adresse. TTL: der Standardwert eures Providers reicht. Mehr ist es nicht; kein Wildcard-Zertifikat, keine CNAME-Ketten. Die Referenz holt bewusst ein Einzel-Zertifikat je Subdomain per HTTP-01-Challenge (<code>certbot --apache -d &lt;name&gt;</code>): Das funktioniert provider-unabhängig, während ein Wildcard die DNS-01-Challenge und damit API-Zugriff auf die Zone bräuchte. Für eine Handvoll Subdomains lohnt das nicht.</p>
+<p>Die Server-IP kennt ihr erst nach der Bestellung (Abschnitt 2). Praktikable Reihenfolge: Server bestellen, IP notieren, Records setzen, und während das DNS propagiert die restliche Vorarbeit erledigen. Vor dem ersten certbot-Lauf (in Kapitel 02) muss mindestens der Record der Nextcloud-Domain propagiert sein, sonst scheitert die Zertifikats-Ausstellung; ein erneuter Lauf nach dem DNS-Fix reicht dann.</p>
+<h3>1.3 Mail-Versand entscheiden: Relay, nie eigener Mailserver</h3>
+<p>Die Nextcloud braucht einen SMTP-Ausgang für System-Mails (Einladungen, Passwort-Reset, Benachrichtigungen, Formulare). Was sie NICHT braucht und was der Standard ausdrücklich ausschließt: einen eigenen Mailserver auf dem Kreis-Server. Hetzner Cloud sperrt die Mail-Ports 25 und 465 ausgehend standardmäßig (Freigabe per Limit-Antrag frühestens nach dem ersten bezahlten Monat; Port 587 bleibt offen. Quelle: Hetzner-Cloud-FAQ, docs.hetzner.com/cloud/servers/faq/, Abruf 2026-08-14), und Reputations-Pflege, Blacklists, DKIM/DMARC und Spam-Abwehr stehen in keinem Verhältnis zum Nutzen. Der Server versendet ausschließlich als SMTP-Client über ein fremdes Relay. So macht es auch die Referenz: Absender <code>hafen@wj-konstanz-hegau.de</code>, versendet über den VereinOnline-Mailserver per SMTPS (Port 465, implizites TLS).</p>
+<p>Praktische Folge der Port-Sperre für einen frisch angelegten Hetzner-Account: Ein Relay über Port 465 funktioniert erst nach der Freigabe. Bis dahin nutzt ihr 587/tls (in der conf: <code>SMTP_PORT="587"</code>, <code>SMTP_SECURE="tls"</code>) oder stellt den Limit-Antrag und testet den Versand danach.</p>
+<p>Eure Optionen, in Reihenfolge der Empfehlung (Details und SPF-Lage: <code>meta/inventar-dns-mail.md</code>):</p>
+<ol>
+  <li><strong>VO-Mailserver als Relay</strong> (Referenz-Muster): Wenn euer Kreis VereinOnline mit eigener Domain nutzt, existiert dort schon ein Mailkonto-System samt passendem SPF-Record. Ein Postfach bzw. SMTP-Zugang anlegen (z. B. <code>cloud@&lt;vereinsdomain&gt;</code>), fertig. Kein DNS-Eingriff nötig.</li>
+  <li><strong>Bestehendes Kreis-Postfach beim Mail-Provider</strong>: Jeder Kreis hat irgendwo Mail (Verbands-Hosting, IONOS, Hetzner-Webhosting, Google/Microsoft). Ein dediziertes Postfach für die Cloud anlegen und dessen SMTP-Zugang nutzen. Bei Google/Microsoft auf App-Passwort- bzw. SMTP-Auth-Politik achten. Für die VO-freie Variante ist das der Default.</li>
+  <li><strong>Transaktions-Relay</strong> (SMTP2GO, Brevo o. ä.): nur wenn 1 und 2 nicht gehen. Kostenlose Kontingente reichen für System-Mails eines Kreises, aber ihr holt euch SPF- und meist DKIM-Pflege in der Absenderdomain und einen weiteren Vertragspartner ins Haus (AVV prüfen).</li>
+</ol>
+<p><strong>SPF-Hinweis für alle Optionen</strong>: Die Absenderdomain muss den tatsächlich versendenden Server per SPF autorisieren, sonst landen System-Mails im Spam oder werden abgewiesen. Bei Option 1 und 2 ist das in der Regel schon der Fall, weil der Provider im bestehenden SPF-Record der Domain steht; bei Option 3 muss der Relay-Anbieter per <code>include:</code> ergänzt werden. Faustregel: Wählt die Absenderadresse so, dass sie als echtes Postfach oder Alias existiert, dann funktionieren auch Bounces und Antworten.</p>
+<p>Das Ergebnis dieser Entscheidung sind vier Werte für die <code>kreis.conf</code> (<code>SMTP_HOST</code>, <code>SMTP_PORT</code>, <code>SMTP_SECURE</code>, <code>SMTP_USER</code>) plus die Absenderadresse <code>SMTP_FROM</code>. Das SMTP-Passwort gehört NIE in die conf: In der conf steht nur der Key-Name (<code>SMTP_PASSWORD_KEY</code>), der Wert liegt in eurer Secret-Ablage und wird beim Setup ohne Ausgabe übernommen (Kapitel 06, Secrets-Register).</p>
+<h3>1.4 kreis.conf ausfüllen: alle Variablen am Anfang, genau einmal</h3>
+<p>Der ganze Standard liest seine kreisspezifischen Werte aus einer einzigen Datei, der <code>kreis.conf</code>. Jede Variable wird genau einmal gesetzt, am Anfang, und danach von allen Scripts nur noch gelesen. Es gibt keinen zweiten Ort, an dem ihr eure Domain oder euer Kürzel eintragt.</p>
+<p>Der bequemste Weg ist der Konfigurator: Öffnet <code>konfigurator.html</code> lokal im Browser, füllt das Formular aus und ladet die erzeugte <code>kreis.conf</code> herunter. Das Formular läuft komplett im Browser, es werden keine Daten übertragen, und es fragt bewusst keine Passwörter und keine Tokens ab; die erzeugte Datei enthält entsprechend keine. Abgeleitete Werte (volle Domains, Instanz-Slug) zeigt es live an, Pflichtfelder sind markiert, alles andere hat einen übernehmbaren Default. Wer lieber im Editor arbeitet: Kopiert die Datei <code>scripts/kreis.conf.example</code> zu <code>kreis.conf</code> (im Explorer oder Finder duplizieren und umbenennen reicht, ein Terminal braucht es dafür nicht) und die Kommentare in der Datei führen euch durch; das Schema mit allen Validierungsregeln steht in <code>meta/variablen-schema.md</code>.</p>
+<p>Was ihr an dieser Stelle schon beantworten könnt, weil es reine Vorarbeit ist: Block 1 (Kreisname, Kürzel, Servername), Block 2 (Domains, aus 1.1), Block 4 (initiale Admin-Konten und Gruppen-Leads, rollenbasiert und mit euren echten Usernamen, nie mit Werten des Referenz-Kreises), Block 5 (Mail, aus 1.3) und Block 6 (Betrieb). Offen bleibt nur <code>SERVER_IP</code> aus Block 3, die tragt ihr nach der Bestellung nach.</p>
+<p>Auf dem Server gilt dann: <code>chmod 600 kreis.conf</code>. Jedes Script bricht mit klarer Fehlermeldung ab, wenn Pflichtvariablen fehlen oder noch Platzhalter in <code>&lt;Spitzen-Klammern&gt;</code> enthalten sind.</p>
+<h2>2. Ubuntu 26.04 LTS installieren</h2>
+<p>Der Standard für neue Server ist Ubuntu 26.04 LTS "Resolute Raccoon", veröffentlicht am 2026-04-23, mit 5 Jahren Standard-Support (Security- und Bugfix-Updates). Quellen: Release-Ankündigung und Release Notes, verlinkt in <code>meta/recherche-ubuntu-2604.md</code> Abschnitt 1. Noch einmal zur Einordnung: Die Referenz-Installation läuft auf 24.04 und bleibt dort, bis ein Upgrade ansteht; für einen NEUEN Server gibt es keinen Grund, mit der älteren LTS zu starten.</p>
+<p><strong>Bestellung bei Hetzner Cloud</strong> (Referenz-Kontext; jeder andere Anbieter mit Ubuntu-Cloud-Images funktioniert genauso):</p>
+<ol>
+  <li>Eigenes Hetzner-Cloud-Projekt im Account des Kreises (Server-Ownership-Entscheidung aus Kapitel 02, Abschnitt 1: eigener Account, nicht Co-Tenant eines anderen Kreises).</li>
+  <li><strong>SSH-Key VOR der Server-Erstellung im Projekt hinterlegen</strong> und bei der Bestellung auswählen. Das Cloud-Image legt den Key dann bei root ab, und ihr loggt euch von der ersten Sekunde an per Key ein; ein Root-Passwort per Mail entfällt. Für neue Schlüssel ist Ed25519 die Empfehlung (Richtwert, verbreiteter Konsens): <code>ssh-keygen -t ed25519 -C "&lt;KREIS_KUERZEL&gt;-admin"</code>.
+  <blockquote><strong>Windows-Hinweis:</strong> Der Befehl gilt wortgleich auch unter Windows. Windows 10 und 11 bringen den OpenSSH-Client mit, <code>ssh-keygen</code>, <code>ssh</code> und <code>scp</code> laufen direkt in der PowerShell. Nur die Pfade sehen anders aus: Der Schlüssel landet unter <code>C:\Users\&lt;name&gt;\.ssh\id_ed25519.pub</code> statt <code>~/.ssh/</code>; den öffentlichen Schlüssel für die Hetzner-Console zeigt ihr mit <code>type $env:USERPROFILE\.ssh\id_ed25519.pub</code> an. Wer PuTTY nutzt: Mit PuTTYgen erzeugte Schlüssel vor dem Hinterlegen ins OpenSSH-Format exportieren (Conversions-Menü), sonst lehnt der Server sie ab. Alle späteren Befehle dieses Kapitels laufen ohnehin AUF dem Server (per SSH-Sitzung) und sind damit betriebssystem-unabhängig; „zweites Terminal" heißt unter Windows einfach: zweites PowerShell-Fenster.</blockquote></li>
+  <li>Als Image Ubuntu 26.04 wählen. Prüft im Image-Angebot der Cloud Console, dass 26.04 dort bereits als Standard-Image gelistet ist; das Recherche-Dossier hat diesen Punkt nicht verifiziert (offener Punkt 4 im Dossier). Falls (noch) nicht verfügbar: 24.04 LTS ist der belegte Fallback, auf dem die gesamte Referenz läuft; die Schrittfolge dieses Kapitels ist auf beiden identisch.</li>
+  <li>Größe: Für Nextcloud + Talk-HPB + Collabora reicht die Klasse der Referenz-Maschine (Erfahrungswerte in Kapitel 02, Abschnitt 1: ca. 5 bis 10 Euro pro Monat, eine Instanz komfortabel).</li>
+</ol>
+<p>Ein interaktiver Installer kommt bei Cloud-Servern nicht vor: Hetzner provisioniert ein fertiges Image, die Netzwerkkonfiguration liefert Cloud-Init aus (Netplan-YAML unter <code>/etc/netplan/</code>; Richtwert, auf der Referenz beobachtet). Die 26.04-Installer-Neuerungen wie TPM-gestützte Full-Disk-Encryption betreffen euch deshalb nicht.</p>
+<p><strong>Was sich gegenüber 24.04 serverseitig ändert</strong> (Quelle: Release-Notes-Summary für LTS-Umsteiger, Verifikations-Stand je Zeile im Dossier, Abschnitt 2):</p>
+<div class="table-scroll">
+  <table>
+    <tr><th>Komponente</th><th>24.04</th><th>26.04</th><th>Praktische Folge</th></tr>
+    <tr><td>Kernel</td><td>6.8</td><td>7.0</td><td>keine für dieses Setup</td></tr>
+    <tr><td>OpenSSH</td><td>9.6</td><td>10.2</td><td>DSA entfernt (keine DSA-Hostkeys mehr); neuer Post-Quantum-Schlüsselaustausch <code>mlkem768x25519-sha256</code>; neue Option <code>PerSourcePenalties</code> (Straf-Drosselung nach Fehl-Logins; ob per Default aktiv, prüft ihr mit <code>sshd -T | grep persourcepenalties</code>)</td></tr>
+    <tr><td>Netplan</td><td>1.0</td><td>1.2</td><td>eigene wait-online-Logik; für dieses Setup keine Handgriffe</td></tr>
+    <tr><td>PHP</td><td>8.2/8.3</td><td>8.5</td><td>irrelevant, Nextcloud läuft im Container mit eigenem PHP</td></tr>
+  </table>
+</div>
+<p>Zwei Dauerläufer, die schon auf 24.04 galten und die ihr kennen solltet: <code>unattended-upgrades</code> ist auf Ubuntu Server per Default installiert und aktiv (täglich, automatisch nur Security-Updates; Konfiguration in <code>/etc/apt/apt.conf.d/20auto-upgrades</code> und <code>50unattended-upgrades</code>). Und sshd startet seit Ubuntu 22.10 per systemd-Socket-Aktivierung: <code>ssh.socket</code> lauscht, <code>ssh.service</code> startet bei Verbindung. Praktische Folge: Nach einer Port-Änderung reicht ein Restart von <code>ssh.service</code> nicht, ihr müsst <code>ssh.socket</code> neu starten (für 26.04 als Fortbestand Richtwert; auf dem Zielsystem mit <code>systemctl status ssh.socket</code> prüfbar). Der Standard ändert den SSH-Port nicht, deshalb bleibt das für euch ein Hintergrund-Fakt.</p>
+<p>Erster Login und Server-IP nachtragen:</p>
+<pre><code>ssh root@&lt;SERVER_IP&gt;</code></pre>
+<p>Jetzt <code>SERVER_IP</code> in der <code>kreis.conf</code> ergänzen und die DNS-Records aus 1.2 setzen, falls noch nicht geschehen.</p>
+<h2>3. Grundhärtung: Admin-User, SSH-Key-only, ufw</h2>
+<p>Ab hier gibt es zwei gleichwertige Wege: <code>bash 01-provision-server.sh</code> erledigt alles Folgende (und Abschnitt 4) in einem idempotenten Lauf, die manuellen Befehle darunter zeigen, was dabei passiert. Beide führen zum selben Zustand; der Automatik-Weg steht gesammelt in Abschnitt 5. Wer den Standard zum ersten Mal aufsetzt, sollte die manuelle Fassung einmal gelesen haben, um im Fehlerfall zu wissen, wo er steht.</p>
+<p><strong>System aktualisieren</strong>:</p>
+<pre><code>apt update &amp;&amp; apt upgrade -y</code></pre>
+<p><strong>Non-Root-Admin-User anlegen</strong> (tägliche Administration nie als root; der Username ist euer <code>SSH_USER</code> aus der conf):</p>
+<pre><code>adduser --disabled-password --gecos "" &lt;SSH_USER&gt;
+usermod -aG sudo &lt;SSH_USER&gt;</code></pre>
+<p><code>--disabled-password</code> heißt: kein Passwort-Login, der User kommt nur per SSH-Key hinein. Den Key übernehmt ihr von root (das Hetzner-Image hat ihn dort abgelegt):</p>
+<pre><code>mkdir -p /home/&lt;SSH_USER&gt;/.ssh
+cp /root/.ssh/authorized_keys /home/&lt;SSH_USER&gt;/.ssh/authorized_keys
+chown -R &lt;SSH_USER&gt;:&lt;SSH_USER&gt; /home/&lt;SSH_USER&gt;/.ssh
+chmod 700 /home/&lt;SSH_USER&gt;/.ssh
+chmod 600 /home/&lt;SSH_USER&gt;/.ssh/authorized_keys</code></pre>
+<p><strong>Neuen Login testen, BEVOR irgendetwas geschlossen wird.</strong> In einem ZWEITEN Terminal, die Root-Session bleibt offen:</p>
+<pre><code>ssh &lt;SSH_USER&gt;@&lt;SERVER_IP&gt;
+sudo -v</code></pre>
+<p>Erst wenn beides klappt, geht es weiter. Das ist der wichtigste Einzelschritt des Kapitels.</p>
+<p><strong>SSH härten</strong> (Key-only, kein Root-Login). Als Drop-in, nicht durch Editieren der Hauptdatei; das übersteht Paket-Updates konfliktfrei (Richtwert):</p>
+<pre><code>cat &gt; /etc/ssh/sshd_config.d/60-wjd-haerten.conf &lt;&lt;'EOF'
+PasswordAuthentication no
+PermitRootLogin no
+EOF
+sshd -t
+systemctl restart ssh</code></pre>
+<p>Im Script liegt genau dieser Schritt bewusst hinter dem Flag <code>--ssh-haerten</code> und verweigert sich, wenn der Admin-User keine <code>authorized_keys</code> hat. Der Default <code>PermitRootLogin prohibit-password</code> (Root nur per Key) ist als 26.04-Default nicht gegengeprüft (Richtwert); mit dem Drop-in ist Root-Login ohnehin komplett aus und die Frage erledigt.</p>
+<p><strong>Firewall ufw</strong>. Die Reihenfolge ist die halbe Sicherheit: SSH ZUERST erlauben, dann aktivieren, sonst sperrt euch das <code>enable</code> aus:</p>
+<pre><code>ufw allow OpenSSH
+ufw enable
+ufw allow 80/tcp
+ufw allow 443/tcp
+ufw status</code></pre>
+<p>Mehr Ports braucht die Grundprovisionierung nicht. Talk-TURN/STUN (3478 tcp/udp) kommt erst in Kapitel 03 dazu.</p>
+<p><strong>Die eine Docker-Falle, die ihr jetzt schon kennen müsst</strong>: Docker publiziert Container-Ports per iptables AN ufw VORBEI. Ein <code>ports: "8080:80"</code> in einer Compose-Datei ist öffentlich erreichbar, egal was <code>ufw status</code> behauptet. Deshalb binden alle Compose-Dateien des Standards ihre Ports ausschließlich an localhost (<code>127.0.0.1:8085:80</code>), und der einzige öffentliche Zugang ist der Apache-Reverse-Proxy. Das ist als dokumentiertes Docker-Verhalten im Dossier als Richtwert geführt (Gegencheck-Quelle dort verlinkt); die Gegenmaßnahme lokal-binden-plus-Proxy ist unabhängig davon richtig und der gebaute Zustand der Referenz.</p>
+<p><strong>unattended-upgrades prüfen</strong> (ist per Default aktiv, ihr verifiziert nur):</p>
+<pre><code>dpkg -s unattended-upgrades | grep Status
+cat /etc/apt/apt.conf.d/20auto-upgrades</code></pre>
+<h2>4. Basisdienste: Apache, Docker, certbot</h2>
+<p><strong>Apache mit Reverse-Proxy-Modulen</strong>. Apache ist im Standard der einzige Dienst, der auf 80/443 lauscht, und reicht alles per vHost an localhost-Backends weiter (<code>ProxyPass</code>/<code>ProxyPassReverse</code>, für Anwendungen wie Nextcloud und n8n mit <code>ProxyPreserveHost On</code>; Richtwert-Details im Dossier, Abschnitt 4.5):</p>
+<pre><code>apt install -y apache2
+a2enmod proxy proxy_http proxy_wstunnel headers ssl rewrite
+apache2ctl configtest
+systemctl reload apache2</code></pre>
+<p><code>proxy</code>/<code>proxy_http</code> für die HTTP-Backends, <code>proxy_wstunnel</code> für WebSockets (n8n, Talk-HPB), <code>headers</code> für X-Forwarded-Header, <code>ssl</code> und <code>rewrite</code> für die TLS-vHosts und Redirects, die certbot anlegt.</p>
+<p><strong>Docker aus dem offiziellen apt-Repo</strong>. Nicht das Ubuntu-Paket <code>docker.io</code>, nicht das Convenience-Script; das offizielle Repo ist der von Docker empfohlene Weg und unterstützt Ubuntu 26.04 explizit (Quelle: Docker-Installationsdoku, im Dossier verifiziert). GPG-Key ablegen, Repo im deb822-Format eintragen, Pakete installieren:</p>
+<pre><code>install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+chmod a+r /etc/apt/keyrings/docker.asc
+cat &gt; /etc/apt/sources.list.d/docker.sources &lt;&lt;'EOF'
+Types: deb
+URIs: https://download.docker.com/linux/ubuntu
+Suites: resolute
+Components: stable
+Signed-By: /etc/apt/keyrings/docker.asc
+EOF
+apt update
+apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+usermod -aG docker &lt;SSH_USER&gt;</code></pre>
+<p>(<code>Suites</code> ist der Ubuntu-Codename; das Script liest ihn aus <code>/etc/os-release</code>, auf 24.04 wäre es <code>noble</code>.) Sicherheitshinweis: Mitgliedschaft in der Gruppe <code>docker</code> ist root-äquivalent. Nur der Admin-User kommt hinein, niemand sonst; die Gruppenmitgliedschaft greift erst nach neuem Login.</p>
+<p><strong>certbot als Snap</strong>. Das Certbot-Projekt empfiehlt für die meisten Nutzer ausdrücklich die Snap-Installation (Quelle im Dossier verifiziert); eine eventuell vorhandene apt-Version fliegt vorher raus, um Konflikte zu vermeiden:</p>
+<pre><code>apt remove -y certbot
+snap install --classic certbot
+ln -sf /snap/bin/certbot /usr/local/bin/certbot
+certbot renew --dry-run</code></pre>
+<p>Der Snap bringt das Auto-Renewal selbst mit (systemd-Timer). Der dry-run meldet zu diesem Zeitpunkt noch "keine Zertifikate", das ist in Ordnung; nach dem ersten Zertifikat in Kapitel 02 prüft ihr ihn erneut.</p>
+<h2>5. Übergabepunkt: bereit für Kapitel 02</h2>
+<p>Der Automatik-Weg fasst die Abschnitte 3 und 4 zusammen. Von eurem Rechner aus:</p>
+<pre><code>scp kreis.conf scripts/0*.sh root@&lt;SERVER_IP&gt;:/root/setup/
+ssh root@&lt;SERVER_IP&gt;
+cd /root/setup
+bash 01-provision-server.sh
+# zweites Terminal: ssh &lt;SSH_USER&gt;@&lt;SERVER_IP&gt; testen, sudo -v, dann:
+bash 01-provision-server.sh --ssh-haerten</code></pre>
+<p>Das Script ist idempotent (mehrfaches Ausführen legt nichts doppelt an), bricht bei fehlenden oder Platzhalter-Werten in der <code>kreis.conf</code> mit klarer Meldung ab und führt die SSH-Härtung nur mit dem Flag und nur bei vorhandenen Keys aus. Rollback-Hinweise je Schritt: <code>scripts/README-scripts.md</code>.</p>
+<p>"Bereit für Kapitel 02" heißt konkret, dass diese Prüfungen alle durchgehen:</p>
+<pre><code>ssh &lt;SSH_USER&gt;@&lt;SERVER_IP&gt;                    # Key-Login klappt
+sudo -v                                       # sudo klappt
+ssh root@&lt;SERVER_IP&gt;                          # wird nach Härtung ABGELEHNT
+ufw status                                    # active; OpenSSH, 80/tcp, 443/tcp
+systemctl is-active apache2                   # active
+apache2ctl -M | grep -E "proxy|ssl|headers"   # Module geladen
+docker --version &amp;&amp; docker compose version    # Docker + Compose-Plugin da
+certbot --version                             # certbot antwortet
+dig +short &lt;CLOUD_SUBDOMAIN&gt;.&lt;BASIS_DOMAIN&gt;   # liefert eure SERVER_IP</code></pre>
+<p>Ab hier übernimmt Kapitel 02 (per Script: <code>02-nextcloud-docker.sh</code>): Nextcloud-Compose-Stack, Apache-vHost, Let's-Encrypt-Zertifikat, dann Struktur und Betrieb. Die <code>kreis.conf</code> bleibt liegen und wird von allen Folge-Scripts weiterverwendet; kein Wert wird ein zweites Mal eingegeben.</p>
+<h2>Checkliste</h2>
+<p>Vorarbeit (ohne Server):</p>
+<ul>
+  <li class="check">DNS-Verwaltung einer Zone in eurer Hand (Bestandsdomain oder kurze Zweitdomain im Kreis-Account)?</li>
+  <li class="check">Subdomain-Plan festgelegt (cloud/office, plus flow nur bei Flow-Scope), finale Domain ab Tag 1?</li>
+  <li class="check">Mail-Entscheidung getroffen (Relay-Option 1, 2 oder 3), kein eigener Mailserver geplant?</li>
+  <li class="check">SPF der Absenderdomain autorisiert den versendenden Provider (bei Option 3: <code>include:</code> ergänzt)?</li>
+  <li class="check"><code>kreis.conf</code> per Konfigurator oder aus der Example-Datei ausgefüllt, keine Platzhalter <code>&lt;...&gt;</code> mehr, keine Secrets darin?</li>
+</ul>
+<p>Bestellung und Installation:</p>
+<ul>
+  <li class="check">Eigenes Hetzner-Projekt des Kreises, SSH-Key (Ed25519) vor der Bestellung hinterlegt und ausgewählt?</li>
+  <li class="check">Ubuntu 26.04 LTS als Image (Verfügbarkeit in der Cloud Console geprüft; Fallback 24.04 dokumentiert)?</li>
+  <li class="check"><code>SERVER_IP</code> in der <code>kreis.conf</code> nachgetragen, A-Records (optional AAAA) gesetzt?</li>
+</ul>
+<p>Grundhärtung:</p>
+<ul>
+  <li class="check">System aktualisiert, Admin-User mit sudo-Gruppe und <code>authorized_keys</code> angelegt?</li>
+  <li class="check">Neuer Login im ZWEITEN Terminal getestet (ssh + <code>sudo -v</code>), Root-Session dabei offen gehalten?</li>
+  <li class="check">SSH-Härtung als Drop-in aktiv (<code>PasswordAuthentication no</code>, <code>PermitRootLogin no</code>), Root-Login scheitert nachweislich?</li>
+  <li class="check">ufw: SSH VOR dem <code>enable</code> erlaubt, danach nur 80/443 ergänzt?</li>
+  <li class="check">Docker/ufw-Falle verstanden: Container-Ports nur an 127.0.0.1, öffentlich ist allein der Apache?</li>
+  <li class="check">unattended-upgrades verifiziert (per Default aktiv)?</li>
+</ul>
+<p>Basisdienste:</p>
+<ul>
+  <li class="check">Apache läuft, Module proxy/proxy_http/proxy_wstunnel/headers/ssl/rewrite aktiv, <code>configtest</code> ohne Fehler?</li>
+  <li class="check">Docker aus dem offiziellen Repo (deb822), NICHT docker.io; nur der Admin-User in der Gruppe <code>docker</code>?</li>
+  <li class="check">certbot als Snap installiert, apt-Version entfernt, <code>renew --dry-run</code> bekannt?</li>
+  <li class="check">Alle Übergabepunkt-Prüfungen aus Abschnitt 5 grün?</li>
+</ul>
+<h2>Referenz KNH</h2>
+<p>So sieht der Ist-Zustand bei Konstanz-Hegau aus (Inventare 2026-08-14), inklusive der Abweichungen vom hier beschriebenen Neu-Server-Weg:</p>
+<ul>
+  <li><strong>OS</strong>: hafen läuft auf Ubuntu 24.04 LTS, nicht 26.04. Der Server wurde vor dem 26.04-Release aufgebaut und historisch von Hand provisioniert; dieses Kapitel und <code>01-provision-server.sh</code> sind die generalisierte, auf 26.04 gehobene Fassung dieses Wegs für neue Kreise.</li>
+  <li><strong>Domains</strong>: Zwei Zonen. Die Bestandsdomain <code>wj-konstanz-hegau.de</code> liegt beim ursprünglichen Provider (GoDaddy-Nameserver) und trägt Nextcloud (<code>hafen.</code>), Collabora (<code>office.</code>), OpenProject (<code>pm.</code>) und den Kompetenz-Hub. Die kurze Zweitdomain <code>wjknh.de</code> liegt im WJ-eigenen Hetzner-Account (Records per <code>hcloud --context wj zone rrset</code>) und trägt n8n (<code>flow.</code>), Umami (<code>analytics.</code>) und die Demo-Replika. Alle A-Records zeigen auf dieselbe Server-IP.</li>
+  <li><strong>Zertifikate</strong>: je vHost ein eigenes Let's-Encrypt-Zertifikat via <code>certbot --apache</code>, Auto-Renewal aktiv, kein Wildcard.</li>
+  <li><strong>Mail</strong>: kein eigener Mailserver. Nextcloud versendet als <code>hafen@wj-konstanz-hegau.de</code> über den VereinOnline-Mailserver (smtp/465/ssl); MX und SPF der Vereinsdomain zeigen auf VereinOnline, deshalb kommt der Versand sauber durch. Das ist Mail-Option 1 in Reinform.</li>
+  <li><strong>Härtungs-Muster</strong>: Alle Dienste außer Apache (und TURN/STUN für Talk) binden auf 127.0.0.1 hinter Apache-vHosts; genau das Muster, das die Docker/ufw-Falle entschärft.</li>
+  <li><strong>Naming</strong>: Die Referenz nennt ihre Cloud "hafen" statt "cloud" und beweist damit, dass das Label frei ist; die Empfehlung <code>cloud</code> gilt für Kreise ohne eigene Namens-Idee.</li>
+  <li><strong>Zweiter Beleg</strong>: Die Hochrhein-Demo (<code>wjhcloud.wjknh.de</code>) wurde auf demselben Server komplett nach dem Script-Weg aufgebaut (Compose an 127.0.0.1:8085, vHost, Einzel-Zertifikat) und ist damit der Nachweis, dass die Schrittfolge ab dem Übergabepunkt reproduzierbar durchläuft.</li>
+</ul>
+</main>
+
+<div class="pager">
+<a href="07-rollout-runbook.html">&larr; 07 Rollout</a><span class="spacer"></span><a href="09-variante-ohne-vereinonline.html">Weiter: 09 Ohne VO &rarr;</a>
+</div>
+
+<footer>
+  <div class="inner">WJ-Kreis-Digital-Standard · Referenz WJ Konstanz-Hegau · Stand 2026-08-17 · Lizenz CC BY-SA 4.0 · <a href="https://michaelgajda.de">Michael Gajda</a> / WJ Konstanz-Hegau</div>
+</footer>
+</body>
+</html>

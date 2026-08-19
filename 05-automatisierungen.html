@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automatisierungen ("Flow") · WJ-Kreis-Digital-Standard</title>
+<style>
+  :root {
+    --blau: #003594;
+    --tuerkis: #47D7AC;
+    --ink: #15181f;
+    --muted: #5a6270;
+    --line: #cdd9ef;
+    --bg: #fcfdff;
+    --bg-soft: #e7ecf3;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--ink);
+    line-height: 1.65; font-size: 17px;
+  }
+  header { background: var(--blau); color: #fff; padding: 2rem 1.5rem 1.8rem; }
+  header .inner { max-width: 860px; margin: 0 auto; }
+  header p.kicker {
+    text-transform: uppercase; letter-spacing: .14em; font-size: .72rem;
+    color: var(--tuerkis); font-weight: 700; margin-bottom: .5rem;
+  }
+  header p.kicker a { color: inherit; text-decoration: none; }
+  header p.kicker a:hover { text-decoration: underline; }
+  header h1 { font-size: clamp(1.5rem, 3.5vw, 2.1rem); line-height: 1.2; font-weight: 800; }
+  .accent-bar { height: 5px; background: var(--tuerkis); }
+  nav.chapters { background: #fff; border-bottom: 1px solid var(--line); overflow-x: auto; }
+  nav.chapters .inner {
+    max-width: 860px; margin: 0 auto; padding: 0 1.5rem;
+    display: flex; gap: .2rem; white-space: nowrap;
+  }
+  nav.chapters a {
+    display: inline-block; padding: .65rem .7rem; font-size: .84rem; font-weight: 600;
+    color: var(--muted); text-decoration: none; border-bottom: 3px solid transparent;
+  }
+  nav.chapters a:hover { color: var(--blau); }
+  nav.chapters a.active { color: var(--blau); border-bottom-color: var(--tuerkis); }
+  main { max-width: 860px; margin: 0 auto; padding: 2.5rem 1.5rem 3rem; }
+  main h2 {
+    color: var(--blau); font-size: 1.35rem; margin: 2.2rem 0 .9rem;
+    padding-bottom: .35rem; border-bottom: 2px solid var(--bg-soft);
+  }
+  main h2:first-child { margin-top: 0; }
+  main h3 { color: var(--blau); font-size: 1.08rem; margin: 1.6rem 0 .6rem; }
+  main h4 { font-size: .98rem; margin: 1.2rem 0 .4rem; }
+  main p { margin-bottom: .9rem; }
+  main ul, main ol { margin: 0 0 1rem 1.4rem; }
+  main li { margin-bottom: .35rem; }
+  main li.check { list-style: none; margin-left: -1.4rem; padding-left: 1.6rem; position: relative; }
+  main li.check::before { content: "☐"; position: absolute; left: 0; color: var(--blau); }
+  strong { color: var(--blau); }
+  code {
+    font-family: "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .85em; background: var(--bg-soft); border-radius: 4px; padding: .1em .35em;
+  }
+  pre {
+    background: #1d2330; color: #e7ecf3; border-radius: 8px;
+    padding: 1rem 1.2rem; overflow-x: auto; margin-bottom: 1rem;
+    font-size: .85rem; line-height: 1.5;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+  blockquote {
+    border-left: 4px solid var(--tuerkis); background: #fff;
+    padding: .7rem 1.1rem; margin-bottom: 1rem; color: var(--muted); font-size: .95rem;
+  }
+  .table-scroll { overflow-x: auto; margin-bottom: 1rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fff; }
+  th, td { text-align: left; padding: .6rem .8rem; border: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--blau); color: #fff; font-weight: 700; }
+  tr:nth-child(even) td { background: var(--bg); }
+  a { color: var(--blau); }
+  .pager {
+    max-width: 860px; margin: 0 auto; padding: 0 1.5rem 3rem;
+    display: flex; justify-content: space-between; gap: 1rem;
+  }
+  .pager a {
+    text-decoration: none; font-weight: 700; font-size: .95rem;
+    border: 1px solid var(--line); border-radius: 8px; padding: .7rem 1.1rem; background: #fff;
+  }
+  .pager a:hover { border-color: var(--blau); }
+  .pager .spacer { flex: 1; }
+  footer { border-top: 1px solid var(--line); padding: 1.4rem 1.5rem 2.2rem; font-size: .85rem; color: var(--muted); }
+  footer .inner { max-width: 860px; margin: 0 auto; }
+  @media print {
+    header { background: #fff; color: var(--ink); padding: .5rem 0; }
+    header p.kicker { color: var(--muted); }
+    .accent-bar, nav.chapters, .pager { display: none; }
+    th { background: #fff; color: var(--ink); }
+    pre { background: #f4f5f7; color: var(--ink); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="inner">
+    <p class="kicker"><a href="00-README.html">WJ-Kreis-Digital-Standard</a></p>
+    <h1>Automatisierungen ("Flow")</h1>
+  </div>
+</header>
+<div class="accent-bar"></div>
+<nav class="chapters">
+  <div class="inner">
+    <a href="00-README.html">Start</a>
+    <a href="01-architektur-ueberblick.html">01 Architektur</a>
+    <a href="02-nextcloud-basis.html">02 Nextcloud-Basis</a>
+    <a href="03-office-talk-hpb.html">03 Office &amp; Talk</a>
+    <a href="04-vereinonline-anbindung.html">04 VereinOnline</a>
+    <a class="active" href="05-automatisierungen.html">05 Automatisierungen</a>
+    <a href="06-betrieb-und-sicherheit.html">06 Betrieb</a>
+    <a href="07-rollout-runbook.html">07 Rollout</a>
+    <a href="08-server-grundprovisionierung.html">08 Server</a>
+    <a href="09-variante-ohne-vereinonline.html">09 Ohne VO</a>
+  </div>
+</nav>
+
+<main>
+<p>Stand: 2026-08-14. Referenz: n8n-Instanz flow.wjknh.de (WJ Konstanz-Hegau), erhoben 2026-08-13.</p>
+
+<h2>Warum dieses Kapitel</h2>
+
+<p>Ein Kreisvorstand ist ein Ehrenamt neben dem Beruf. Jede Stunde, die in das Abtippen von Anmeldelisten, das Nachhalten von Geburtstagen oder das Anlegen von Foto-Ordnern fließt, fehlt bei dem, wofür ihr eigentlich angetreten seid: Events, Mitglieder, Wirkung. Automatisierung heißt hier nicht "Roboter statt Mensch", sondern: die immer gleichen Handgriffe zwischen euren Systemen erledigt ein Kurier, und ihr entscheidet nur noch dort, wo Urteilsvermögen gefragt ist. Auf der Referenz-Instanz laufen dafür 10 aktive Workflows (plus 5 inaktive Scaffolds als Ausbaurichtung), die zusammen den Mitglieder- und Event-Lebenszyklus tragen.</p>
+
+<p>Der Kurier ist n8n, im Standard "Flow" genannt. Die Architektur-Regel aus Kapitel 01 gilt für jeden einzelnen Flow: VereinOnline (VO) ist System of Record für Mitglieder und Events, Nextcloud liefert Dateien, Identity und Talk, n8n verbindet beides. Kein Flow hält eigene Stammdaten, alles wird bei Bedarf frisch aus der VO-API gepollt. Die VO-API ist pull-only (keine Webhooks), Polling nicht häufiger als alle 5 Minuten.</p>
+
+<p>Dieses Kapitel besteht aus drei Teilen: dem Flow-Katalog (was ihr bauen könnt, in welcher Reihenfolge, mit welchem Aufwand), den Bauplänen der aktiven Referenz-Flows (wie die Node-Ketten konkret aussehen) und den Betriebs-Basics für eure n8n-Instanz.</p>
+
+<p>Ihr müsst keinen dieser Flows nachbauen: Alle Referenz-Flows liegen als importierbare, kreis-neutrale Templates in <code>flows/</code> (Instanz-Werte als Platzhalter nach der kreis.conf-Konvention). Import-Weg, Credential-Anlage und Übersicht je Flow: <code>flows/README.md</code>.</p>
+
+<h2>Der Flow-Katalog</h2>
+
+<p><strong>Status:</strong> <code>aktiv</code> = läuft produktiv auf der Referenz-Instanz. <code>scaffold</code> = als inaktives Gerüst angelegt, Ausbaurichtung dokumentiert. <code>idee</code> = noch nicht angelegt, Bauplan liegt vor.</p>
+
+<p><strong>Tier:</strong> <code>basis</code> = gehört in jede Kreis-Installation, deckt den Mitglieder- und Event-Lebenszyklus ab. <code>aufbau</code> = zweite Welle, setzt teils Basis-Flows voraus. <code>kuer</code> = optional, erst sinnvoll wenn die Datenbasis steht. Innerhalb jedes Tiers ist nach Wirkung sortiert, nicht nach Status.</p>
+
+<h3>Tier Basis: der Kern jeder Installation</h3>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th>#</th><th>Flow</th><th>Status</th><th>Trigger</th><th>Systeme</th><th>Aufwand</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>Mitglieder-Sync VO zu NC (Kern-Flow)</td><td>scaffold</td><td>Schedule stündlich</td><td>VO GetMembers, NC OCS Users/Groups, Talk, Mail, Webhook</td><td>2-3 Tage + 1-2 Tage Offboarding-Stufe</td></tr>
+    <tr><td>2</td><td>Event-Anmeldung Website zu VO</td><td>aktiv</td><td>Webhook POST /webhook/event-anmeldung</td><td>Website-Form, VO GetMembers + CreateRegistration</td><td>1 Tag</td></tr>
+    <tr><td>3</td><td>Erstkontakt Mitglied werden (Website)</td><td>aktiv</td><td>Webhook POST /webhook/erstkontakt</td><td>VO CreateSubscriber, Mail</td><td>0,5 Tage</td></tr>
+    <tr><td>4</td><td>Event-Reminder-Kette 7d und 24h</td><td>aktiv</td><td>Schedule alle 4 h</td><td>VO GetEvents, Talk</td><td>0,5 Tage</td></tr>
+    <tr><td>5</td><td>Montagsdigest (Geburtstage, Jubiläen, Wochenvorschau)</td><td>aktiv</td><td>Schedule Mo 08:00</td><td>VO GetMembers (+ GetEvents als Ausbau), Talk</td><td>läuft; Events-Ausbau 0,5 Tage</td></tr>
+    <tr><td>6</td><td>Foto-Drop manuell (Form)</td><td>aktiv</td><td>n8n Form Trigger</td><td>NC WebDAV, OCS Share, Talk</td><td>0,5 Tage</td></tr>
+    <tr><td>7</td><td>Neumitglieder-Welcome</td><td>scaffold</td><td>Schedule alle 2 h</td><td>VO GetMembers, Talk</td><td>1 Tag bis aktiv</td></tr>
+    <tr><td>8</td><td>Talk-Event-Ankündigung bei neuem VO-Event</td><td>idee</td><td>Schedule stündlich</td><td>VO GetEvents, Talk</td><td>0,5 Tage</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p><strong>1. Mitglieder-Sync VO zu NC (Kern-Flow).</strong> Der strategisch wichtigste Flow des Standards: neue aktive Mitglieder in VO bekommen automatisch einen Nextcloud-Account mit den richtigen Themen-Gruppen, Quota und Welcome-Mail mit 2FA-Hinweis; Ausgetretene werden deaktiviert (nie gelöscht) und verlieren ihre Gruppenrechte; Gruppenmitgliedschaften folgen den VO-Rollen. Ohne ihn bleibt jede NC-Berechtigung Admin-Handarbeit, und Austritte hinterlassen verwaiste Accounts mit Zugriff auf interne Dateien, ein DSGVO- und Sicherheitsthema. Das Scaffold auf der Referenz-Instanz erkennt heute nur neue Mitglieder und meldet per Talk; die Anlage wartet auf Vorstands-Sign-off, ein separates NC-Admin-Credential (der Automations-User hat bewusst keine User-Create-Rechte) und geklärte Status-Semantik in VO. Bauweise: GetMembers-Diff gegen die NC-Userliste via OCS, zuerst wochenlang im Dry-Run-Modus (nur Talk-Report, kein Write), Dedup als sichtbare JSON-Datei in Nextcloud statt unsichtbarer staticData. Für vorsichtige Kreise gibt es eine Zwischenstufe beim Onboarding: Statt der Direkt-Anlage schickt der Flow eine Talk-Nachricht mit Bestätigungs-Link (n8n-Webhook), und erst der Klick legt den Account an. Die Offboarding-Stufe braucht zwingend Human-in-the-Loop: Gegenrichtungs-Diff mit False-Positive-Schutz (Abbruch bei Massen-Verschwinden, Username-Check gegen den stillen Anonym-Fallback der VO-API), Talk-Bestätigung durch den Vorstand vor jedem Disable, endgültige Löschung frühestens nach 90 Tagen mit zweiter Bestätigung.</p>
+
+<p><strong>2. Event-Anmeldung Website zu VO.</strong> Anmeldungen vom Website-Formular landen direkt in VereinOnline: Mitglieder werden per E-Mail-Match (g_email/p_email) am eigenen Datensatz angemeldet, Unbekannte als Gast. Kein Excel, keine Mail-Kette, VO bleibt einzige Teilnehmerliste. Läuft produktiv, beide Pfade E2E verifiziert. Beim Nachbau sind zwei Fallen Pflicht: ein Verifikations-Schritt gegen den stillen Anonym-Fallback der VO-API (die Anonym-Rolle darf eventAnmelden, ein kaputtes Token schreibt sonst unbemerkt anonym weiter) und das Latin-1-Form-Encoding mit Token als URL-Parameter. Der Schreibzugriff läuft über einen separaten VO-Write-Service-User, nicht über den Lese-Zugang.</p>
+
+<p><strong>3. Erstkontakt Mitglied werden (Website).</strong> Der Eintritt in den Lebenszyklus: das Mitglied-werden-Formular der Website schreibt Interessent:innen via CreateSubscriber in eine dedizierte VO-Gruppe, VO verschickt selbst die Double-Opt-In-Mail, das Digital-Team bekommt eine Ping-Mail. Jeder Interessent landet ab Sekunde eins im System of Record statt in einem Mail-Postfach. Beim Nachbau nur Gruppen-ID, CORS-Domains und SMTP tauschen.</p>
+
+<p><strong>4. Event-Reminder-Kette 7d und 24h.</strong> Das Team wird 7 Tage und 24 Stunden vor jedem Event mit mindestens einer Anmeldung per Talk erinnert, inklusive vorbereitetem wa.me-Link zum Weiterreichen in die WhatsApp-Gruppe. Der Mensch bleibt im Loop, die ToS-Grauzone einer WhatsApp-Vollautomation wird vermieden. Technik: Zeitfenster jeweils plus/minus 2 h, Dedup getrennt nach reminded7d/reminded1d, Titel-Blacklist für Stammtische und abgesagte Events, Skip bei 0 Anmeldungen.</p>
+
+<p><strong>5. Montagsdigest.</strong> Jeden Montag um 08:00 ein Talk-Digest für den Vorstand: Geburtstage und WJ-Jubiläen der kommenden 7 Tage, das Jubiläum errechnet aus dem VO-Feld aufnahmemitglied. Fällt nichts an, wird nichts gesendet. Bewusst ein interner Talk-Kanal mit Mensch im Loop statt WhatsApp-Vollautomation, weil hier personenbezogene Daten (Geburtstage) fließen. Ausbaustufe: die Events der Woche samt Anmeldestand anhängen (GetEvents, Fenster 7 Tage, ca. 0,5 Tage). Voraussetzung je Kreis: api.getmembers=alle in der VO-Basiskonfiguration, sonst fehlen nicht freigegebene Datensätze im Digest.</p>
+
+<p><strong>6. Foto-Drop manuell (Form).</strong> Auf Zuruf einen Upload-Ordner für Event-Fotos anlegen und den Share-Link fertig formatiert per Talk liefern. Der Share ist ein File-Drop (shareType=3, permissions=4, nur Upload, kein Lesen), damit Teilnehmende ohne Account und ohne Einblick in fremde Fotos hochladen. Tag-1-tauglich, weil keine VO-Anbindung nötig: nur der NC-Service-User nach wj-bot-Muster mit App-Token und ein Foto-Group-Folder.</p>
+
+<p><strong>7. Neumitglieder-Welcome.</strong> Der Übergang von Interessent zu Gast: neue Interessent:innen in VO werden binnen 2 h ans Team gemeldet, damit Begrüßung, Stammtisch-Einladung und Pate sofort passieren statt nach Wochen. Das Scaffold existiert; bis aktiv fehlen vor allem der Nachrichtentext mit Quellenangabe und eine Welcome-Checkliste für das Team. Etwa 1 Tag Restaufwand, keine neuen Credentials nötig.</p>
+
+<p><strong>8. Talk-Event-Ankündigung bei neuem VO-Event.</strong> Sobald ein neues Event in VO angelegt wird, geht automatisch eine Ankündigung mit Datum, Ort und Anmeldelink in den Talk-Kanal, wieder mit wa.me-Link zum Weiterreichen. Schließt die Lücke am Anfang der Event-Kommunikation: heute erfährt die Basis erst vom 7-Tage-Reminder davon. Reiner Klon der Reminder-Mechanik, nur der Diff-Filter neuer Event-IDs ist neu. Darum trotz Status idee im Basis-Tier: 0,5 Tage Aufwand bei hoher Sichtbarkeit.</p>
+
+<h3>Tier Aufbau: zweite Welle</h3>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th>#</th><th>Flow</th><th>Status</th><th>Trigger</th><th>Systeme</th><th>Aufwand</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>9</td><td>Foto-Drop automatisch nach Event</td><td>aktiv</td><td>Schedule alle 10 min</td><td>VO GetEvents, NC WebDAV, OCS Share, Talk</td><td>0,5-1 Tag</td></tr>
+    <tr><td>10</td><td>Lead-Formular für Event-Auftritte</td><td>aktiv</td><td>Form Trigger /form/wj-kontakt?quelle=</td><td>n8n Form, Mail, Data-Table</td><td>0,5 Tage</td></tr>
+    <tr><td>11</td><td>Datenpflege-Reminder</td><td>idee</td><td>Schedule halbjährlich (1. März / 1. September)</td><td>VO GetMembers, Talk, Mail (Ausbau)</td><td>1 Tag</td></tr>
+    <tr><td>12</td><td>Amtsübergabe-Automatik</td><td>idee</td><td>n8n-Form + Talk-Reminder 01.01.</td><td>VO GetMembers (rollen), NC OCS Groups, Talk</td><td>1-2 Tage</td></tr>
+    <tr><td>13</td><td>Protokoll-Pipeline für Sitzungen</td><td>idee</td><td>Schedule, 24 h vor Sitzungs-Events</td><td>VO GetEvents, NC WebDAV, Talk, Collabora</td><td>1 Tag</td></tr>
+    <tr><td>14</td><td>Kennzahlen-Snapshot Mitgliederentwicklung</td><td>idee</td><td>Schedule am 1. des Monats 07:00</td><td>VO GetMembers, NC WebDAV (CSV), Talk</td><td>0,5-1 Tag</td></tr>
+    <tr><td>15</td><td>Alumni-Übergang (Altersgrenze 40)</td><td>idee</td><td>Schedule monatlich am 1.</td><td>VO GetMembers, Talk, NC OCS Groups (Ausbau)</td><td>1 Tag + 1 Tag Umzug</td></tr>
+    <tr><td>16</td><td>Feedback-Bogen nach Event</td><td>idee</td><td>Schedule alle 4 h + Form /form/feedback</td><td>VO GetEvents, n8n Form, Data-Table, Talk</td><td>1 Tag</td></tr>
+    <tr><td>17</td><td>Jahresplanungs-Scaffold</td><td>idee</td><td>n8n-Form (Q4)</td><td>NC WebDAV, VO CreateEvent, Talk</td><td>1 Tag</td></tr>
+    <tr><td>18</td><td>Gast-Aktivierungs-Radar</td><td>idee</td><td>Schedule wöchentlich</td><td>VO GetEvents + Teilnehmerlisten (unverifiziert), Data-Table, Talk</td><td>1-2 Tage inkl. API-Probe</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p><strong>9. Foto-Drop automatisch nach Event.</strong> Der vollautomatische Zwilling des manuellen Foto-Drops: pollt VO-Events und legt pro Event genau einmal den Foto-Drop an, eintägige Events 2 h nach Start, mehrtägige 30 min vor Start. Niemand muss mehr an Fotos denken, der Link liegt fertig im Talk. Läuft produktiv; die Trigger-Logik wurde 2026-06-26 überarbeitet, nachdem genau die GetEvents-Feld-Gotchas (zeit stunde-only, anzahltage fehlend, freieplaetze als String) silent skips verursacht hatten. Der Parser des Nachbaus muss diese Edge-Cases von Anfang an abdecken; Dedup gegen staticData.pushedIds mit Kappung bei 1000 Einträgen.</p>
+
+<p><strong>10. Lead-Formular für Event-Auftritte.</strong> Wiederverwendbarer Lead-Funnel für Messen, IHK-Auftritte und eigene Events: ein generisches n8n-Formular, pro Anlass ein QR-Code mit quelle-Parameter als Hidden Field, damit Leads nach Event sortierbar bleiben. Jeder Lead geht als Mail ans Team (Reply-To auf den Absender) und als Zeile in eine n8n-Data-Table. Live seit 2026-07-27, kein VO-Zugriff nötig, der DSGVO-Hinweis im Formular reicht.</p>
+
+<p><strong>11. Datenpflege-Reminder.</strong> Das Datenqualitäts-Fundament für alle anderen Flows: ohne geburtstag kein Montagsdigest, ohne aufnahmemitglied kein Jubiläum, ohne aktuelle E-Mail kein Onboarding. Halbjährlich prüft der Flow die Pflichtfelder des Kreises per GetMembers mit felder-Parameter auf leere oder unplausible Werte und schickt dem Vorstand einen nach Feld sortierten Lücken-Digest per Talk. Ausbaustufe: freundliche Mail an betroffene Mitglieder mit Link zum eigenen VO-Profil.</p>
+
+<p><strong>12. Amtsübergabe-Automatik.</strong> Beim Vorstandswechsel ziehen die Rollen-Gruppen (Vorstand, Finanzen, AK-Leitungen) in Nextcloud automatisch um: scheidende Amtsträger raus, neue rein, die Group-Folder-Rechte folgen der Gruppenmitgliedschaft von selbst. Der klassische Januar-Blindflug entfällt, in dem der alte Vorstand noch alles sieht und der neue noch nichts. Quelle ist das rollen-Feld aus VO. Ablauf mit Human-in-the-Loop: Rollen-Snapshot alt/neu diffen, Änderungsliste als Talk-Nachricht an die Kreissprecherin, Gruppen-Moves erst nach Bestätigung, danach Abschluss-Report. Setzt den Kern-Flow und dessen NC-Admin-Credential voraus.</p>
+
+<p><strong>13. Protokoll-Pipeline für Sitzungen.</strong> Vor jeder Sitzung legt der Flow den Sitzungsordner im Group Folder des Gremiums an und kopiert die Protokoll-Vorlage hinein, der Talk-Raum bekommt den Direktlink zur Bearbeitung in Collabora. Protokolle entstehen am selben Ort, an dem sie abgelegt werden, immer im Schema YYYY-MM-DD, nichts versandet in Mail-Anhängen. Die Sitzungs-Erkennung nutzt per Titel-Whitelist genau die Events, die der Foto-Drop als Blacklist wegfiltert; alle Bausteine existieren bereits und werden nur neu verdrahtet. Ausbaustufe: 48 h nach der Sitzung ein PROPFIND-Check auf das Änderungsdatum, und solange das Dokument beim Template-Stand steht, erinnert der Flow das Gremium.</p>
+
+<p><strong>14. Kennzahlen-Snapshot Mitgliederentwicklung.</strong> Am Monatsersten einen Kennzahlen-Schnitt ziehen: aktive Mitglieder, Interessenten, Ein- und Austritte seit Vormonat, grobe Altersstruktur (relevant für die WJ-Altersgrenze). Der Kurzreport mit Vormonats-Delta geht in den Vorstands-Talk, zusätzlich hängt der Flow eine Zeile an eine CSV-Zeitreihe im Vorstands-Group-Folder. So wird die Entwicklung über Jahre sichtbar und ist für Mitgliederversammlung wie WJD-Meldung abrufbar. Reiner Read-Flow ohne neue Credentials; der max-Parameter von GetMembers wird ignoriert, Eingrenzung nur über filter. Voraussetzung: api.getmembers=alle.</p>
+
+<p><strong>15. Alumni-Übergang (Altersgrenze 40).</strong> Die harte WJ-Lebenszyklus-Kante planbar machen: ein monatlicher Report, wer im laufenden Kalenderjahr 40 wird, mit Checkliste für Verabschiedung, Förderkreis-Angebot und VO-Gruppenwechsel. Zum Jahreswechsel folgt als Ausbaustufe der bestätigte NC-Gruppen-Umzug von Mitglieder- auf Alumni-Gruppen: Archiv-Lesezugriff bleibt, operativer Schreibzugriff endet. Der Umzug folgt dem Bestätigungs-Muster des Offboardings und setzt das NC-Admin-Credential des Kern-Flows voraus. Report allein: 1 Tag, ohne neue Abhängigkeiten.</p>
+
+<p><strong>16. Feedback-Bogen nach Event.</strong> 24 h nach Event-Ende liegt ein vorbereiteter Feedback-Link im Talk, den das Orga-Team per Tap in die Teilnehmer-Gruppe weiterreicht. Antworten landen anonym in einer Data-Table, ein Montags-Digest fasst die Vorwoche zusammen. Damit bekommt der Vorstand erstmals systematische Event-Qualitätsdaten ohne Zettelwirtschaft. Personenbezug wird bewusst vermieden: anonymes Formular ohne Pflicht-Namensfeld.</p>
+
+<p><strong>17. Jahresplanungs-Scaffold.</strong> Einmal im Q4 per Formular das neue Geschäftsjahr aufsetzen: Jahresordner-Bäume in den Group Folders (Sitzungen, Events, Finanzen, Fotos) und auf Wunsch die wiederkehrenden Jour-fixe- und Stammtisch-Termine als Serie direkt in VO anlegen. Der neue Vorstand startet in eine fertige Struktur statt in leere Ordner, und VO bleibt führend für alle Termine. Der CreateEvent-Pfad ist auf der Referenz-Instanz mit einem eigenen Event-Service-User verprobt; die Encoding-Falle gilt auch hier, und sichtbar:0 ist bei API-angelegten Events der Normalzustand, nicht reparieren.</p>
+
+<p><strong>18. Gast-Aktivierungs-Radar.</strong> Den Blindflug im Gast-zu-Mitglied-Funnel beenden: der Flow kreuzt die Interessenten-Gruppe mit Event-Teilnahmen und meldet dem Team einmalig, wenn ein Gast den Schwellwert erreicht (Vorschlag: zweite Teilnahme) und reif für das Mitgliedschafts-Gespräch ist. Wichtige Einschränkung: Ein VO-Endpoint für Teilnehmerlisten ist im dokumentierten Wissen nicht verifiziert. Vor dem Bau steht deshalb eine API-Probe; liefert VO die Listen nicht, fällt der Flow auf den Anmelde-Webhook als Datenquelle zurück.</p>
+
+<h3>Tier Kür: optional, wenn die Datenbasis steht</h3>
+
+<div class="table-scroll">
+<table>
+  <thead>
+    <tr><th>#</th><th>Flow</th><th>Status</th><th>Trigger</th><th>Systeme</th><th>Aufwand</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>19</td><td>Social-Media-Vorlagen aus Eventdaten</td><td>scaffold</td><td>Schedule täglich, 14-Tage-Fenster</td><td>VO GetEvents, LLM-API (offen), Talk</td><td>1-2 Tage</td></tr>
+    <tr><td>20</td><td>Aktivierungs-Score (quartalsweise)</td><td>scaffold</td><td>Schedule 1. Jan/Apr/Jul/Okt</td><td>VO GetMembers + Event-Historie (unverifiziert), Talk</td><td>1-2 Tage</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p><strong>19. Social-Media-Vorlagen aus Eventdaten.</strong> Für jedes anstehende Event generiert ein LLM Entwürfe für Instagram und LinkedIn aus den VO-Eventdaten und legt sie dem Marketing-Team per Talk zur Freigabe vor. Kein Auto-Posting: der Mensch redigiert und veröffentlicht, der Flow liefert nur den Rohtext. Das Scaffold existiert, die LLM-Anbindung ist als TODO markiert. Die Kreis-Tonalität gehört als Systemprompt in den Workflow, nicht hart in den Code, damit jeder Kreis sie ohne Programmierung anpasst.</p>
+
+<p><strong>20. Aktivierungs-Score (quartalsweise).</strong> Quartalsweise ein einfacher Engagement-Score über die Mitgliederbasis (Event-Teilnahmen gewichtet, Ämter aus dem rollen-Feld, Beitrittsdatum), als Talk-Digest an den Vorstand: Top-Engagierte für Wertschätzung, stille Mitglieder fürs Nachfassen, bevor der Austritt kommt. Ehrliche Einordnung: erst sinnvoll, wenn die Lifecycle-Flows laufen und der Kennzahlen-Snapshot einige Monate Daten geliefert hat, vorher misst der Score nur Datenlücken. Die Teilnahme-Historie je Mitglied ist als VO-Fähigkeit unverifiziert und braucht vor dem Bau eine API-Probe. Ergebnis bleibt intern und rollenbasiert formuliert, keine Ranglisten in breite Kanäle.</p>
+
+<h2>Baupläne der aktiven Referenz-Flows</h2>
+
+<p>Die folgenden Node-Ketten sind der Serverstand der Referenz-Instanz (erhoben 2026-08-13). Sie sind als Nachbau-Vorlage gedacht: gleiche Kette, eigene Credentials, eigene Kreis-Parameter (Domains, Gruppen-IDs, Talk-Raum). Den Ziel-Raum für Talk-Nachrichten sprecht ihr über sein Raum-Token an; ihr findet es in der URL des Raums (<code>/call/&lt;token&gt;</code>) oder legt den Raum geskriptet per <code>occ talk:room:create</code> an. Der Bot-User muss Mitglied des Raums sein, bevor er hineinschreiben kann.</p>
+
+<p><strong>Foto-Drop manuell:</strong> Form Trigger (Event-Name, Event-Datum) → Code "Build Paths" (Slug, Ordnerpfad <code>/09_Fotos/&lt;datum&gt;_&lt;slug&gt;</code>) → HTTP MKCOL auf WebDAV (<code>remote.php/dav/files/&lt;bot-user&gt;/...</code>) → HTTP POST OCS Share API (shareType=3, permissions=4) → Code "Build Message" (wa.me-Link mit vorbefülltem Text) → HTTP POST Talk-Chat-API (interner Team-Raum).</p>
+
+<p><strong>Foto-Drop automatisch:</strong> Schedule alle 10 min → HTTP POST VO <code>?api=GetEvents</code> (Filter datum &gt;= now-14d) → Code "Filter: Window+Blacklist+Pushed" (Zeitfenster, Blacklist-Regex, Dedup gegen staticData.pushedIds, max. 1000 Einträge) → Build Paths → WebDAV MKCOL → OCS File-Drop-Share → Build Message → Talk-DM → Code "Mark as Pushed".</p>
+
+<p><strong>Event-Reminder 7d/24h:</strong> Schedule alle 4 h → VO <code>?api=GetEvents</code> (datum &gt;= heute) → Code "Filter: 7d + 1d Windows" (Fenster jeweils +/- 2 h, Dedup getrennt nach reminded7d/reminded1d, Skip bei 0 Anmeldungen) → Code "Build Reminder" → Talk-DM → Code "Mark as Reminded".</p>
+
+<p><strong>Montagsdigest:</strong> Schedule Mo 08:00 → VO <code>?api=GetMembers</code> (felder: vorname, nachname, geburtstag, aufnahmemitglied, rollen) → Code "Filter: Birthdays + Anniversaries" → Code "Build Combined Digest" → Talk-DM.</p>
+
+<p><strong>Event-Anmeldung Website:</strong> Webhook POST <code>/webhook/event-anmeldung</code> (CORS-Allowlist auf die Kreis-Domains) → IF "Eingaben gültig?" (Pflichtfelder, E-Mail-Plausibilität, DSGVO-Consent) → VO <code>?api=GetMembers</code> → Code "Mitglied matchen" (g_email/p_email) → VO <code>?api=CreateRegistration</code> (Write-Credential) → IF "VO Erfolg?" → Respond-Nodes (200 OK / 502 VO-Fehler / 400 Eingabefehler).</p>
+
+<p><strong>Erstkontakt Mitglied werden:</strong> Webhook POST <code>/webhook/erstkontakt</code> → IF-Validierung (Pflichtfelder, DSGVO, Honeypot) → VO <code>?api=CreateSubscriber</code> (dedizierte Interessenten-Gruppe, VO macht Double-Opt-In) → IF "VO Erfolg?" → emailSend "Ping ans Digital-Team" → Respond 200 / 502 / 400.</p>
+
+<p><strong>Kontaktformular und Newsletter-Anmeldung</strong> sind strukturgleiche Vereinfachungen: das Kontaktformular ist ein reines Mail-Relay (Webhook → IF-Validierung inkl. Honeypot-Feld <code>website</code> → emailSend mit Reply-To auf den Absender → Respond), die Newsletter-Anmeldung ist der Erstkontakt-Flow ohne Ping-Mail mit eigener VO-Zielgruppe.</p>
+
+<p><strong>Lead-Formular:</strong> n8n Form Trigger unter <code>/form/wj-kontakt</code>; pro Event ein QR-Code auf <code>?quelle=&lt;event-slug&gt;</code>, ein Hidden Field übernimmt den Query-Param. Felder: Name, Unternehmen, E-Mail, Telefon, Interesse, Nachricht, DSGVO-Hinweis. Jeder Lead geht als Mail ans Team und als Zeile in die Data-Table.</p>
+
+<p>Vier Muster ziehen sich durch alle Ketten und gelten im Standard als Bauregeln. Erstens: VO bleibt System of Record, kein Workflow hält eigene Mitglieder- oder Eventdaten. Zweitens: Talk ist der interne Push-Kanal, oft mit vorbereitetem wa.me-Link, damit ein Mensch die Nachricht per Tap in die WhatsApp-Gruppe weiterreicht statt sie zu automatisieren. Drittens: Einmaligkeit (schon gepusht, schon erinnert) wird über staticData-Listen mit Kappung bei 1000 Einträgen gesichert; für kritische Flows empfiehlt sich als Ausbaustufe eine sichtbare JSON-Datei in Nextcloud. Viertens: jedes Formular-Backend hat CORS-Allowlist, Pflichtfeld-Validierung, DSGVO-Consent-Prüfung, Honeypot und saubere JSON-Fehlerantworten (400/502).</p>
+
+<h2>n8n-Betriebs-Basics</h2>
+
+<h3>Credentials-Hygiene</h3>
+
+<p>Der wichtigste Grundsatz: getrennte Service-User mit minimalen Rechten statt eines Admin-Accounts, auf beiden Seiten der Brücke.</p>
+
+<p>Auf VO-Seite hat sich ein Drei-User-Muster bewährt: ein Lese-User für Sync und Anzeige, ein Write-User nur für Anmeldungen und Kontakte, ein Event-User nur für Event-Verwaltung. API-User dürfen ausdrücklich nicht Admin sein. Das VO-Token hängt am Passwort-Hash des Service-Users (Format <code>A/&lt;username&gt;/&lt;md5(passwort)&gt;</code>); MD5 ist kryptografisch schwach, deshalb sind starkes Passwort plus HTTPS Pflicht, und Token-Rotation heißt Passwortwechsel.</p>
+
+<p>Auf Nextcloud-Seite läuft alles über einen dedizierten Bot-User (Muster wj-bot) in einer eigenen Automation-Gruppe, mit App-Token statt Login-Passwort und bewusst ohne Admin- oder User-Create-Rechte. Der einzige Group Folder mit Schreibrecht für diese Gruppe ist der Foto-Ordner. Ein Hinweis zur Token-Erzeugung: Per <code>occ user:auth-tokens:add --no-interaction</code> erzeugte App-Token haben eingeschränkte Fähigkeiten (Datei- und API-Operationen ja, Admin-Operationen mit Login-Passwort-Pflicht nein); wo volle Rechte nötig sind, gehört ein über die Weboberfläche erzeugtes App-Passwort her.</p>
+
+<p>In n8n selbst gelten vier Regeln. Erstens: <code>N8N_ENCRYPTION_KEY</code> ist der kritischste Einzelwert der Instanz; sein Verlust macht alle gespeicherten Credentials unentschlüsselbar (die Workflows bleiben intakt). Sicher ablegen, nie in Doku oder Chat. Zweitens: Secret-Werte gehören ausschließlich in n8n-Credentials bzw. serverseitige Dateien, niemals in Workflow-JSON, Doku oder den Standard-Text; dokumentiert werden nur Credential-Namen. Drittens: Workflow-Edits laufen chirurgisch per REST (GET → lokal patchen → PUT, wobei das <code>settings</code>-Objekt beim PUT auf <code>{"executionOrder":"v1"}</code> reduziert werden muss), nicht über Werkzeuge, die Credential-Referenzen aus HTTP-Nodes strippen; passiert es doch, Credentials via UI neu anhängen. Viertens: beim JSON-Import hängt das Credential oft als "Referenz da, Auth None" im Node und liefert 401 trotz grünem Haken; Fix ist Credential löschen und neu anlegen.</p>
+
+<h3>Webhook, Schedule oder Form?</h3>
+
+<p>Die Trigger-Wahl folgt der Frage, wer den Anstoß gibt. <strong>Webhook</strong>, wenn ein fremdes System (eure Website) aktiv anklopft: sofortige Reaktion, aber öffentlich erreichbar, deshalb immer mit CORS-Allowlist, Validierung, Honeypot und Fehlerpfaden. <strong>Schedule</strong>, wenn ihr VO abfragen müsst: die VO-API kennt keine Webhooks, alles Ereignis-artige (neues Event, neues Mitglied) wird durch Polling plus Diff simuliert, nicht häufiger als alle 5 Minuten, und braucht deshalb immer eine Dedup-Logik. <strong>Form Trigger</strong>, wenn ein Mensch aus dem Team etwas anstößt (Foto-Drop, Leads): n8n hostet das Formular selbst, keine Website-Änderung nötig.</p>
+
+<h3>Testen</h3>
+
+<p>Vier Praktiken aus dem Referenz-Betrieb, die Fehlersuche von Stunden auf Minuten verkürzen:</p>
+
+<ol>
+  <li><strong>Dry-Run vor Write.</strong> Jeder Flow, der schreibt (VO-Registrierungen, später NC-Accounts), läuft zuerst im Nur-Melden-Modus: gleiche Logik, aber statt des Writes nur ein Talk-Report. Beim Kern-Flow heißt das: wochenlang Dry-Run, bevor der erste Account angelegt wird.</li>
+  <li><strong>Beide Pfade E2E.</strong> Ein Webhook-Flow ist erst fertig, wenn Erfolgs- und Fehlerpfad mit echten Requests verifiziert sind (die Event-Anmeldung der Referenz wurde so 2026-07-03 abgenommen: Mitglied-Pfad und Gast-Pfad).</li>
+  <li><strong>Anonym-Fallback prüfen.</strong> Ein ungültiges VO-Token erzeugt keinen Auth-Fehler, die API antwortet mit anonymen Basisrechten weiter. Nach jedem Credential-Wechsel gehört deshalb ein Verifikations-Call dazu, der den erwarteten Usernamen in der Antwort prüft.</li>
+  <li><strong>Formulare im Browser testen.</strong> n8n-Formulare mit <code>ignoreBots:true</code> beantworten curl-Tests mit 401; zum Testen Browser oder Browser-User-Agent verwenden.</li>
+</ol>
+
+<p>Dazu die Umlaute-Regel für alle VO-Write-Endpoints: <code>application/x-www-form-urlencoded</code> mit Latin-1-prozentkodierten Werten, Token als URL-Parameter (der Authorization-Header wird bei Form-Encoding ignoriert). UTF-8-JSON führt zu doppelkodierten Umlauten, Latin-1-JSON zu Parser-Fehlern.</p>
+
+<h3>Betrieb der Instanz</h3>
+
+<p>Das Referenz-Deployment ist bewusst klein: n8n als Docker-Container mit SQLite, gebunden nur auf 127.0.0.1, public über einen Apache-Reverse-Proxy mit Let's-Encrypt-TLS und WebSocket-Upgrade. Beim Public-Schalten müssen <code>N8N_HOST</code>, <code>N8N_PROTOCOL</code>, <code>WEBHOOK_URL</code>, <code>N8N_EDITOR_BASE_URL</code> und <code>N8N_SECURE_COOKIE</code> konsistent umgestellt werden; das Daten-Verzeichnis bleibt unangetastet. Härtung: Diagnostics aus, genau ein Owner-Account auf einer Vereins-Adresse (nicht auf einer persönlichen), 2FA für den Owner. Als Empfehlung für jeden Kreis, auf der Referenz-Instanz selbst noch offen: ein Backup-Cron für das n8n-Datenverzeichnis, Egress-Restriktion und eine dokumentierte Update-Strategie.</p>
+
+<h2>Checkliste</h2>
+
+<p>VO-Vorbereitung je Kreis:</p>
+
+<ul>
+  <li class="check"><code>api.getmembers=alle</code> in der VO-Basiskonfiguration gesetzt? (Sonst fehlen nicht freigegebene Datensätze; in der Referenz waren es 95 von 162 Mitgliedern.)</li>
+  <li class="check"><code>api.events.alledaten=ja</code> gesetzt?</li>
+  <li class="check">Drei VO-Service-User angelegt (Lesen / Anmeldungen / Events), keiner davon Admin?</li>
+  <li class="check">Verifikations-Call nach Credential-Anlage: erwarteter Username in der API-Antwort?</li>
+</ul>
+
+<p>n8n-Instanz:</p>
+
+<ul>
+  <li class="check"><code>N8N_ENCRYPTION_KEY</code> sicher abgelegt, Konsequenz bei Verlust dokumentiert?</li>
+  <li class="check">Genau ein Owner, auf Vereins-Adresse, 2FA aktiv, Diagnostics aus?</li>
+  <li class="check">Instanz bindet nur auf localhost, public nur via Reverse-Proxy mit TLS?</li>
+  <li class="check">Backup-Cron für das n8n-Datenverzeichnis eingerichtet?</li>
+  <li class="check">NC-Bot-User in Automation-Gruppe mit App-Token, ohne Admin-Rechte?</li>
+</ul>
+
+<p>Jeder einzelne Flow vor dem Aktivieren:</p>
+
+<ul>
+  <li class="check">VO-Write-Endpoints: form-urlencoded in Latin-1, Token als URL-Parameter?</li>
+  <li class="check">Write-Flow hat Verifikations-Schritt gegen den Anonym-Fallback?</li>
+  <li class="check">GetEvents-Parser deckt zeit (stunde-only), anzahltage (String/fehlend), freieplaetze (String) ab?</li>
+  <li class="check">Schedule-Flow: Polling-Intervall nicht unter 5 Minuten, Dedup mit Kappung vorhanden?</li>
+  <li class="check">Webhook-Flow: CORS-Allowlist, Pflichtfeld-Validierung, DSGVO-Consent, Honeypot, JSON-Fehler 400/502?</li>
+  <li class="check">Personenbezogene Digests (Geburtstage) gehen nur in einen internen Talk-Kanal, nicht in breite Kanäle?</li>
+  <li class="check">Erfolgs- und Fehlerpfad E2E getestet, Formulare im Browser?</li>
+  <li class="check">Nach JSON-Import: Credentials neu angelegt und im Node verifiziert (kein "Auth None")?</li>
+</ul>
+
+<h2>Referenz KNH</h2>
+
+<p>So läuft es bei Konstanz-Hegau konkret (Stand 2026-08-13): Die n8n-Instanz läuft als Docker-Container auf dem Server hafen, gebunden auf 127.0.0.1:5678, öffentlich als <code>flow.wjknh.de</code> hinter einem Apache-vHost mit Let's-Encrypt-Zertifikat. Darauf liegen 15 Workflows, 10 aktiv und 5 inaktive Scaffolds; die aktiven decken die Katalog-Flows 2, 3, 4, 5, 6, 9 und 10 ab, dazu Kontaktformular, Newsletter-Anmeldung und ein projektspezifischer Newsletter-Klon für die LAKO29-Website. Die Scaffolds entsprechen den Katalog-Flows 1, 7, 19 und 20 plus einem Presse-Monitoring-Platzhalter ohne funktionierende Quelle.</p>
+
+<p>Vier Credentials tragen den Betrieb (nur Namen, Werte liegen ausschließlich in n8n bzw. serverseitig): <code>VO Header Auth (KNH-Prod)</code> für den lesenden VO-Service-User der Lese-User (read-only seit dem Lockdown 2026-05-13), ein VO-Write-Zugang (der Write-User) für CreateRegistration und CreateSubscriber, <code>Hafen wj-bot</code> für die Nextcloud-APIs (WebDAV, OCS Share, Talk) über den NC-User <code>wj-bot</code> in der Automation-Gruppe, und <code>Hafen@ SMTP</code> für Mailversand als hafen@wj-konstanz-hegau.de. Für Event-Anlage existiert zusätzlich der Service-User der Event-User (Token im HQ-SOPS-Vault als <code>WJ_VO_EVENTS_API_TOKEN</code>). Alle proaktiven Benachrichtigungen gehen als Talk-DM an die Stabsstelle Digitales, die sie bei Bedarf per wa.me-Link in die WhatsApp-Gruppe weiterreicht.</p>
+
+<p>JSON-Snapshots von 9 der 15 Workflows liegen im Repo unter <code>wj/Nextcloud/n8n-workflows/</code> (Stand 2026-05-13; die Website- und Lead-Workflows vom Juli 2026 und der Foto-Drop-Fix vom 2026-06-26 fehlen dort, für Nachbauten gilt der Serverstand). Die Build-Doku zum Foto-Drop-Trigger inklusive aller VO-Feld-Gotchas steht in <code>wj/Nextcloud/n8n-event-photo-drop.md</code>, das Public-Endpoint-Runbook in <code>wj/Nextcloud/setup-flow-public-endpoint.md</code>. Offen auf der Referenz-Instanz sind Backup-Cron, Egress-Restriktion, der Abschluss der Owner-2FA und die Klärung, ob die VO-Anonym-Rolle das Recht eventAnmelden verlieren kann.</p>
+</main>
+
+<div class="pager">
+<a href="04-vereinonline-anbindung.html">&larr; 04 VereinOnline</a><span class="spacer"></span><a href="06-betrieb-und-sicherheit.html">Weiter: 06 Betrieb &rarr;</a>
+</div>
+
+<footer>
+  <div class="inner">WJ-Kreis-Digital-Standard · Referenz WJ Konstanz-Hegau · Stand 2026-08-17 · Lizenz CC BY-SA 4.0 · <a href="https://michaelgajda.de">Michael Gajda</a> / WJ Konstanz-Hegau</div>
+</footer>
+</body>
+</html>

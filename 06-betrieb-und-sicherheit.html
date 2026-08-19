@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Betrieb und Sicherheit · WJ-Kreis-Digital-Standard</title>
+<style>
+  :root {
+    --blau: #003594;
+    --tuerkis: #47D7AC;
+    --ink: #15181f;
+    --muted: #5a6270;
+    --line: #cdd9ef;
+    --bg: #fcfdff;
+    --bg-soft: #e7ecf3;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg); color: var(--ink);
+    line-height: 1.65; font-size: 17px;
+  }
+  header { background: var(--blau); color: #fff; padding: 2rem 1.5rem 1.8rem; }
+  header .inner { max-width: 860px; margin: 0 auto; }
+  header p.kicker {
+    text-transform: uppercase; letter-spacing: .14em; font-size: .72rem;
+    color: var(--tuerkis); font-weight: 700; margin-bottom: .5rem;
+  }
+  header p.kicker a { color: inherit; text-decoration: none; }
+  header p.kicker a:hover { text-decoration: underline; }
+  header h1 { font-size: clamp(1.5rem, 3.5vw, 2.1rem); line-height: 1.2; font-weight: 800; }
+  .accent-bar { height: 5px; background: var(--tuerkis); }
+  nav.chapters { background: #fff; border-bottom: 1px solid var(--line); overflow-x: auto; }
+  nav.chapters .inner {
+    max-width: 860px; margin: 0 auto; padding: 0 1.5rem;
+    display: flex; gap: .2rem; white-space: nowrap;
+  }
+  nav.chapters a {
+    display: inline-block; padding: .65rem .7rem; font-size: .84rem; font-weight: 600;
+    color: var(--muted); text-decoration: none; border-bottom: 3px solid transparent;
+  }
+  nav.chapters a:hover { color: var(--blau); }
+  nav.chapters a.active { color: var(--blau); border-bottom-color: var(--tuerkis); }
+  main { max-width: 860px; margin: 0 auto; padding: 2.5rem 1.5rem 3rem; }
+  main h2 {
+    color: var(--blau); font-size: 1.35rem; margin: 2.2rem 0 .9rem;
+    padding-bottom: .35rem; border-bottom: 2px solid var(--bg-soft);
+  }
+  main h2:first-child { margin-top: 0; }
+  main h3 { color: var(--blau); font-size: 1.08rem; margin: 1.6rem 0 .6rem; }
+  main h4 { font-size: .98rem; margin: 1.2rem 0 .4rem; }
+  main p { margin-bottom: .9rem; }
+  main ul, main ol { margin: 0 0 1rem 1.4rem; }
+  main li { margin-bottom: .35rem; }
+  main li.check { list-style: none; margin-left: -1.4rem; padding-left: 1.6rem; position: relative; }
+  main li.check::before { content: "☐"; position: absolute; left: 0; color: var(--blau); }
+  strong { color: var(--blau); }
+  code {
+    font-family: "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: .85em; background: var(--bg-soft); border-radius: 4px; padding: .1em .35em;
+  }
+  pre {
+    background: #1d2330; color: #e7ecf3; border-radius: 8px;
+    padding: 1rem 1.2rem; overflow-x: auto; margin-bottom: 1rem;
+    font-size: .85rem; line-height: 1.5;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+  blockquote {
+    border-left: 4px solid var(--tuerkis); background: #fff;
+    padding: .7rem 1.1rem; margin-bottom: 1rem; color: var(--muted); font-size: .95rem;
+  }
+  .table-scroll { overflow-x: auto; margin-bottom: 1rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; background: #fff; }
+  th, td { text-align: left; padding: .6rem .8rem; border: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--blau); color: #fff; font-weight: 700; }
+  tr:nth-child(even) td { background: var(--bg); }
+  a { color: var(--blau); }
+  .pager {
+    max-width: 860px; margin: 0 auto; padding: 0 1.5rem 3rem;
+    display: flex; justify-content: space-between; gap: 1rem;
+  }
+  .pager a {
+    text-decoration: none; font-weight: 700; font-size: .95rem;
+    border: 1px solid var(--line); border-radius: 8px; padding: .7rem 1.1rem; background: #fff;
+  }
+  .pager a:hover { border-color: var(--blau); }
+  .pager .spacer { flex: 1; }
+  footer { border-top: 1px solid var(--line); padding: 1.4rem 1.5rem 2.2rem; font-size: .85rem; color: var(--muted); }
+  footer .inner { max-width: 860px; margin: 0 auto; }
+  @media print {
+    header { background: #fff; color: var(--ink); padding: .5rem 0; }
+    header p.kicker { color: var(--muted); }
+    .accent-bar, nav.chapters, .pager { display: none; }
+    th { background: #fff; color: var(--ink); }
+    pre { background: #f4f5f7; color: var(--ink); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="inner">
+    <p class="kicker"><a href="00-README.html">WJ-Kreis-Digital-Standard</a></p>
+    <h1>Betrieb und Sicherheit</h1>
+  </div>
+</header>
+<div class="accent-bar"></div>
+<nav class="chapters">
+  <div class="inner">
+    <a href="00-README.html">Start</a>
+    <a href="01-architektur-ueberblick.html">01 Architektur</a>
+    <a href="02-nextcloud-basis.html">02 Nextcloud-Basis</a>
+    <a href="03-office-talk-hpb.html">03 Office &amp; Talk</a>
+    <a href="04-vereinonline-anbindung.html">04 VereinOnline</a>
+    <a href="05-automatisierungen.html">05 Automatisierungen</a>
+    <a href="06-betrieb-und-sicherheit.html" class="active">06 Betrieb</a>
+    <a href="07-rollout-runbook.html">07 Rollout</a>
+    <a href="08-server-grundprovisionierung.html">08 Server</a>
+    <a href="09-variante-ohne-vereinonline.html">09 Ohne VO</a>
+  </div>
+</nav>
+
+<main>
+<blockquote>
+<p>Teil des WJ-Kreis-Digital-Standards. Referenz-Installation: Server "hafen" (WJ Konstanz-Hegau), Stand der Erhebung 2026-08-13. Vorige Kapitel beschreiben, was das System kann. Dieses Kapitel beschreibt, wie es läuft, wenn niemand hinschaut.</p>
+</blockquote>
+
+<h2>Wozu dieses Kapitel</h2>
+
+<p>Ein WJ-Kreis hat keinen Admin in Vollzeit. Wer das Digitalressort übernimmt, macht das im Ehrenamt, neben Job und Familie, und gibt das Amt nach ein bis zwei Jahren weiter. Ein System, das wöchentliche Handarbeit braucht, stirbt an der ersten Amtsübergabe. Der Standard setzt deshalb auf drei Prinzipien: Updates laufen automatisch und heilen sich selbst, Secrets liegen nie im Klartext in Dokumenten oder Repos, und das Monitoring ist so schlank, dass es tatsächlich gelesen wird. Alles in diesem Kapitel ist auf der Referenz-Installation im Einsatz oder als Empfehlung markiert.</p>
+
+<h2>1. Automatische Updates</h2>
+
+<h3>1.1 Betriebssystem</h3>
+
+<p>Das OS (Ubuntu 24.04 auf der Referenz) spielt Sicherheitsupdates selbstständig ein: <code>unattended-upgrades</code>, bewusst ohne automatischen Reboot. Ein Reboot-Fenster plant ihr manuell, wenn ein Kernel-Update ansteht; alles andere läuft ohne Zutun.</p>
+
+<h3>1.2 Nextcloud: das Nachtscript mit Self-Heal</h3>
+
+<p>Kernstück des wartungsarmen Betriebs ist <code>nextcloud-autoupdate.sh</code> (im Standard-Repo unter <code>wj/Nextcloud/</code>, installiert als <code>/usr/local/sbin/nextcloud-autoupdate.sh</code>, getriggert über <code>/etc/cron.d/nextcloud-autoupdate</code> täglich um 02:30). Das Script macht drei Dinge:</p>
+
+<ol>
+<li><strong>App-Updates</strong>: <code>occ app:update --all</code> aktualisiert alle installierten Apps.</li>
+<li><strong>Core-Point-Releases</strong>: <code>updater/updater.phar --no-interaction</code> zieht Patch-Versionen im stable-Channel (34.0.1 auf 34.0.2 und so weiter). Major-Upgrades macht es bewusst nicht.</li>
+<li><strong>Self-Heal</strong>: Nach dem Update prüft es den Zustand und repariert die beiden häufigsten Hänger selbst (Details in Abschnitt 4).</li>
+</ol>
+
+<p>Alles landet im Log <code>/var/log/nextcloud-autoupdate.log</code>, monatlich rotiert per logrotate. Damit das Script ohne Passwort-Eingabe laufen kann, braucht es einen Sudoers-Eintrag, und zwar einen chirurgisch engen: NOPASSWD ausschließlich für das exakte occ-Pattern (<code>sudo -u www-data php /var/www/html/occ ...</code>) und für <code>updater.phar</code>. Alles andere bleibt passwortpflichtig. Das ist die Balance zwischen Automatisierbarkeit und Angriffsfläche.</p>
+
+<h3>1.3 Major-Upgrades bleiben Handarbeit</h3>
+
+<p>Ein Major-Sprung (etwa Nextcloud 32 auf 33) ist ein geplanter Eingriff, kein Nachtjob. Zwei Lehren aus der Referenz:</p>
+
+<ul>
+<li><strong>Update-Channel prüfen</strong>: Steht der Channel auf <code>production</code>, zieht der Updater nur Patch-Versionen und der Major-Sprung erscheint nie. Fix: <code>occ config:system:set updater.release.channel --value stable</code>.</li>
+<li><strong>Backup-Trio vorher</strong>: DB-Dump, Code+Data-Tarball, Config-Snapshot, abgelegt nach dem Muster <code>/var/backups/nextcloud-pre&lt;major&gt;/</code>. Nach ein paar Wochen stabilem Betrieb dürft ihr das Trio löschen.</li>
+</ul>
+
+<p>Nach jedem Core-Upgrade gehören die Docker-Sidecars (Talk-HPB, Collabora, Whiteboard) einmal durchgestartet: <code>docker pull</code> plus Container-Restart, auch wenn das Image "up to date" meldet. Die Container brauchen eine frische Verbindung zur upgegradeten Nextcloud.</p>
+
+<h2>2. Backup-Konzept</h2>
+
+<p>Ehrlicher Befund aus der Referenz: Das Backup-Regime ist dort gelebte Praxis, aber noch nicht vollständig als Script im Repo. Belegt sind das Backup-Trio vor Major-Upgrades (Abschnitt 1.3) und ein Cron-Backup des Kompetenz-Hubs alle 3 Stunden. Für den Standard formulieren wir daraus die Soll-Architektur; die Punkte ohne Repo-Artefakt sind als Empfehlung markiert.</p>
+
+<p>Was ein Kreis-Backup abdecken muss:</p>
+
+<div class="table-scroll">
+<table>
+<thead>
+<tr><th>Was</th><th>Warum</th><th>Status Referenz</th></tr>
+</thead>
+<tbody>
+<tr><td>Nextcloud-Datenbank (Dump)</td><td>ohne DB sind die Dateien nur ein Haufen Blobs</td><td>vor Major-Upgrades belegt; täglich = Empfehlung</td></tr>
+<tr><td>Nextcloud data-Verzeichnis</td><td>die eigentlichen Dateien</td><td>wie oben</td></tr>
+<tr><td>Nextcloud config.php</td><td>Instanz-Identität, Salts, Secrets</td><td>im Backup-Trio enthalten</td></tr>
+<tr><td>n8n <code>/opt/n8n/data</code></td><td>Workflows und verschlüsselte Credentials</td><td>offen, als Backup-Cron einzurichten</td></tr>
+<tr><td><code>N8N_ENCRYPTION_KEY</code></td><td>ohne ihn ist das n8n-Backup halb wertlos (siehe Abschnitt 3)</td><td>liegt root-only in der Compose-Datei, gehört zusätzlich in die sichere Ablage</td></tr>
+<tr><td>Docker-Volumes weiterer Dienste (z. B. Demo-Instanz, Analytics)</td><td>je nach Kreis-Scope</td><td>teilweise (Kompetenz-Hub alle 3 h)</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Drei Empfehlungen dazu, alle drei ja/nein prüfbar:</p>
+
+<ol>
+<li><strong>Täglicher Backup-Cron</strong> für DB-Dump und Data-Verzeichnis, mit Aufbewahrung von mindestens 7 Tagesständen.</li>
+<li><strong>Offsite-Kopie</strong>: Ein Backup auf demselben Server schützt gegen "occ upgrade ging schief", aber nicht gegen "Server weg". Hetzner-Storage-Box, ein zweiter Server oder ein verschlüsseltes Ziel beim Kreis reichen.</li>
+<li><strong>Restore-Probe einmal pro Amtsjahr</strong>: Ein Backup, das nie zurückgespielt wurde, ist eine Hoffnung, kein Backup. Die Demo-Replika-Mechanik (Kapitel Rollout-Runbook) eignet sich als Restore-Ziel.</li>
+</ol>
+
+<h2>3. Secrets-Handling: das Vault-Prinzip</h2>
+
+<p>Die eiserne Regel des Standards: <strong>Kein Secret-Wert steht jemals im Klartext in einem Dokument, einem Repo oder einer Chat-Nachricht.</strong> Dokumentiert werden nur Key-Namen, Ablageorte und Platzhalter wie <code>&lt;SIGNALING_SECRET&gt;</code>. Auf der Referenz ist das durchgezogen; so sieht es konkret aus:</p>
+
+<ul>
+<li><strong>Secrets entstehen serverseitig.</strong> Das Bootstrap-Script der Demo-Replika generiert Passwörter per <code>openssl rand</code> direkt auf dem Server in eine <code>.env</code> (root, chmod 600). Kein Mensch tippt sie, kein Repo enthält sie.</li>
+<li><strong>Secrets wandern per Datei, nie per Kommandozeile.</strong> Beim Recreate eines Containers werden die Env-Werte per env-file aus dem alten Container übernommen. So tauchen sie weder in der Shell-History noch in einer Session-Mitschrift auf.</li>
+<li><strong>Jeder Dienst hat einen dedizierten Service-Account mit Minimalrechten.</strong> Auf der Referenz: drei VereinOnline-Service-User (Lesen, Anmelde-Writes, Event-Verwaltung) statt eines Admin-Tokens, und in Nextcloud der User <code>wj-bot</code> in der Gruppe <code>Automation</code> mit App-Token, bewusst ohne User-Create-Rechte. API-User sind ausdrücklich nie Admins.</li>
+<li><strong>Rotation ist definiert.</strong> VO-Tokens hängen am Passwort-Hash des Service-Users, Rotation heißt also Passwort wechseln. Nextcloud-App-Tokens sind per <code>occ user:auth-tokens:add</code> neu erzeugbar. n8n-API-Keys rotieren über die Settings.</li>
+</ul>
+
+<p>Ein Wert verdient besondere Aufmerksamkeit: der <strong><code>N8N_ENCRYPTION_KEY</code></strong>. Er verschlüsselt alle in n8n gespeicherten Credentials. Geht er verloren, sind sämtliche Zugänge unentschlüsselbar und müssen neu angelegt werden (die Workflows selbst bleiben intakt). Er liegt auf der Referenz root-only in der Compose-Datei; sichert ihn zusätzlich an einem zweiten sicheren Ort, getrennt vom Server.</p>
+
+<p>Führt außerdem ein <strong>Secrets-Register</strong>: eine Tabelle mit Key-Namen und Ablageort je Secret, ohne Werte. Das Register darf in die Kreis-Doku, denn es verrät nichts, macht aber jede Amtsübergabe und jede Rotation zu einer Abhak-Übung statt einer Schatzsuche. Das Muster der Referenz steht im Inventar (<code>meta/inventory-knowledge.md</code>, Abschnitt 9).</p>
+
+<p>Zum Schluss die Sonderfalle VereinOnline: Das VO-Token-Format ist <code>A/&lt;username&gt;/&lt;md5(passwort)&gt;</code>. MD5 ist kryptografisch gebrochen, das ist VO-Stand der Technik und nicht von euch änderbar. Konsequenz: langes Zufallspasswort für die Service-User, Transport ausschließlich über HTTPS. Und: Ein ungültiges VO-Token erzeugt keinen Fehler, sondern einen stillen Fallback auf anonyme Rechte. Write-Workflows sollten deshalb die Antwort auf den angemeldeten Usernamen prüfen, statt Erfolg anzunehmen.</p>
+
+<h2>4. Wenn der Wartungsmodus hängt: das Self-Heal-Pattern</h2>
+
+<p>Das häufigste Nextcloud-Betriebsproblem sieht so aus: Ein Update wird angestoßen (Web-Updater, Timeout, Verbindungsabbruch), bricht mittendrin ab, und die Instanz bleibt im Wartungsmodus stehen. Für alle Mitglieder ist "die Cloud kaputt", tatsächlich fehlen genau zwei Kommandos. Auf der Referenz ist genau das am 2026-08-13 passiert (abgebrochener Web-Updater beim Sprung auf 34.0.2), und aus dem Vorfall wurde das Self-Heal im Nachtscript.</p>
+
+<p>Das Muster, erst als Handgriff, dann als Automatik:</p>
+
+<p><strong>Manuell</strong> (wenn ihr es live vor euch habt):</p>
+
+<pre><code>occ status                      # zeigt maintenance: true und ggf. needsDbUpgrade
+occ upgrade                     # zieht eine hängende DB-Migration zu Ende
+occ maintenance:mode --off      # schaltet den Wartungsmodus ab
+</code></pre>
+
+<p>Wichtig ist die Reihenfolge: erst prüfen, ob eine DB-Migration aussteht (<code>needsDbUpgrade: true</code> in <code>occ status</code>), und die zuerst durchlaufen lassen. Den Wartungsmodus einfach abzuschalten, während die Datenbank halb migriert ist, verschiebt das Problem nur.</p>
+
+<p><strong>Automatisch</strong>: Das Nachtscript prüft nach jedem Lauf exakt diese beiden Zustände. Meldet <code>occ status</code> ein <code>needsDbUpgrade: true</code>, läuft <code>occ upgrade</code> nach. Steht der Maintenance-Mode noch, obwohl kein Upgrade mehr aussteht, schaltet das Script ihn ab. Damit heilt sich die häufigste Störung innerhalb von 24 Stunden selbst, ohne dass jemand gerufen wird. Wer nachts um 02:30 nicht warten will, führt das Script einfach manuell aus; es ist idempotent.</p>
+
+<p>Die Meta-Lektion für euer Digitalressort: Jede Störung, die zweimal auftritt, gehört als Erkennung plus Reparatur ins Nachtscript, nicht ins Gedächtnis des aktuellen Amtsinhabers.</p>
+
+<h2>5. Monitoring-Minimum</h2>
+
+<p>Ihr braucht kein Grafana-Dashboard. Ihr braucht Antworten auf vier Fragen, und zwar mit minimalem Aufwand:</p>
+
+<ol>
+<li><strong>Läuft die Cloud?</strong> Empfehlung: ein externer Uptime-Check auf <code>https://&lt;eure-domain&gt;/status.php</code> (der Endpoint liefert JSON mit <code>"installed":true</code> und der Version, das Bootstrap-Script der Replika nutzt ihn genauso). Externe Gratis-Dienste oder ein Cron auf einem anderen Server reichen.</li>
+<li><strong>Liefen die Updates durch?</strong> Ein Blick in <code>/var/log/nextcloud-autoupdate.log</code>. Empfehlung als Ausbaustufe: das Script bei Fehlern eine Nachricht in einen Talk-Kanal schicken lassen, das Muster dafür (Talk-Chat-API mit Bot-User) existiert in den Flow-Workflows bereits.</li>
+<li><strong>Geht dem Server etwas aus?</strong> Die Nextcloud-App <code>serverinfo</code> (auf der Referenz aktiv) zeigt RAM, Platte und Last direkt in der Admin-Oberfläche. Auf der Referenz sind nach dem Aufbau der Demo-Replika noch 2,7 GB RAM frei, der Server ist damit voll; genau solche Grenzen muss der Kreis kennen, bevor er den nächsten Dienst dazustellt.</li>
+<li><strong>Sind die Container gesund?</strong> <code>docker ps</code> zeigt die Health-Stati (HPB und Whiteboard laufen auf der Referenz mit Healthcheck). Für den Talk-HPB gibt es zusätzlich einen echten Funktionstest: <code>curl https://&lt;domain&gt;/standalone-signaling/api/v1/welcome</code> muss antworten.</li>
+</ol>
+
+<p>Dazu gehören die Bordmittel, die ohnehin installiert sind und im Standard-App-Set bleiben: <code>logreader</code> (Nextcloud-Log in der UI), <code>updatenotification</code> (Hinweis auf anstehende Major-Versionen), <code>admin_audit</code> (wer hat was geändert), <code>suspicious_login</code> und <code>bruteforcesettings</code> (Login-Anomalien). Einmal pro Monat fünf Minuten in die Admin-Übersicht zu schauen ist das ganze Monitoring-Ritual; alles Dringende soll euch erreichen, statt gefunden werden zu müssen.</p>
+
+<h2>6. Sicherheits-Baseline</h2>
+
+<p>Die Grundhärtung der Referenz, als Standard übernehmbar:</p>
+
+<ul>
+<li><strong>Netzwerk-Muster</strong>: Alle Dienste binden nur auf <code>127.0.0.1</code> und werden über Apache-vHosts mit Let's-Encrypt-TLS nach außen gereicht. Einzige Ausnahme: TURN/STUN auf Port 3478 (tcp/udp), das braucht Talk technisch. Zertifikats-Renewal läuft automatisch per certbot-Cron.</li>
+<li><strong>SSH</strong>: nur key-based (ED25519), kein Passwort-Login.</li>
+<li><strong>2FA</strong>: TOTP- und WebAuthn-Provider sind installiert. Auf der Referenz ist 2FA Stand 2026-08-13 Opt-in, nicht erzwungen; der Vorstands-Rollout ist dort der letzte offene Punkt. Empfehlung für den Standard: 2FA als Pflicht mindestens für Vorstand, Schatzmeister und alle Admin-Accounts, mit Passkey/WebAuthn als erster Wahl vor TOTP. Eine fertige Rollout-Anleitung für Nicht-Techniker existiert als Baustein.</li>
+<li><strong>Passwort- und Login-Politik</strong>: <code>password_policy</code>, <code>bruteforcesettings</code>, <code>suspicious_login</code>, <code>admin_audit</code> gehören zum Standard-App-Set.</li>
+<li><strong>Least Privilege überall</strong>: Sudoers nur für occ und updater.phar, Bot-User ohne Admin-Rechte, VO-Service-User mit Minimalrollen (Abschnitt 3).</li>
+</ul>
+
+<h2>7. Update-Gotchas bei geteilten Containern</h2>
+
+<p>Sobald ein Server mehr als eine Nextcloud bedient (Co-Tenant-Modell, Kapitel Rollout-Runbook), teilen sich die Instanzen Collabora und den Talk-HPB. Das spart Ressourcen, schafft aber zwei Update-Fallen, die beide schon real zugeschnappt haben beziehungsweise im Blueprint dokumentiert sind:</p>
+
+<p><strong>Talk-HPB (aio-talk-Container)</strong>: Der Container generiert seine Signaling-Config bei jedem Start im Entrypoint neu, fest auf eine Domain. Multi-Tenant funktioniert deshalb über ein gepatchtes Startskript, das als read-only Bind-Mount über <code>/start.sh</code> gelegt wird (Overlay, auf der Referenz seit 2026-08-13 aktiv, Original gesichert). Daraus folgen zwei Pflichten bei jedem Image-Update:</p>
+
+<ol>
+<li><strong>Den Overlay-Mount beim Recreate behalten.</strong> Wer den Container ohne den <code>-v ...:/start.sh:ro</code>-Mount neu erstellt, trennt kommentarlos die zweite Instanz vom HPB.</li>
+<li><strong>Das Startskript aus dem neuen Image frisch extrahieren und neu patchen</strong> (<code>docker run --rm &lt;image&gt; cat /start.sh</code>, dann Patch anwenden). Wer den alten Patch weiterverwendet, pinnt veraltete Upstream-Logik fest.</li>
+</ol>
+
+<p>Dazu das allgemeine HPB-Update-Muster: env-file aus dem alten Container übernehmen (Secrets bleiben serverseitig), Ports 3478 tcp/udp plus 127.0.0.1:8081 setzen, und danach beide Instanzen per <code>curl .../standalone-signaling/api/v1/welcome</code> verifizieren. Eine bekannte, harmlose Warnung nach Updates: "Server unterstützt nicht alle Funktionen dieser Talk-Version" heißt nur, dass der Signaling-Server im Image der spreed-App hinterherhinkt; nur Admins sehen das, der Fix kommt mit dem nächsten Image-Release.</p>
+
+<p><strong>Collabora</strong>: Weitere Instanzen hängen per <code>aliasgroupN</code>-Env am selben Container. Beim Update oder Recreate müssen alle aliasgroup-Einträge im Env-File erhalten bleiben, sonst verliert eine der Instanzen ihr Office. Nach jedem Recreate beide (alle) angebundenen Nextclouds kurz prüfen: ein Dokument öffnen genügt.</p>
+
+<p>Die Merkregel hinter beiden Fällen, wortwörtlich aus dem Blueprint der Referenz: Generiert ein Container seine Config im Entrypoint aus Env-Variablen, patcht man den Entrypoint per read-only Bind-Mount, nie die generierte Config im laufenden Container. Und generell gilt für geteilte Container: Ein Update betrifft immer alle angebundenen Instanzen gleichzeitig, also nach jedem Update jede Instanz einzeln verifizieren, nicht nur die Haupt-Instanz.</p>
+
+<h2>Checkliste</h2>
+
+<p>Einmalig bei der Einrichtung:</p>
+
+<ul>
+<li class="check"><code>unattended-upgrades</code> aktiv, Auto-Reboot aus?</li>
+<li class="check"><code>nextcloud-autoupdate.sh</code> installiert, Cron-Eintrag vorhanden, Log-Datei wächst?</li>
+<li class="check">Sudoers-Eintrag NOPASSWD nur für occ-Pattern und updater.phar, nichts weiter?</li>
+<li class="check">Update-Channel steht auf <code>stable</code> (<code>occ config:system:get updater.release.channel</code>)?</li>
+<li class="check">Backup-Cron für DB-Dump und Data-Verzeichnis eingerichtet, Offsite-Ziel definiert?</li>
+<li class="check"><code>N8N_ENCRYPTION_KEY</code> an einem zweiten sicheren Ort gesichert (getrennt vom Server)?</li>
+<li class="check">Secrets-Register angelegt (Key-Namen und Ablageorte, keine Werte)?</li>
+<li class="check">Kein Secret-Wert in Repo, Doku oder Chat auffindbar (Stichproben-grep)?</li>
+<li class="check">Alle Service-Accounts ohne Admin-Rechte (VO-User, NC-Bot)?</li>
+<li class="check">Externer Uptime-Check auf <code>status.php</code> eingerichtet?</li>
+<li class="check">2FA-Pflicht für Vorstand und Admin-Accounts entschieden und kommuniziert?</li>
+<li class="check">Alle Dienste binden nur auf 127.0.0.1 (Ausnahme 3478), TLS via Let's Encrypt?</li>
+</ul>
+
+<p>Wiederkehrend (monatliches 15-Minuten-Ritual):</p>
+
+<ul>
+<li class="check"><code>/var/log/nextcloud-autoupdate.log</code> auf Fehler durchgesehen?</li>
+<li class="check">Admin-Übersicht (serverinfo): RAM, Platte, Warnungen geprüft?</li>
+<li class="check"><code>docker ps</code>: alle Container Up, Healthchecks grün?</li>
+<li class="check">Jüngstes Backup vorhanden und plausibel groß?</li>
+</ul>
+
+<p>Bei jedem Image-Update geteilter Container:</p>
+
+<ul>
+<li class="check">HPB: Overlay-Mount beim Recreate dabei?</li>
+<li class="check">HPB: Startskript aus dem neuen Image frisch extrahiert und neu gepatcht?</li>
+<li class="check">HPB: env-file übernommen, <code>welcome</code>-Endpoint beider Instanzen antwortet?</li>
+<li class="check">Collabora: alle <code>aliasgroupN</code>-Einträge erhalten, Dokument-Öffnen auf jeder Instanz getestet?</li>
+</ul>
+
+<p>Bei Major-Upgrades:</p>
+
+<ul>
+<li class="check">Backup-Trio (DB-Dump, Code+Data-Tarball, Config-Snapshot) vorher gezogen?</li>
+<li class="check">Nach dem Upgrade: Docker-Sidecars gepullt und neu gestartet?</li>
+<li class="check"><code>occ status</code> sauber (maintenance false, kein needsDbUpgrade)?</li>
+</ul>
+
+<h2>Referenz KNH</h2>
+
+<p>So läuft es bei Konstanz-Hegau konkret (Stand 2026-08-13):</p>
+
+<div class="table-scroll">
+<table>
+<thead>
+<tr><th>Baustein</th><th>Umsetzung auf hafen</th></tr>
+</thead>
+<tbody>
+<tr><td>OS-Updates</td><td>unattended-upgrades auf Ubuntu 24.04, ohne Auto-Reboot</td></tr>
+<tr><td>NC-Updates</td><td><code>/usr/local/sbin/nextcloud-autoupdate.sh</code>, täglich 02:30 via <code>/etc/cron.d/nextcloud-autoupdate</code>, Log <code>/var/log/nextcloud-autoupdate.log</code>, logrotate monatlich</td></tr>
+<tr><td>Self-Heal</td><td>im Nachtscript: <code>needsDbUpgrade</code> löst <code>occ upgrade</code> aus, hängender Maintenance-Mode wird abgeschaltet; Anlassfall war der abgebrochene Web-Updater beim Sprung auf 34.0.2 am 2026-08-13</td></tr>
+<tr><td>Sudoers</td><td>NOPASSWD nur für das occ-Pattern und (seit 2026-08-13) updater.phar</td></tr>
+<tr><td>Backups</td><td>Backup-Trio vor Major-Upgrades unter <code>/var/backups/nextcloud-pre&lt;major&gt;/</code>; Kompetenz-Hub alle 3 h per Cron; täglicher NC-Backup-Cron und n8n-Backup-Cron stehen als offene Punkte</td></tr>
+<tr><td>Secrets</td><td>serverseitig generierte <code>.env</code>-Dateien (root, chmod 600), env-file-Übernahme bei Container-Recreates, <code>N8N_ENCRYPTION_KEY</code> root-only in <code>/opt/n8n/</code>, Secrets-Register im Inventar</td></tr>
+<tr><td>Service-Accounts</td><td>VO: der Lese-User (read), der Write-User (Anmeldungen), der Event-User (Event-CRUD); NC: <code>wj-bot</code> in Gruppe <code>Automation</code>, App-Token, keine User-Create-Rechte</td></tr>
+<tr><td>Monitoring</td><td>serverinfo, logreader, updatenotification, admin_audit, suspicious_login, bruteforcesettings aktiv; Container-Healthchecks für HPB und Whiteboard; RAM-Reserve nach Demo-Aufbau 2,7 GB (Server voll)</td></tr>
+<tr><td>2FA</td><td>TOTP + WebAuthn + Backup-Codes installiert, Opt-in; Vorstands-Rollout mit fertiger Anleitung ist der letzte offene Follow-up</td></tr>
+<tr><td>Geteilte Container</td><td>Talk-HPB multi-tenant per start.sh-Overlay (backend-1 hafen, backend-2 wjhcloud-Demo, Original als <code>hpb-start-orig.sh</code> gesichert); Collabora bedient beide NCs per <code>aliasgroup2</code></td></tr>
+<tr><td>Netzwerk</td><td>alles auf 127.0.0.1 hinter Apache + Let's Encrypt, offen nur 3478 (TURN/STUN); SSH key-based ED25519</td></tr>
+</tbody>
+</table>
+</div>
+
+<p>Offene Punkte der Referenz, die ein nachbauender Kreis von Tag 1 an besser machen kann: täglicher Backup-Cron mit Offsite-Ziel, n8n-Backup, 2FA-Pflicht ab Einrichtung statt nachträglichem Rollout, und im HPB-Overlay ein eigener Secret-Eintrag pro Backend.</p>
+</main>
+
+<div class="pager">
+<a href="05-automatisierungen.html">&larr; 05 Automatisierungen</a><span class="spacer"></span><a href="07-rollout-runbook.html">Weiter: 07 Rollout &rarr;</a>
+</div>
+
+<footer>
+  <div class="inner">WJ-Kreis-Digital-Standard · Referenz WJ Konstanz-Hegau · Stand 2026-08-17 · Lizenz CC BY-SA 4.0 · <a href="https://michaelgajda.de">Michael Gajda</a> / WJ Konstanz-Hegau</div>
+</footer>
+</body>
+</html>

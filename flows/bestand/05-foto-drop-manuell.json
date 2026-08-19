@@ -1,0 +1,117 @@
+{
+  "name": "WJ Foto-Drop (manuell)",
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "WJ Foto-Drop starten",
+        "formDescription": "Legt einen neuen Foto-Upload-Ordner in eurer Nextcloud an und schickt dir eine Talk-DM mit fertigem WhatsApp-Share-Link für die WJ-Gruppe.",
+        "formFields": {
+          "values": [
+            { "fieldLabel": "Event-Name", "placeholder": "z.B. Frühlingsbrunch 2026", "requiredField": true },
+            { "fieldLabel": "Event-Datum", "fieldType": "date", "requiredField": true }
+          ]
+        },
+        "options": { "respondWithOptions": { "values": {} } }
+      },
+      "id": "3b3f7165-699a-4a83-af95-a94b613fee12",
+      "name": "Form Trigger",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const eventName = $input.item.json['Event-Name'];\nconst eventDate = $input.item.json['Event-Datum'];\n\nconst slug = eventName\n  .normalize('NFD')\n  .replace(/[\\u0300-\\u036f]/g, '')\n  .replace(/ß/g, 'ss')\n  .replace(/[^a-zA-Z0-9]+/g, '-')\n  .replace(/^-+|-+$/g, '')\n  .substring(0, 50);\n\nconst folderName = eventDate + '_' + slug;\nconst folderPath = '/09_Fotos/' + folderName;\nconst webdavUrl = 'https://<CLOUD_SUBDOMAIN>.<BASIS_DOMAIN>/remote.php/dav/files/<NC_BOT_USER>/09_Fotos/' + folderName + '/';\n\nreturn {\n  eventName,\n  eventDate,\n  folderName,\n  folderPath,\n  webdavUrl\n};"
+      },
+      "id": "5dca9c17-5b50-4077-8bf4-c8ecd220e5bc",
+      "name": "Build Paths",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [224, 0]
+    },
+    {
+      "parameters": {
+        "method": "MKCOL",
+        "url": "={{ $json.webdavUrl }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "options": {}
+      },
+      "id": "b9c5b2e3-7123-4266-91df-b5f9b6a063d3",
+      "name": "WebDAV: Create Folder",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [448, 0],
+      "credentials": { "httpBasicAuth": { "name": "Nextcloud Bot-User" } }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://<CLOUD_SUBDOMAIN>.<BASIS_DOMAIN>/ocs/v2.php/apps/files_sharing/api/v1/shares",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "OCS-APIRequest", "value": "true" }, { "name": "Accept", "value": "application/json" }] },
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            { "name": "path", "value": "={{ $('Build Paths').item.json.folderPath }}" },
+            { "name": "shareType", "value": "3" },
+            { "name": "permissions", "value": "4" },
+            { "name": "label", "value": "=Fotos {{ $('Build Paths').item.json.eventName }}" },
+            { "name": "note", "value": "Lade deine Fotos vom Event hoch, kein Account nötig. Die Fotos sind nur für die <KREIS_NAME> sichtbar." }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0a2189ef-e098-42cc-8115-9a9c2e700fef",
+      "name": "Create File Drop Share",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [672, 0],
+      "credentials": { "httpBasicAuth": { "name": "Nextcloud Bot-User" } }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const buildPaths = $('Build Paths').item.json;\nconst shareUrl = $input.item.json.ocs.data.url;\n\nconst waText = '📸 Event: ' + buildPaths.eventName + '\\n\\nHat jemand Fotos? Hier hochladen:\\n' + shareUrl;\nconst waLink = 'https://wa.me/?text=' + encodeURIComponent(waText);\n\nconst talkMessage = '📸 Event: **' + buildPaths.eventName + '**\\n\\n👉 [In WJ-Gruppe posten](' + waLink + ')\\n\\nDirektlink: ' + shareUrl;\n\nreturn {\n  shareUrl,\n  waLink,\n  talkMessage\n};"
+      },
+      "id": "2bcd09e8-1830-4a53-8796-a35310535a9b",
+      "name": "Build Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [880, 0]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://<CLOUD_SUBDOMAIN>.<BASIS_DOMAIN>/ocs/v2.php/apps/spreed/api/v1/chat/<TALK_ZIEL_TOKEN>",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": { "parameters": [{ "name": "OCS-APIRequest", "value": "true" }, { "name": "Accept", "value": "application/json" }] },
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": { "parameters": [{ "name": "message", "value": "={{ $json.talkMessage }}" }] },
+        "options": {}
+      },
+      "id": "b51cbc8f-0823-4743-a7ba-b810df62fdd0",
+      "name": "Send Talk DM",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1104, 0],
+      "credentials": { "httpBasicAuth": { "name": "Nextcloud Bot-User" } }
+    }
+  ],
+  "connections": {
+    "Form Trigger": { "main": [[{ "node": "Build Paths", "type": "main", "index": 0 }]] },
+    "Build Paths": { "main": [[{ "node": "WebDAV: Create Folder", "type": "main", "index": 0 }]] },
+    "WebDAV: Create Folder": { "main": [[{ "node": "Create File Drop Share", "type": "main", "index": 0 }]] },
+    "Create File Drop Share": { "main": [[{ "node": "Build Message", "type": "main", "index": 0 }]] },
+    "Build Message": { "main": [[{ "node": "Send Talk DM", "type": "main", "index": 0 }]] }
+  }
+}

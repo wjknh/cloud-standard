@@ -1,0 +1,85 @@
+{
+  "name": "WJ Kontaktformular (Website)",
+  "active": false,
+  "settings": { "executionOrder": "v1" },
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "kontakt",
+        "responseMode": "responseNode",
+        "options": { "allowedOrigins": "<CORS_ALLOWLIST>" }
+      },
+      "id": "57d7eaf7-b162-405f-a239-f1e7bfefc157",
+      "name": "Kontakt Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": { "caseSensitive": true, "leftValue": "", "typeValidation": "loose", "version": 2 },
+          "conditions": [
+            { "leftValue": "={{ $json.body.name || \"\" }}", "rightValue": "", "operator": { "type": "string", "operation": "notEmpty" } },
+            { "leftValue": "={{ $json.body.email || \"\" }}", "rightValue": "@", "operator": { "type": "string", "operation": "contains" } },
+            { "leftValue": "={{ $json.body.nachricht || \"\" }}", "rightValue": "", "operator": { "type": "string", "operation": "notEmpty" } },
+            { "leftValue": "={{ $json.body.datenschutz }}", "rightValue": true, "operator": { "type": "boolean", "operation": "true" } },
+            { "leftValue": "={{ $json.body.website || \"\" }}", "rightValue": "", "operator": { "type": "string", "operation": "empty" } }
+          ]
+        }
+      },
+      "id": "593c5a9f-d8b6-4370-98bc-129dd4161bba",
+      "name": "Eingaben gueltig?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "fromEmail": "<KREIS_NAME> Website <<SMTP_FROM>>",
+        "toEmail": "<KONTAKT_EMAIL>",
+        "subject": "={{ \"Kontaktanfrage über die Website von \" + $json.body.name }}",
+        "emailFormat": "text",
+        "text": "={{ \"Neue Kontaktanfrage über <BASIS_DOMAIN>\\n\\nName: \" + $json.body.name + \"\\nE-Mail: \" + $json.body.email + \"\\n\\nNachricht:\\n\" + $json.body.nachricht + \"\\n\\n(Antworten gehen direkt an die Absender-Adresse.)\" }}",
+        "options": { "replyTo": "={{ $json.body.email }}", "ccEmail": "<DIGITAL_EMAIL>", "appendAttribution": false }
+      },
+      "id": "08497310-c044-4c11-bcb9-6608c0640464",
+      "name": "Mail an Vorstand",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [740, 200],
+      "credentials": { "smtp": { "name": "Flow SMTP" } }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"ok\": true }"
+      },
+      "id": "4e587639-ca91-4b68-806a-9e8dc962537f",
+      "name": "Antwort OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [1000, 200]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"ok\": false, \"error\": \"Bitte Name, E-Mail, Nachricht und Datenschutz-Zustimmung angeben.\" }",
+        "options": { "responseCode": 400 }
+      },
+      "id": "a2852771-566b-4b65-bb78-969a8f3b36b6",
+      "name": "Antwort Eingabefehler",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [740, 480]
+    }
+  ],
+  "connections": {
+    "Kontakt Webhook": { "main": [[{ "node": "Eingaben gueltig?", "type": "main", "index": 0 }]] },
+    "Eingaben gueltig?": { "main": [[{ "node": "Mail an Vorstand", "type": "main", "index": 0 }], [{ "node": "Antwort Eingabefehler", "type": "main", "index": 0 }]] },
+    "Mail an Vorstand": { "main": [[{ "node": "Antwort OK", "type": "main", "index": 0 }]] }
+  }
+}

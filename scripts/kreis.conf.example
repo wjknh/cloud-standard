@@ -1,0 +1,198 @@
+# ============================================================================
+# kreis.conf.example - Zentrale Kreis-Konfiguration (WJ-Kreis-Digital-Standard)
+# ============================================================================
+# Kopiert diese Datei nach kreis.conf und tragt eure Werte ein:
+#   cp kreis.conf.example kreis.conf && chmod 600 kreis.conf
+# Alle Scripts des Standards lesen NUR diese Datei (source kreis.conf).
+# Schema und Validierungsregeln: meta/variablen-schema.md (Contract, Namen
+# muessen exakt uebereinstimmen).
+#
+# EISERNE REGEL: In diese Datei gehoeren KEINE Passwoerter und Tokens.
+# Secrets entstehen serverseitig (.env via openssl rand, chmod 600) oder
+# liegen in eurer Secret-Ablage (siehe Block MAIL und Kapitel 06).
+# Werte in <SPITZEN_KLAMMERN> muesst ihr ersetzen. Alles andere ist ein
+# Default, den ihr uebernehmen koennt.
+# ============================================================================
+
+
+# ----------------------------------------------------------------------------
+# BLOCK 1: IDENTITAET
+# ----------------------------------------------------------------------------
+
+# Voller Name eures Kreises. Taucht in Script-Headern, Doku und UI-Texten auf.
+# Beispiel: "WJ Musterstadt". Pflicht.
+KREIS_NAME="<WJ Musterstadt>"
+
+# Kurzkuerzel des Kreises: nur Kleinbuchstaben und Ziffern, 2 bis 10 Zeichen.
+# Wird fuer Slugs, Credential-Namen und abgeleitete Namen benutzt. Beispiel: "wjms". Pflicht.
+KREIS_KUERZEL="<wjms>"
+
+# Kurzname der Nextcloud-Instanz. Leitet Compose-Projektname, Containernamen,
+# vHost-Dateien, Logs und /srv-Verzeichnis ab. Default: "<KREIS_KUERZEL>cloud".
+INSTANZ_SLUG="${KREIS_KUERZEL}cloud"
+
+# Interner Name eures Servers (Doku-Konvention, Script-Header, Credential-Namen).
+# Referenz-Kreis nutzt "hafen". Beispiel: "leuchtturm". Pflicht.
+SERVER_NAME="<servername>"
+
+
+# ----------------------------------------------------------------------------
+# BLOCK 2: DOMAINS
+# ----------------------------------------------------------------------------
+# Alle Domains OHNE Protokoll (kein https://) und ohne Slash am Ende.
+
+# Basis-Domain, unter der die Betriebs-Subdomains laufen. Kurz ist besser
+# (Referenz: wjknh.de neben der langen Vereinsdomain). Pflicht.
+BASIS_DOMAIN="<wj-musterstadt.de>"
+
+# Subdomain-Label der Nextcloud. Ergibt CLOUD_SUBDOMAIN.BASIS_DOMAIN.
+# Ab Tag 1 die Domain waehlen, die ihr dauerhaft behaltet (Kapitel 07). Default: "cloud".
+CLOUD_SUBDOMAIN="cloud"
+
+# Subdomain-Label des Collabora-Office (WOPI-URL). Nur relevant, wenn ihr
+# Collabora betreibt (Kapitel 03). Default: "office".
+OFFICE_SUBDOMAIN="office"
+
+# Subdomain-Label der n8n-Instanz (Webhooks, Formulare). Nur relevant mit
+# Flow-Scope (Kapitel 05). Default: "flow".
+FLOW_SUBDOMAIN="flow"
+
+# Abgeleitete volle Domains. Nicht anfassen, ausser euer Zuschnitt weicht
+# bewusst ab (z. B. Nextcloud auf eigener Zweitdomain).
+NC_DOMAIN="${CLOUD_SUBDOMAIN}.${BASIS_DOMAIN}"
+OFFICE_DOMAIN="${OFFICE_SUBDOMAIN}.${BASIS_DOMAIN}"
+FLOW_DOMAIN="${FLOW_SUBDOMAIN}.${BASIS_DOMAIN}"
+
+
+# ----------------------------------------------------------------------------
+# BLOCK 3: SERVER UND SSH
+# ----------------------------------------------------------------------------
+
+# Public IP eures Servers. Gehoert in die DNS-A-Records und ins
+# Rollout-Runbook (Kapitel 07); die Scripts selbst arbeiten domainbasiert. Pflicht.
+SERVER_IP="<203.0.113.10>"
+
+# Admin-Login auf dem Server (SSH, Key-only). Die Sudoers-Regel aus Kapitel 06
+# (NOPASSWD nur fuer occ und updater.phar) muss auf diesen User zeigen. Pflicht.
+SSH_USER="<admin-user>"
+
+# Localhost-Port des Nextcloud-Containers hinter dem Apache-Proxy.
+# VOR dem Setzen gegen die Port-Belegung eures Servers pruefen (Kapitel 07). Default: 8085.
+NC_LOCAL_PORT="8085"
+
+
+# ----------------------------------------------------------------------------
+# BLOCK 4: NEXTCLOUD-KONTEN UND GRUPPEN
+# ----------------------------------------------------------------------------
+# Rollenbasiert befuellen. KEINE Werte des Referenz-Kreises uebernehmen.
+
+# Technischer Nextcloud-Admin-Account. Passwort entsteht serverseitig in der
+# .env (bootstrap.sh, openssl rand), NIE hier eintragen. Default: "admin".
+NC_ADMIN_USER="admin"
+
+# Initiale Admin-Accounts als Liste "username:mailadresse", durch Leerzeichen
+# getrennt. Rollenbasiert (z. B. Digitalressort-Lead, Paten-Admin), Funktions-Mail bevorzugen. Pflicht.
+INITIAL_ADMIN_USERS="<digital-lead>:<digital@wj-musterstadt.de> <paten-admin>:<dev@paten-kreis.de>"
+
+# Sprecher und Ressort-Leads als Liste "Gruppe:username", durch Leerzeichen
+# getrennt. Gruppennamen exakt wie in STANDARD_GRUPPEN (eine Schreibweise, Rule: Identifier). Pflicht.
+GRUPPEN_LEADS="Vorstand:<sprecher-user> Finanzen:<schatzmeister-user> Technik_Digitales:<digital-lead> Kommunikation:<kommunikation-lead> Events:<events-lead>"
+
+# Kern-Gruppenset des Standards (Kapitel 02 Abschnitt 4). Uebernehmbar;
+# eigene Themen-Gruppen ergaenzen oder streichen. Schreibweise ueberall identisch halten.
+STANDARD_GRUPPEN="admin Vorstand Finanzen Mitglieder_Interessenten Technik_Digitales Kommunikation Internationales Events Aktive_Mitglieder Interessenten Foerderer Automation"
+
+# Persoenliche Speicher-Quota pro User. Die Arbeit liegt in Gruppenordnern,
+# daher klein halten (Vorstand/admin: unbegrenzt, siehe Kapitel 02). Default: "250 MB".
+USER_QUOTA_DEFAULT="250 MB"
+
+
+# ----------------------------------------------------------------------------
+# BLOCK 5: MAIL (SMTP)
+# ----------------------------------------------------------------------------
+# NUR Verbindungsdaten und Absender. Das SMTP-Passwort gehoert NICHT hierher:
+# es liegt in eurer Secret-Ablage (Kapitel 06, Secrets-Register) und wird
+# beim Setup Key-fuer-Key ohne Ausgabe uebernommen (post-install.sh-Muster).
+
+# Funktionsadresse fuer Let's-Encrypt-Registrierung und ServerAdmin.
+# Vereins-Funktionsadresse, keine persoenliche. Beispiel: dev@wj-musterstadt.de. Pflicht.
+ADMIN_EMAIL="<dev@wj-musterstadt.de>"
+
+# Absenderadresse fuer System- und Flow-Mails.
+# Konvention: <SERVER_NAME>@vereinsdomain. Pflicht.
+SMTP_FROM="<servername@wj-musterstadt.de>"
+
+# SMTP-Server eures Mail-Providers, ohne Protokoll. Pflicht.
+SMTP_HOST="<smtp.provider.de>"
+
+# SMTP-Port. 465 (SSL) oder 587 (STARTTLS), je nach Provider. Default: 465.
+# Hetzner-Cloud-Hinweis: ausgehend sind 25/465 fuer neue Accounts gesperrt,
+# 587 ist offen (Kapitel 08, Abschnitt 1.3).
+SMTP_PORT="465"
+
+# Verschluesselung passend zum Port: "ssl" (465) oder "tls" (587). Default: "ssl".
+SMTP_SECURE="ssl"
+
+# SMTP-Login-Name (haeufig identisch mit SMTP_FROM). Pflicht.
+SMTP_USER="<servername@wj-musterstadt.de>"
+
+# Key-Name des SMTP-Passworts in eurer Secret-Ablage (nur der NAME, nie der Wert).
+# Default-Konvention: "<KREIS_KUERZEL>_SMTP_PASSWORD".
+SMTP_PASSWORD_KEY="<WJMS_SMTP_PASSWORD>"
+
+
+# ----------------------------------------------------------------------------
+# BLOCK 6: BETRIEB
+# ----------------------------------------------------------------------------
+
+# Uhrzeit des naechtlichen Autoupdate-Laufs (Format HH:MM, 24h).
+# Nachts, ausserhalb eurer Nutzungszeiten. Default: "02:30".
+UPDATE_ZEIT="02:30"
+
+# Ziel des Backup-Trios (DB-Dump, Config, Daten; Kapitel 06). Lokaler Pfad
+# oder Remote-Ziel (z. B. Storage Box via rsync/borg). Pflicht.
+BACKUP_ZIEL="</var/backups/nextcloud>"
+
+# Flow-Schicht (n8n + VereinOnline-Anbindung) aktiv? "ja" oder "nein".
+# "nein" = VO-freie Variante: Kapitel 04/05 und Flow-Variablen entfallen. Default: "nein".
+FLOW_ENABLED="nein"
+
+
+# ----------------------------------------------------------------------------
+# BLOCK 7: AUTOMATISIERUNGEN (FLOW)
+# ----------------------------------------------------------------------------
+# Alle Werte optional; erst bei der Flow-Einrichtung noetig (Kapitel 05) und
+# nur mit FLOW_ENABLED="ja" relevant. Sie speisen das Platzhalter-Ersetzen der
+# n8n-Templates in flows/ (Verzeichnis: meta/flows-bestand-manifest.md); die
+# Platzhalter in den JSONs tragen exakt diese Namen. Bei FLOW_ENABLED="nein"
+# koennt ihr den Block leer lassen.
+
+# Prod-URL eurer VereinOnline-Instanz, INKL. Protokoll und Slash am Ende
+# (bewusste Ausnahme von der Domain-Regel oben). Eure Custom-Domain,
+# NICHT www.vereinonline.org/<KREIS> (Kapitel 04 Abschnitt 1.2).
+VO_API_URL="<https://www.wj-musterstadt-verein.de/>"
+
+# Nextcloud-Username eures Bot-Users (Kapitel 03/05).
+NC_BOT_USER="<wjms-bot>"
+
+# Raum-Token des Talk-Ziel-Raums, aus der Raum-URL /call/<token>. Der
+# Bot-User muss Raum-Mitglied sein. Ein Raum-Token, kein Passwort und
+# kein Secret; deshalb darf er hier stehen.
+TALK_ZIEL_TOKEN="<talk-raum-token>"
+
+# Origin-Liste eurer Website-Domains INKL. Protokoll, KOMMA-getrennt ohne
+# Leerzeichen (bewusste Ausnahme von der Leerzeichen-Listen-Konvention).
+CORS_ALLOWLIST="<https://wj-musterstadt.de,https://www.wj-musterstadt-verein.de>"
+
+# Numerische VO-Gruppen-IDs aus der VO-Gruppenverwaltung.
+VO_INTERESSENTEN_GRUPPE_ID="<1234>"
+VO_NEWSLETTER_GRUPPE_ID="<1235>"
+
+# Funktionsadresse eures Vorstands fuer Kontaktanfragen (Flow 08).
+KONTAKT_EMAIL="<kontakt@wj-musterstadt.de>"
+
+# Funktionsadresse eures Digital-Ressorts (Flows 02 und 08).
+DIGITAL_EMAIL="<digital@wj-musterstadt.de>"
+
+# Stadt/Region fuer die Presse-Keywords (nur Flow 13, im Regex).
+STADT="<Musterstadt>"
