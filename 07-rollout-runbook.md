@@ -18,7 +18,7 @@ Drei Grenzen des Patterns, die von Anfang an klar kommuniziert gehören:
 
 Vier Fragen muss der Interessenten-Kreis beantworten, bevor der Paten-Kreis das erste Script startet. Sie stammen aus der Hochrhein-Anbahnung und haben sich als die Punkte erwiesen, an denen Rollouts sonst hängen bleiben:
 
-1. **Server-Ownership.** Wer besitzt später den Server? Empfehlung: eigener Hetzner-Account des Kreises (Größenordnung 5 bis 10 Euro pro Monat) statt dauerhafter Mitnutzung. Der Account gehört dem Verein, nicht einer Privatperson, sonst ist der nächste Vorstandswechsel ein Infrastruktur-Risiko.
+1. **Server-Ownership.** Wer besitzt später den Server? Empfehlung: eigener Hetzner-Account des Kreises (Größenordnung 7 bis 15 Euro pro Monat bei Neubuchung, Stand 2026-08) statt dauerhafter Mitnutzung. Der Account gehört dem Verein, nicht einer Privatperson, sonst ist der nächste Vorstandswechsel ein Infrastruktur-Risiko.
 2. **Domain und DNS-Verwaltung.** Welche Domain, wer verwaltet die DNS-Zone? Siehe Abschnitt 3, die Antwort bestimmt, wie schmerzhaft der spätere Umzug wird.
 3. **Scope.** Was gehört in den ersten Ausbau? Der Kern des Standards ist Nextcloud plus Talk-HPB plus Collabora plus Whiteboard. Kompetenz-Hub, eigene n8n-Instanz und Analytics sind kreisspezifische Extras und gehören nicht in den Tag-1-Scope.
 4. **Langfrist-Admin.** Wer betreut das System nach dem Umzug? Zwei Modelle: zentraler Admin mit SSH-Zugang (etwa der Paten-Kreis oder eine WJD-Struktur) oder der Kreis selbst mit sauberer Übergabe-Doku. Beides ist legitim, aber es muss vor dem Umzug entschieden sein, weil davon Sudo-Konfiguration, Backup-Verantwortung und Update-Betrieb abhängen.
@@ -88,7 +88,7 @@ Zwei Fähigkeiten sind auf der geteilten Demo bewusst nicht drin und werden erst
 
 ## 8. Kostenrahmen
 
-Belegte Zahl aus der Referenz-Praxis: Ein eigener Hetzner-Cloud-Server für den Kern-Stack liegt bei etwa 5 bis 10 Euro pro Monat. Alles Weitere ist Empfehlung, keine erhobene Zahl:
+Die Referenz zahlt für ihren Bestands-Server einstellige Euro pro Monat; bei Neubuchung liegt die passende Klasse derzeit bei rund 7 bis 15 Euro pro Monat (Stand 2026-08). Alles Weitere ist Empfehlung, keine erhobene Zahl:
 
 - **Demo-Phase: 0 Euro für den Interessenten-Kreis.** Der Paten-Kreis trägt die Grenzkosten (im Wesentlichen RAM auf vorhandener Hardware).
 - **Domain:** Größenordnung 10 bis 20 Euro pro Jahr beim Registrar, abhängig von TLD und Anbieter (unbestätigt, marktüblich).

@@ -135,7 +135,7 @@
 <h2>2. Vorab-Entscheidungen (vor dem ersten Kommando)</h2>
 <p>Vier Fragen muss der Interessenten-Kreis beantworten, bevor der Paten-Kreis das erste Script startet. Sie stammen aus der Hochrhein-Anbahnung und haben sich als die Punkte erwiesen, an denen Rollouts sonst hängen bleiben:</p>
 <ol>
-  <li><strong>Server-Ownership.</strong> Wer besitzt später den Server? Empfehlung: eigener Hetzner-Account des Kreises (Größenordnung 5 bis 10 Euro pro Monat) statt dauerhafter Mitnutzung. Der Account gehört dem Verein, nicht einer Privatperson, sonst ist der nächste Vorstandswechsel ein Infrastruktur-Risiko.</li>
+  <li><strong>Server-Ownership.</strong> Wer besitzt später den Server? Empfehlung: eigener Hetzner-Account des Kreises (Größenordnung 7 bis 15 Euro pro Monat bei Neubuchung, Stand 2026-08) statt dauerhafter Mitnutzung. Der Account gehört dem Verein, nicht einer Privatperson, sonst ist der nächste Vorstandswechsel ein Infrastruktur-Risiko.</li>
   <li><strong>Domain und DNS-Verwaltung.</strong> Welche Domain, wer verwaltet die DNS-Zone? Siehe Abschnitt 3, die Antwort bestimmt, wie schmerzhaft der spätere Umzug wird.</li>
   <li><strong>Scope.</strong> Was gehört in den ersten Ausbau? Der Kern des Standards ist Nextcloud plus Talk-HPB plus Collabora plus Whiteboard. Kompetenz-Hub, eigene n8n-Instanz und Analytics sind kreisspezifische Extras und gehören nicht in den Tag-1-Scope.</li>
   <li><strong>Langfrist-Admin.</strong> Wer betreut das System nach dem Umzug? Zwei Modelle: zentraler Admin mit SSH-Zugang (etwa der Paten-Kreis oder eine WJD-Struktur) oder der Kreis selbst mit sauberer Übergabe-Doku. Beides ist legitim, aber es muss vor dem Umzug entschieden sein, weil davon Sudo-Konfiguration, Backup-Verantwortung und Update-Betrieb abhängen.</li>
@@ -189,7 +189,7 @@
 <p><strong>Recording und lokale Transkription.</strong> Ein Recording-Backend für Talk plus lokales Whisper-Speech-to-Text braucht in der Größenordnung 8 GB RAM und passt damit nicht als Co-Tenant auf einen ausgelasteten Paten-Server. Wichtig für die Positionierung des Standards: Die Transkription läuft lokal auf dem Kreis-Server. Externe STT-APIs widersprechen dem Souveränitäts-Versprechen des Systems ("euer Audio verlässt nie euren Server"), und die günstigen Inference-Angebote der Hoster können kein Audio. Wer Transkription will, plant den Server entsprechend größer.</p>
 
 <h2>8. Kostenrahmen</h2>
-<p>Belegte Zahl aus der Referenz-Praxis: Ein eigener Hetzner-Cloud-Server für den Kern-Stack liegt bei etwa 5 bis 10 Euro pro Monat. Alles Weitere ist Empfehlung, keine erhobene Zahl:</p>
+<p>Die Referenz zahlt für ihren Bestands-Server einstellige Euro pro Monat; bei Neubuchung liegt die passende Klasse derzeit bei rund 7 bis 15 Euro pro Monat (Stand 2026-08). Alles Weitere ist Empfehlung, keine erhobene Zahl:</p>
 <ul>
   <li><strong>Demo-Phase: 0 Euro für den Interessenten-Kreis.</strong> Der Paten-Kreis trägt die Grenzkosten (im Wesentlichen RAM auf vorhandener Hardware).</li>
   <li><strong>Domain:</strong> Größenordnung 10 bis 20 Euro pro Jahr beim Registrar, abhängig von TLD und Anbieter (unbestätigt, marktüblich).</li>
