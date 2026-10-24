@@ -12,11 +12,11 @@
 #  unattended-upgrades: https://ubuntu.com/server/docs/how-to/software/automatic-updates/ )
 #
 # Schritte:
-#   1. System aktualisieren
+#   1. System aktualisieren, Journal auf 1 GB begrenzen
 #   2. Non-Root-Admin-User sicherstellen (sudo-Gruppe, SSH-Key)
 #   3. unattended-upgrades pruefen (auf Ubuntu Server per Default aktiv)
 #   4. Firewall ufw: SSH ZUERST erlauben, dann aktivieren, dann 80/443
-#   5. Apache + Reverse-Proxy-Module
+#   5. Apache + Reverse-Proxy-Module, HTTP/2, mpm_event-Pruefung
 #   6. Docker aus dem offiziellen apt-Repo (deb822-Format)
 #   7. certbot als Snap
 #   8. NUR mit Flag --ssh-haerten: PasswordAuthentication no, PermitRootLogin no
@@ -54,7 +54,7 @@ brauche() {
     exit 1
   fi
 }
-brauche KREIS_NAME SSH_USER
+brauche KREIS_NAME SSH_USER NC_DOMAIN
 
 SSH_HAERTEN="nein"
 [ "${1:-}" = "--ssh-haerten" ] && SSH_HAERTEN="ja"
@@ -73,6 +73,12 @@ echo "### 1. System aktualisieren"
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
 apt-get upgrade -y -q
+# Journal begrenzen: ungedeckelt waechst es auf kleinen Platten in den
+# Gigabyte-Bereich (Referenz: 2,7 GB bei 88 % Plattenbelegung).
+mkdir -p /etc/systemd/journald.conf.d
+printf '[Journal]\nSystemMaxUse=1G\n' > /etc/systemd/journald.conf.d/50-wjd-groesse.conf
+systemctl restart systemd-journald
+echo "  Journal auf 1 GB begrenzt"
 
 # ---------------------------------------------------------------------------
 # 2. Non-Root-Admin-User (SSH_USER) sicherstellen
@@ -143,10 +149,24 @@ apt-get install -y -q apache2
 # proxy/proxy_http: Reverse Proxy auf HTTP-Backends (Nextcloud-Container)
 # proxy_wstunnel: WebSocket-Backends (n8n, Talk-HPB), headers: X-Forwarded-*
 # ssl/rewrite: TLS-vHosts und Redirects (certbot nutzt beide)
-a2enmod -q proxy proxy_http proxy_wstunnel headers ssl rewrite >/dev/null
+# http2: HTTP/2 fuer alle TLS-vHosts (braucht mpm_event, siehe unten)
+a2enmod -q proxy proxy_http proxy_wstunnel headers ssl rewrite http2 >/dev/null
+# Weg A braucht kein PHP auf dem Host. Ohne mod_php laeuft Apache mit
+# mpm_event (Threads, deutlich sparsamer als prefork, Voraussetzung fuer HTTP/2).
+if [ "$(a2query -M)" != "event" ]; then
+  echo "  WARNUNG: Apache-MPM ist $(a2query -M), nicht event. Ist mod_php installiert?"
+fi
+cat > /etc/apache2/conf-available/wjd-basis.conf <<APACHECONF
+# WJ-Kreis-Digital-Standard: Apache-Grundeinstellungen (01-provision-server.sh)
+Protocols h2 http/1.1
+ServerName ${NC_DOMAIN}
+ServerTokens Prod
+ServerSignature Off
+APACHECONF
+a2enconf -q wjd-basis
 apache2ctl configtest
 systemctl reload apache2
-echo "  Apache laeuft, Module aktiv"
+echo "  Apache laeuft (MPM $(a2query -M)), Module aktiv, HTTP/2 an"
 
 # ---------------------------------------------------------------------------
 # 6. Docker aus dem offiziellen apt-Repo (nicht docker.io, kein Convenience-Script)

@@ -19,13 +19,19 @@
 #   1. App-Updates: occ app:update --all
 #   2. Core-Updates: docker compose pull + up -d (Image-basiert; beim
 #      offiziellen Nextcloud-Image ist das der Update-Weg statt updater.phar)
+#      und warten, bis alle Healthchecks gruen sind
 #   3. Self-Heal: haengengebliebene DB-Upgrades und Wartungsmodus aufloesen
-#   4. Status-Zeile und Reboot-Hinweis ins Log
+#   4. Nacharbeiten: fehlende DB-Indizes/-Spalten/-Primaerschluessel, bei
+#      Versionswechsel zusaetzlich maintenance:repair --include-expensive
+#      (Mimetype-Migrationen), notify_push nach App-Update neu starten
+#   5. Status-Zeile, Container-Zustand und Reboot-Hinweis ins Log
 #
 # Richtwert-Hinweis: der Image-Tag "stable" folgt auch Major-Releases. Wer
 # nur Point-Releases will, pinnt in der Compose-Datei einen Major-Tag
 # (z. B. nextcloud:31-apache) und hebt Majors bewusst manuell an (Kapitel 06:
-# vorher Backup-Trio nach BACKUP_ZIEL, Ablage nextcloud-pre<major>).
+# vorher manueller Lauf des Backup-Workers aus 05-backup.sh). Das naechtliche
+# Backup (BACKUP_ZEIT) laeuft vor diesem Update, jedes Update setzt also auf
+# einem frischen Stand auf.
 # ============================================================================
 set -euo pipefail
 
@@ -93,13 +99,16 @@ COMPOSE="docker compose -f ${INSTANZ_DIR}/docker-compose.yml"
 OCC="docker exec -u www-data ${NC_CONTAINER} php occ"
 
 echo "===== \$(date -Is) autoupdate start ====="
+version_vorher=\$(\$OCC status 2>/dev/null | awk '/versionstring/ {print \$3}')
 
 echo "--- app updates"
-\$OCC app:update --all
+app_ausgabe=\$(\$OCC app:update --all 2>&1)
+echo "\$app_ausgabe"
 
 echo "--- core update (image pull, Tag siehe docker-compose.yml)"
 \$COMPOSE pull --quiet
-\$COMPOSE up -d
+# --wait: erst weiter, wenn alle Healthchecks gruen sind (max. 10 Minuten)
+\$COMPOSE up -d --wait --wait-timeout 600
 
 # Self-heal: haengengebliebene Upgrades zu Ende fuehren.
 status=\$(\$OCC status 2>/dev/null)
@@ -112,8 +121,28 @@ if \$OCC status 2>/dev/null | grep -q "maintenance: true"; then
   \$OCC maintenance:mode --off
 fi
 
+# Nacharbeiten, die Nextcloud bei Upgrades bewusst NICHT selbst macht.
+# Ohne Bedarf sind die db:add-missing-* Befehle sofort fertig.
+echo "--- datenbank: fehlende indizes, spalten, primaerschluessel"
+\$OCC db:add-missing-indices
+\$OCC db:add-missing-columns
+\$OCC db:add-missing-primary-keys
+version_nachher=\$(\$OCC status 2>/dev/null | awk '/versionstring/ {print \$3}')
+if [ -n "\$version_nachher" ] && [ "\$version_nachher" != "\$version_vorher" ]; then
+  echo "--- versionswechsel \$version_vorher -> \$version_nachher: reparatur inkl. mimetype-migration"
+  \$OCC maintenance:repair --include-expensive
+fi
+
+# Das notify_push-Binary liegt im Volume; nach einem App-Update muss der
+# Container das neue Binary laden.
+if echo "\$app_ausgabe" | grep -q "notify_push"; then
+  echo "--- notify_push aktualisiert: container neu starten"
+  \$COMPOSE restart notify_push
+fi
+
 echo "--- final status"
 \$OCC status | grep -E "versionstring|maintenance|needsDbUpgrade"
+\$COMPOSE ps --format '{{.Service}}: {{.Status}}'
 
 if [ -f /var/run/reboot-required ]; then
   echo "NOTE: OS-Reboot ausstehend (Kernel/libc-Update)"

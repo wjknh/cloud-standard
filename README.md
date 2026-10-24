@@ -38,7 +38,7 @@ Kapitel 04 hat dabei den größten kreisübergreifenden Sofortwert: VereinOnline
 
 Die Inventare (`inventory-*.md`), die Flow-Kataloge und die QA-Protokolle (`qa-*.md`) sind die Faktenbasis und das Prüfprotokoll der Kapitel. Sie sind interne Arbeitsunterlagen des Digitalressorts und deshalb im veröffentlichten Repo (github.com/wjknh/cloud-standard) bewusst nicht enthalten; wo Kapitel auf meta/-Dateien verweisen, ist die interne Faktenbasis der Referenz gemeint. Zum veröffentlichten Paket gehören die Kapitel, der Konfigurator, scripts/ und flows/.
 
-Zwei ausführbare Beigaben gehören dagegen zum publizierbaren Paket: Der **Konfigurator** (`konfigurator.html`, lokal im Browser zu öffnen) erzeugt aus einem Formular die `kreis.conf` mit allen kreisspezifischen Werten; er überträgt keine Daten und fragt keine Secrets ab. Und der Ordner **`scripts/`** enthält die Provisionierungs-Scripts (`01-provision-server.sh` bis `04-autoupdate.sh`) samt `kreis.conf.example` und `README-scripts.md` mit Rollback-Hinweisen; Kapitel 08 beschreibt, wann welches Script läuft.
+Zwei ausführbare Beigaben gehören dagegen zum publizierbaren Paket: Der **Konfigurator** (`konfigurator.html`, lokal im Browser zu öffnen) erzeugt aus einem Formular die `kreis.conf` mit allen kreisspezifischen Werten; er überträgt keine Daten und fragt keine Secrets ab. Und der Ordner **`scripts/`** enthält die Provisionierungs-Scripts (`01-provision-server.sh` bis `05-backup.sh`) samt `kreis.conf.example` und `README-scripts.md` mit Rollback-Hinweisen; Kapitel 08 beschreibt, wann welches Script läuft.
 
 ## Grundsätze aller Kapitel
 

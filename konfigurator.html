@@ -445,7 +445,21 @@
       <div class="field" data-var="BACKUP_ZIEL">
         <label for="f_BACKUP_ZIEL"><span class="varname">BACKUP_ZIEL</span> <span class="req">*</span> · Backup-Ziel</label>
         <input type="text" id="f_BACKUP_ZIEL" placeholder="/var/backups/nextcloud">
-        <p class="help">Ziel des Backup-Trios (DB-Dump, Config, Daten; Kapitel 06). Absoluter Pfad oder Remote-Ziel (z. B. Storage Box via rsync/borg).</p>
+        <p class="help">Lokales, verschlüsseltes Backup-Repository (restic) auf dem Server: DB-Dump, Config und Daten, jede Nacht (Kapitel 06, Script 05). Absoluter Pfad.</p>
+        <p class="error-msg"></p>
+      </div>
+
+      <div class="field" data-var="BACKUP_ZEIT">
+        <label for="f_BACKUP_ZEIT"><span class="varname">BACKUP_ZEIT</span> <span class="opt">Default: 01:45</span></label>
+        <input type="text" id="f_BACKUP_ZEIT" value="01:45">
+        <p class="help">Startzeit des nächtlichen Backups (Format HH:MM, 24h). Vor die Update-Zeit legen, damit jedes Update auf einem frischen Backup aufsetzt.</p>
+        <p class="error-msg"></p>
+      </div>
+
+      <div class="field" data-var="BACKUP_OFFSITE_REPO">
+        <label for="f_BACKUP_OFFSITE_REPO"><span class="varname">BACKUP_OFFSITE_REPO</span> <span class="opt">optional, dringend empfohlen</span></label>
+        <input type="text" id="f_BACKUP_OFFSITE_REPO" placeholder="sftp:u123456@u123456.your-storagebox.de:/wj-kreis">
+        <p class="help">Zweites Backup außer Haus (restic-Repository, z. B. Hetzner Storage Box per SFTP). Ohne dieses Ziel schützt das Backup nicht gegen „Server weg“ (Kapitel 06).</p>
         <p class="error-msg"></p>
       </div>
 
@@ -762,7 +776,19 @@
     },
     BACKUP_ZIEL: function (v) {
       if (!v) return "Pflichtfeld: Backup-Ziel.";
-      if (v.indexOf("<") !== -1 || v.indexOf('"') !== -1) return "Keine Spitzklammern oder Anführungszeichen; echten Pfad oder echtes Remote-Ziel eintragen.";
+      if (v.indexOf("<") !== -1 || v.indexOf('"') !== -1) return "Keine Spitzklammern oder Anführungszeichen; echten Pfad eintragen.";
+      if (v.charAt(0) !== "/") return "Absoluter Pfad auf dem Server, z. B. /var/backups/nextcloud. Ein Ziel außer Haus gehört in BACKUP_OFFSITE_REPO.";
+      return "";
+    },
+    BACKUP_ZEIT: function (v) {
+      if (!v) return "Darf nicht leer sein (Default: 01:45).";
+      if (!RX.uhrzeit.test(v)) return "Format HH:MM (24h), z. B. 01:45.";
+      return "";
+    },
+    BACKUP_OFFSITE_REPO: function (v) {
+      if (!v) return "";
+      if (v.indexOf("<") !== -1 || v.indexOf('"') !== -1) return "Keine Spitzklammern oder Anführungszeichen.";
+      if (!/^(sftp:|s3:|rest:|b2:|azure:|gs:|rclone:|swift:|\/)/.test(v)) return "restic-Repository-Syntax, z. B. sftp:user@host:/pfad oder s3:...";
       return "";
     },
     FLOW_ENABLED: function () { return ""; },
@@ -831,7 +857,8 @@
     USER_QUOTA_DEFAULT: "User-Quota", ADMIN_EMAIL: "Admin-Mailadresse", SMTP_FROM: "SMTP-Absender",
     SMTP_HOST: "SMTP-Server", SMTP_PORT: "SMTP-Port", SMTP_SECURE: "SMTP-Verschlüsselung",
     SMTP_USER: "SMTP-Login", SMTP_PASSWORD_KEY: "SMTP-Passwort-Key-Name",
-    UPDATE_ZEIT: "Update-Zeit", BACKUP_ZIEL: "Backup-Ziel", FLOW_ENABLED: "Flow-Schalter",
+    UPDATE_ZEIT: "Update-Zeit", BACKUP_ZIEL: "Backup-Ziel", BACKUP_ZEIT: "Backup-Zeit",
+    BACKUP_OFFSITE_REPO: "Backup außer Haus", FLOW_ENABLED: "Flow-Schalter",
     VO_API_URL: "VereinOnline-API-URL", NC_BOT_USER: "Nextcloud-Bot-User",
     TALK_ZIEL_TOKEN: "Talk-Ziel-Raum-Token", CORS_ALLOWLIST: "CORS-Allowlist",
     VO_INTERESSENTEN_GRUPPE_ID: "VO-Interessenten-Gruppen-ID",
@@ -1041,8 +1068,14 @@
     add("# Uhrzeit des naechtlichen Autoupdate-Laufs (Format HH:MM, 24h).");
     add("UPDATE_ZEIT=" + q("UPDATE_ZEIT"));
     add("");
-    add("# Ziel des Backup-Trios (DB-Dump, Config, Daten; Kapitel 06).");
+    add("# Lokales restic-Repository fuer das naechtliche Backup (Kapitel 06, Script 05).");
     add("BACKUP_ZIEL=" + q("BACKUP_ZIEL"));
+    add("");
+    add("# Startzeit des naechtlichen Backups (HH:MM, 24h), vor UPDATE_ZEIT legen.");
+    add("BACKUP_ZEIT=" + q("BACKUP_ZEIT"));
+    add("");
+    add("# Zweites Backup ausser Haus (restic-Repository), leer = nur lokal.");
+    add("BACKUP_OFFSITE_REPO=" + q("BACKUP_OFFSITE_REPO"));
     add("");
     add("# Flow-Schicht (n8n + VereinOnline-Anbindung) aktiv? \"ja\" oder \"nein\".");
     add("# \"nein\" = VO-freie Variante: Kapitel 04/05 und Flow-Variablen entfallen.");

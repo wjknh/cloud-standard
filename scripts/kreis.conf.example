@@ -149,9 +149,19 @@ SMTP_PASSWORD_KEY="<WJMS_SMTP_PASSWORD>"
 # Nachts, ausserhalb eurer Nutzungszeiten. Default: "02:30".
 UPDATE_ZEIT="02:30"
 
-# Ziel des Backup-Trios (DB-Dump, Config, Daten; Kapitel 06). Lokaler Pfad
-# oder Remote-Ziel (z. B. Storage Box via rsync/borg). Pflicht.
+# Lokales, verschluesseltes Backup-Repository (restic) fuer das naechtliche
+# Backup aus Script 05: DB-Dump, Config, Daten (Kapitel 06). Absoluter Pfad. Pflicht.
 BACKUP_ZIEL="</var/backups/nextcloud>"
+
+# Uhrzeit des naechtlichen Backups (HH:MM, 24h). VOR UPDATE_ZEIT legen, damit
+# jedes Update auf einem frischen Backup aufsetzt. Default: "01:45".
+BACKUP_ZEIT="01:45"
+
+# Zweites Backup ausser Haus (restic-Repository-Syntax), z. B. Hetzner Storage
+# Box: "sftp:u123456@u123456.your-storagebox.de:/wj-kreis". Leer = nur lokal.
+# Dringend empfohlen: ein Backup auf demselben Server schuetzt nicht gegen
+# "Server weg". SFTP braucht vorher SSH-Key-Login fuer root (Kapitel 06).
+BACKUP_OFFSITE_REPO=""
 
 # Flow-Schicht (n8n + VereinOnline-Anbindung) aktiv? "ja" oder "nein".
 # "nein" = VO-freie Variante: Kapitel 04/05 und Flow-Variablen entfallen. Default: "nein".

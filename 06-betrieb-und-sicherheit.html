@@ -132,7 +132,7 @@
 
 <h3>1.1 Betriebssystem</h3>
 
-<p>Das OS (Ubuntu 24.04 auf der Referenz) spielt Sicherheitsupdates selbstständig ein: <code>unattended-upgrades</code>, bewusst ohne automatischen Reboot. Ein Reboot-Fenster plant ihr manuell, wenn ein Kernel-Update ansteht; alles andere läuft ohne Zutun.</p>
+<p>Das OS (Ubuntu 26.04 auf der Referenz) spielt Sicherheitsupdates selbstständig ein: <code>unattended-upgrades</code>, bewusst ohne automatischen Reboot. Ein Reboot-Fenster plant ihr manuell, wenn ein Kernel-Update ansteht; alles andere läuft ohne Zutun.</p>
 
 <h3>1.2 Nextcloud: das Nachtscript mit Self-Heal</h3>
 
@@ -146,20 +146,24 @@
 
 <p>Alles landet im Log <code>/var/log/nextcloud-autoupdate.log</code>, monatlich rotiert per logrotate. Damit das Script ohne Passwort-Eingabe laufen kann, braucht es einen Sudoers-Eintrag, und zwar einen chirurgisch engen: NOPASSWD ausschließlich für das exakte occ-Pattern (<code>sudo -u www-data php /var/www/html/occ ...</code>) und für <code>updater.phar</code>. Alles andere bleibt passwortpflichtig. Das ist die Balance zwischen Automatisierbarkeit und Angriffsfläche.</p>
 
+<p>Im Docker-Weg übernimmt <code>scripts/04-autoupdate.sh</code> dieselbe Rolle für die Container-Instanz: App-Updates, neues Image ziehen, Container neu starten und warten, bis alle Healthchecks grün sind, dann Self-Heal. Danach erledigt es, was Nextcloud bei Upgrades bewusst nicht selbst tut: fehlende Datenbank-Indizes, -Spalten und -Primärschlüssel anlegen, bei einem Versionswechsel zusätzlich <code>occ maintenance:repair --include-expensive</code> (Mimetype-Migrationen), und nach einem Update der App notify_push den Push-Container neu starten. Log: <code>/var/log/&lt;instanz&gt;-autoupdate.log</code>.</p>
+
 <h3>1.3 Major-Upgrades bleiben Handarbeit</h3>
 
 <p>Ein Major-Sprung (etwa Nextcloud 32 auf 33) ist ein geplanter Eingriff, kein Nachtjob. Zwei Lehren aus der Referenz:</p>
 
 <ul>
 <li><strong>Update-Channel prüfen</strong>: Steht der Channel auf <code>production</code>, zieht der Updater nur Patch-Versionen und der Major-Sprung erscheint nie. Fix: <code>occ config:system:set updater.release.channel --value stable</code>.</li>
-<li><strong>Backup-Trio vorher</strong>: DB-Dump, Code+Data-Tarball, Config-Snapshot, abgelegt nach dem Muster <code>/var/backups/nextcloud-pre&lt;major&gt;/</code>. Nach ein paar Wochen stabilem Betrieb dürft ihr das Trio löschen.</li>
+<li><strong>Backup-Trio vorher</strong>: DB-Dump, Code+Data-Tarball, Config-Snapshot, abgelegt nach dem Muster <code>/var/backups/nextcloud-pre&lt;major&gt;/</code>. Nach ein paar Wochen stabilem Betrieb dürft ihr das Trio löschen. Im Docker-Weg reicht stattdessen ein manueller Lauf des Backup-Workers aus Script 05 (<code>/usr/local/sbin/&lt;instanz&gt;-backup.sh</code>) direkt vor dem Upgrade.</li>
 </ul>
 
 <p>Nach jedem Core-Upgrade gehören die Docker-Sidecars (Talk-HPB, Collabora, Whiteboard) einmal durchgestartet: <code>docker pull</code> plus Container-Restart, auch wenn das Image "up to date" meldet. Die Container brauchen eine frische Verbindung zur upgegradeten Nextcloud.</p>
 
 <h2>2. Backup-Konzept</h2>
 
-<p>Ehrlicher Befund aus der Referenz: Das Backup-Regime ist dort gelebte Praxis, aber noch nicht vollständig als Script im Repo. Belegt sind das Backup-Trio vor Major-Upgrades (Abschnitt 1.3) und ein Cron-Backup des Kompetenz-Hubs alle 3 Stunden. Für den Standard formulieren wir daraus die Soll-Architektur; die Punkte ohne Repo-Artefakt sind als Empfehlung markiert.</p>
+<p>Für den Docker-Weg ist das Backup seit 2026-10-24 geskriptet: <code>scripts/05-backup.sh</code> richtet ein nächtliches Backup mit restic ein (verschlüsselt, dedupliziert, inkrementell). Gesichert werden ein PostgreSQL-Dump, <code>config</code>, <code>data</code>, <code>custom_apps</code> und <code>themes</code> der Nextcloud sowie <code>.env</code> und <code>docker-compose.yml</code>; Vorschaubilder und Caches bleiben draußen, weil Nextcloud sie neu erzeugt. Während Dump und Dateisicherung ist der Wartungsmodus an, damit Datenbank und Dateien zusammenpassen (bei Kreis-Instanzen nachts wenige Sekunden). Ziel ist ein lokales Repository unter <code>BACKUP_ZIEL</code> und, dringend empfohlen, ein zweites außer Haus unter <code>BACKUP_OFFSITE_REPO</code>. Das restic-Passwort entsteht nur auf dem Server und gehört sofort in eure Secret-Ablage (Abschnitt 3); ohne es ist jedes Backup wertlos.</p>
+
+<p>Auf der bare-metal-Referenz ist das Backup-Regime dagegen noch gelebte Praxis ohne Script: Belegt sind das Backup-Trio vor Major-Upgrades (Abschnitt 1.3), ein täglicher n8n-Backup-Cron mit Kopie auf einen zweiten Server und ein Cron-Backup des Kompetenz-Hubs alle 3 Stunden.</p>
 
 <p>Was ein Kreis-Backup abdecken muss:</p>
 
@@ -169,10 +173,10 @@
 <tr><th>Was</th><th>Warum</th><th>Status Referenz</th></tr>
 </thead>
 <tbody>
-<tr><td>Nextcloud-Datenbank (Dump)</td><td>ohne DB sind die Dateien nur ein Haufen Blobs</td><td>vor Major-Upgrades belegt; täglich = Empfehlung</td></tr>
+<tr><td>Nextcloud-Datenbank (Dump)</td><td>ohne DB sind die Dateien nur ein Haufen Blobs</td><td>Docker-Weg: täglich per Script 05 (Demo seit 2026-10-24); bare-metal: vor Major-Upgrades</td></tr>
 <tr><td>Nextcloud data-Verzeichnis</td><td>die eigentlichen Dateien</td><td>wie oben</td></tr>
 <tr><td>Nextcloud config.php</td><td>Instanz-Identität, Salts, Secrets</td><td>im Backup-Trio enthalten</td></tr>
-<tr><td>n8n <code>/opt/n8n/data</code></td><td>Workflows und verschlüsselte Credentials</td><td>offen, als Backup-Cron einzurichten</td></tr>
+<tr><td>n8n <code>/opt/n8n/data</code></td><td>Workflows und verschlüsselte Credentials</td><td>täglicher Backup-Cron seit 2026-08-29, Kopie auf zweitem Server</td></tr>
 <tr><td><code>N8N_ENCRYPTION_KEY</code></td><td>ohne ihn ist das n8n-Backup halb wertlos (siehe Abschnitt 3)</td><td>liegt root-only in der Compose-Datei, gehört zusätzlich in die sichere Ablage</td></tr>
 <tr><td>Docker-Volumes weiterer Dienste (z. B. Demo-Instanz, Analytics)</td><td>je nach Kreis-Scope</td><td>teilweise (Kompetenz-Hub alle 3 h)</td></tr>
 </tbody>
@@ -182,9 +186,9 @@
 <p>Drei Empfehlungen dazu, alle drei ja/nein prüfbar:</p>
 
 <ol>
-<li><strong>Täglicher Backup-Cron</strong> für DB-Dump und Data-Verzeichnis, mit Aufbewahrung von mindestens 7 Tagesständen.</li>
-<li><strong>Offsite-Kopie</strong>: Ein Backup auf demselben Server schützt gegen "occ upgrade ging schief", aber nicht gegen "Server weg". Hetzner-Storage-Box, ein zweiter Server oder ein verschlüsseltes Ziel beim Kreis reichen.</li>
-<li><strong>Restore-Probe einmal pro Amtsjahr</strong>: Ein Backup, das nie zurückgespielt wurde, ist eine Hoffnung, kein Backup. Die Demo-Replika-Mechanik (Kapitel Rollout-Runbook) eignet sich als Restore-Ziel.</li>
+<li><strong>Täglicher Backup-Cron</strong> für DB-Dump und Data-Verzeichnis, mit Aufbewahrung von mindestens 7 Tagesständen. Script 05 hält 7 tägliche, 4 wöchentliche und 6 monatliche Stände.</li>
+<li><strong>Offsite-Kopie</strong>: Ein Backup auf demselben Server schützt gegen "occ upgrade ging schief", aber nicht gegen "Server weg". Hetzner-Storage-Box, ein zweiter Server oder ein verschlüsseltes Ziel beim Kreis reichen. In Script 05 ist das <code>BACKUP_OFFSITE_REPO</code>, etwa eine Hetzner Storage Box per SFTP.</li>
+<li><strong>Restore-Probe einmal pro Amtsjahr</strong>: Ein Backup, das nie zurückgespielt wurde, ist eine Hoffnung, kein Backup. Die Demo-Replika-Mechanik (Kapitel Rollout-Runbook) eignet sich als Restore-Ziel. Script 05 bringt dafür <code>--restore-probe</code> mit: Es spielt den letzten Stand in ein temporäres Verzeichnis zurück und prüft DB-Dump und <code>config.php</code>, ohne die laufende Instanz anzufassen.</li>
 </ol>
 
 <h2>3. Secrets-Handling: das Vault-Prinzip</h2>
@@ -265,16 +269,18 @@ occ maintenance:mode --off      # schaltet den Wartungsmodus ab
 
 <p>Die Merkregel hinter beiden Fällen, wortwörtlich aus dem Blueprint der Referenz: Generiert ein Container seine Config im Entrypoint aus Env-Variablen, patcht man den Entrypoint per read-only Bind-Mount, nie die generierte Config im laufenden Container. Und generell gilt für geteilte Container: Ein Update betrifft immer alle angebundenen Instanzen gleichzeitig, also nach jedem Update jede Instanz einzeln verifizieren, nicht nur die Haupt-Instanz.</p>
 
+<p><strong>Rollback-Container</strong>: Wer beim Update den alten Container als Rückweg nur stoppt und umbenennt, setzt sofort <code>docker update --restart=no &lt;name&gt;</code>. Sonst startet er beim nächsten Neustart des Docker-Daemons (Paket-Update, Reboot) wieder mit und belegt die Ports, und der neue Container läuft zwar "healthy", aber ohne Port. Auf der Referenz ist genau das am 2026-10-24 passiert; repariert hat es erst ein frisch erzeugter Container, ein Neustart reichte nicht.</p>
+
 <h2>Checkliste</h2>
 
 <p>Einmalig bei der Einrichtung:</p>
 
 <ul>
 <li class="check"><code>unattended-upgrades</code> aktiv, Auto-Reboot aus?</li>
-<li class="check"><code>nextcloud-autoupdate.sh</code> installiert, Cron-Eintrag vorhanden, Log-Datei wächst?</li>
+<li class="check">Autoupdate installiert (Docker-Weg: <code>04-autoupdate.sh</code>, bare-metal: <code>nextcloud-autoupdate.sh</code>), Cron-Eintrag vorhanden, Log-Datei wächst?</li>
 <li class="check">Sudoers-Eintrag NOPASSWD nur für occ-Pattern und updater.phar, nichts weiter?</li>
 <li class="check">Update-Channel steht auf <code>stable</code> (<code>occ config:system:get updater.release.channel</code>)?</li>
-<li class="check">Backup-Cron für DB-Dump und Data-Verzeichnis eingerichtet, Offsite-Ziel definiert?</li>
+<li class="check"><code>05-backup.sh</code> installiert, erster Lauf und <code>--restore-probe</code> erfolgreich, <code>BACKUP_OFFSITE_REPO</code> gesetzt, restic-Passwort in der Secret-Ablage?</li>
 <li class="check"><code>N8N_ENCRYPTION_KEY</code> an einem zweiten sicheren Ort gesichert (getrennt vom Server)?</li>
 <li class="check">Secrets-Register angelegt (Key-Namen und Ablageorte, keine Werte)?</li>
 <li class="check">Kein Secret-Wert in Repo, Doku oder Chat auffindbar (Stichproben-grep)?</li>
@@ -290,7 +296,7 @@ occ maintenance:mode --off      # schaltet den Wartungsmodus ab
 <li class="check"><code>/var/log/nextcloud-autoupdate.log</code> auf Fehler durchgesehen?</li>
 <li class="check">Admin-Übersicht (serverinfo): RAM, Platte, Warnungen geprüft?</li>
 <li class="check"><code>docker ps</code>: alle Container Up, Healthchecks grün?</li>
-<li class="check">Jüngstes Backup vorhanden und plausibel groß?</li>
+<li class="check">Jüngstes Backup vorhanden und plausibel groß (<code>restic snapshots</code>, Backup-Log ohne Fehler)?</li>
 </ul>
 
 <p>Bei jedem Image-Update geteilter Container:</p>
@@ -320,11 +326,11 @@ occ maintenance:mode --off      # schaltet den Wartungsmodus ab
 <tr><th>Baustein</th><th>Umsetzung auf hafen</th></tr>
 </thead>
 <tbody>
-<tr><td>OS-Updates</td><td>unattended-upgrades auf Ubuntu 24.04, ohne Auto-Reboot</td></tr>
+<tr><td>OS-Updates</td><td>unattended-upgrades auf Ubuntu 26.04 (Release-Upgrade 2026-10-24), ohne Auto-Reboot</td></tr>
 <tr><td>NC-Updates</td><td><code>/usr/local/sbin/nextcloud-autoupdate.sh</code>, täglich 02:30 via <code>/etc/cron.d/nextcloud-autoupdate</code>, Log <code>/var/log/nextcloud-autoupdate.log</code>, logrotate monatlich</td></tr>
 <tr><td>Self-Heal</td><td>im Nachtscript: <code>needsDbUpgrade</code> löst <code>occ upgrade</code> aus, hängender Maintenance-Mode wird abgeschaltet; Anlassfall war der abgebrochene Web-Updater beim Sprung auf 34.0.2 am 2026-08-13</td></tr>
 <tr><td>Sudoers</td><td>NOPASSWD nur für das occ-Pattern und (seit 2026-08-13) updater.phar</td></tr>
-<tr><td>Backups</td><td>Backup-Trio vor Major-Upgrades unter <code>/var/backups/nextcloud-pre&lt;major&gt;/</code>; Kompetenz-Hub alle 3 h per Cron; täglicher NC-Backup-Cron und n8n-Backup-Cron stehen als offene Punkte</td></tr>
+<tr><td>Backups</td><td>Backup-Trio vor Major-Upgrades unter <code>/var/backups/nextcloud-pre&lt;major&gt;/</code>; n8n täglich (seit 2026-08-29); Kompetenz-Hub alle 3 h per Cron; Demo-Instanz (Weg A) täglich per Script 05 mit restic und erfolgreicher Restore-Probe (seit 2026-10-24); täglicher Backup der bare-metal-Nextcloud steht noch offen</td></tr>
 <tr><td>Secrets</td><td>serverseitig generierte <code>.env</code>-Dateien (root, chmod 600), env-file-Übernahme bei Container-Recreates, <code>N8N_ENCRYPTION_KEY</code> root-only in <code>/opt/n8n/</code>, Secrets-Register im Inventar</td></tr>
 <tr><td>Service-Accounts</td><td>VO: der Lese-User (read), der Write-User (Anmeldungen), der Event-User (Event-CRUD); NC: <code>wj-bot</code> in Gruppe <code>Automation</code>, App-Token, keine User-Create-Rechte</td></tr>
 <tr><td>Monitoring</td><td>serverinfo, logreader, updatenotification, admin_audit, suspicious_login, bruteforcesettings aktiv; Container-Healthchecks für HPB und Whiteboard; RAM-Reserve nach Demo-Aufbau 2,7 GB (Server voll)</td></tr>

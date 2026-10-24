@@ -162,7 +162,11 @@
 
 <p>Warum Docker die Empfehlung ist: reproduzierbar aus Scripts, sauber getrennte Datenhaltung (DB, Redis, App-Volume), und der Umzug auf einen anderen Server ist ein Volume-Transfer statt einer Server-Archäologie.</p>
 
-<p><strong>Weg B: Bare-metal (die historische Referenz).</strong> So läuft hafen selbst: Nextcloud unter <code>/var/www/html</code>, Apache direkt, PHP 8.3. Das funktioniert und ist mit <code>setup-wj-nextcloud.sh</code> ebenfalls geskriptet (occ via <code>sudo -u www-data php /var/www/html/occ</code>), aber es ist gewachsener Zustand. Für neue Kreise gibt es keinen Grund, diesen Weg zu wählen; er ist dokumentiert, damit die Referenz nachvollziehbar bleibt.</p>
+<p><strong>Was der Stack enthält (Stand 2026-10-24).</strong> <code>scripts/02-nextcloud-docker.sh</code> erzeugt fünf Container: <code>db</code> (PostgreSQL), <code>redis</code> (mit Passwort, auch im internen Docker-Netz), <code>app</code> (Nextcloud), <code>cron</code> (führt alle fünf Minuten die Hintergrundjobs aus) und <code>notify_push</code> (Client Push: Desktop-Clients und Talk erfahren Änderungen sofort statt per Abfrage im Minutentakt). Alle Container haben Healthchecks, <code>app</code> startet erst, wenn Datenbank und Redis bereit sind. Im TLS-vHost setzt das Script den HSTS-Header und den Proxy für <code>/push</code>.</p>
+
+<p>Das Script ist wiederholbar. Ein zweiter Lauf auf einer bestehenden Instanz bringt sie auf diesen Stand, ergänzt fehlende Secrets in der <code>.env</code> und lässt vorhandene Secrets, Daten und den HTTPS-Redirect von certbot stehen. So wurde die Hochrhein-Demo am 2026-10-24 nachgezogen. Vorher fehlte im Docker-Weg der <code>cron</code>-Container, und die Hintergrundjobs der Demo standen wochenlang still, ohne dass es jemand bemerkt hat. Prüft deshalb nach jedem Aufsetzen <code>occ setupchecks</code> (Checkliste unten).</p>
+
+<p><strong>Weg B: Bare-metal (die historische Referenz).</strong> So läuft hafen selbst: Nextcloud unter <code>/var/www/html</code>, Apache direkt, seit 2026-10-24 mit PHP-FPM 8.5 und MySQL 8.4 auf Ubuntu 26.04. Das funktioniert und ist mit <code>setup-wj-nextcloud.sh</code> ebenfalls geskriptet (occ via <code>sudo -u www-data php /var/www/html/occ</code>), aber es ist gewachsener Zustand. Für neue Kreise gibt es keinen Grund, diesen Weg zu wählen; er ist dokumentiert, damit die Referenz nachvollziehbar bleibt. Der Umzug der Referenz selbst auf Weg A ist als nächstes Projekt geplant.</p>
 
 <p>In beiden Wegen ist das Struktur-Setup (Abschnitte 4 bis 6) identisch, nur der occ-Aufruf unterscheidet sich (docker exec vs. sudo). Die Setup-Scripts sind idempotent gebaut: gefahrlos wiederholbar, jeder Lauf stellt den Soll-Zustand her.</p>
 
@@ -189,7 +193,7 @@
     <tr><td>twofactor_totp, twofactor_webauthn</td><td>2FA-Provider (Abschnitt 8)</td></tr>
     <tr><td>files_automatedtagging</td><td>Auto-Tagging für DSGVO-Tags (Abschnitt 6)</td></tr>
     <tr><td>whiteboard</td><td>Whiteboard (braucht einen eigenen Container, optional)</td></tr>
-    <tr><td>notify_push</td><td>Push statt Polling für Client-Sync (optional, braucht systemd-Service plus Apache-Proxy <code>/push</code>; Gotcha: <code>trusted_proxies</code> muss die eigene Public-IP enthalten, sonst scheitert der interne Loop)</td></tr>
+    <tr><td>notify_push</td><td>Push statt Polling für Client-Sync und Talk-Benachrichtigungen. Im Docker-Weg fester Teil des Stacks: eigener Container, <code>02-nextcloud-docker.sh</code> richtet den Apache-Proxy <code>/push</code> und <code>occ notify_push:setup</code> ein. Bare-metal: systemd-Service plus Apache-Proxy <code>/push</code>; Gotcha dort: <code>trusted_proxies</code> muss die eigene Public-IP enthalten, sonst scheitert der interne Loop</td></tr>
     <tr><td>oidc</td><td>Nextcloud als Identity Provider für weitere Kreis-Dienste (optional; auf der Referenz live, die Einrichtung ist aber noch nicht als eigenes Kapitel dokumentiert, siehe <code>meta/qa-luecken.md</code>)</td></tr>
     <tr><td>webhook_listeners</td><td>Webhooks Richtung Flow/n8n (optional; im Standard bislang ungenutzt, alle Referenz-Flows arbeiten pull-basiert)</td></tr>
   </tbody>
@@ -253,7 +257,7 @@
 
 <p><strong>Basiskonfig</strong>: <code>default_phone_region</code> auf DE, <code>maintenance_window_start</code> setzen, SMTP für Systemmails konfigurieren (die Demo übernimmt die SMTP-Konfiguration Key für Key aus der Haupt-Instanz, ohne Werte auszugeben).</p>
 
-<p><strong>Background-Jobs auf Cron</strong>: Stellt die Nextcloud-Hintergrundjobs auf den Cron-Modus (<code>occ background:cron</code>) mit einem System-Cron alle 5 Minuten als www-data (bare-metal) bzw. einem Host-Cron mit <code>docker exec -u www-data &lt;container&gt; php cron.php</code> (Docker-Weg). Der AJAX-Default läuft nur, wenn gerade jemand die Weboberfläche offen hat, und lässt sonst Erinnerungen, Mail-Abruf und Aufräumjobs liegen. Ehrlicher Hinweis: Dieser Punkt ist im Demo-Compose-Stack der Referenz noch nicht als Script abgedeckt und auf der Haupt-Instanz nicht verifiziert erhoben (offener Punkt im Live-Inventar).</p>
+<p><strong>Background-Jobs auf Cron</strong>: Stellt die Nextcloud-Hintergrundjobs auf den Cron-Modus (<code>occ background:cron</code>). Im Docker-Weg erledigt das der <code>cron</code>-Container aus dem Stack (offizielles Image, Einstiegspunkt <code>/cron.sh</code>, alle 5 Minuten), und <code>02-nextcloud-docker.sh</code> stellt den Modus gleich mit um. Bare-metal: ein System-Cron alle 5 Minuten als www-data. Ob er läuft, zeigt <code>occ setupchecks</code> in der Zeile "Cron last run"; älter als ein paar Minuten darf sie nicht sein. Ohne laufenden Cron räumt Nextcloud nichts auf (Papierkorb, alte Versionen, Logs) und verschickt keine Benachrichtigungen.</p>
 
 <h2>7. Gäste-Konzept</h2>
 
@@ -295,9 +299,11 @@
 <p>Installation (Weg A, Docker):</p>
 
 <ul>
-  <li class="check">Compose-Stack (nextcloud:stable-apache, postgres:16-alpine, redis:alpine) bindet nur auf 127.0.0.1?</li>
+  <li class="check">Compose-Stack (db, redis, app, cron, notify_push) läuft, alle Healthchecks grün, Ports nur auf 127.0.0.1?</li>
   <li class="check"><code>.env</code> serverseitig generiert, chmod 600, kein Secret im Repo oder in einer Chat-Session?</li>
   <li class="check"><code>OVERWRITEHOST</code>, <code>OVERWRITEPROTOCOL</code>, <code>TRUSTED_PROXIES</code> gesetzt?</li>
+  <li class="check"><code>occ setupchecks</code>: "Cron last run" jünger als 10 Minuten, Client Push installiert, HTTP-Header korrekt (HSTS)?</li>
+  <li class="check"><code>occ notify_push:self-test</code> durchgehend grün?</li>
   <li class="check">Apache-vHost aktiv, Let's-Encrypt-Zertifikat geholt, <code>status.php</code> meldet <code>"installed":true</code>?</li>
   <li class="check"><code>default_phone_region</code>, <code>maintenance_window_start</code>, SMTP gesetzt; Admin-Passwort nur serverseitig abgelegt?</li>
 </ul>
@@ -329,8 +335,8 @@
 <p>So läuft es bei Konstanz-Hegau konkret (Live-Inventar 2026-08-13):</p>
 
 <ul>
-  <li><strong>Server</strong>: "hafen", Hetzner, Ubuntu 24.04, <code>hafen.wj-konstanz-hegau.de</code>. Nextcloud 34.0.2 bare-metal unter <code>/var/www/html</code> mit Apache und PHP 8.3 (historischer Weg B). Alle Dienste außer TURN/STUN binden auf 127.0.0.1 hinter Apache-vHosts mit Let's-Encrypt-TLS.</li>
-  <li><strong>Zweitinstanz als Beleg für Weg A</strong>: Die Hochrhein-Demo (<code>wjhcloud.wjknh.de</code>) läuft als Docker-Compose-Stack in <code>/srv/wjhcloud</code> auf demselben Server (Port 127.0.0.1:8085) und wurde komplett per Script aufgebaut; Collabora und Talk-HPB werden von der Hauptinstanz mitgenutzt.</li>
+  <li><strong>Server</strong>: "hafen", Hetzner, Ubuntu 26.04 (seit 2026-10-24), <code>hafen.wj-konstanz-hegau.de</code>. Nextcloud 35.0.2 bare-metal unter <code>/var/www/html</code> mit Apache, PHP-FPM 8.5 und MySQL 8.4 (historischer Weg B). Alle Dienste außer TURN/STUN binden auf 127.0.0.1 hinter Apache-vHosts mit Let's-Encrypt-TLS.</li>
+  <li><strong>Zweitinstanz als Beleg für Weg A</strong>: Die Hochrhein-Demo (<code>wjhcloud.wjknh.de</code>) läuft als Docker-Compose-Stack in <code>/srv/wjhcloud</code> auf demselben Server (Port 127.0.0.1:8085) und wurde komplett per Script aufgebaut; Collabora und Talk-HPB werden von der Hauptinstanz mitgenutzt. Seit 2026-10-24 auf dem vollen Template-Stand: <code>cron</code>, <code>notify_push</code>, Redis-Passwort, HSTS, nächtliches Autoupdate und Backup aus den Scripts 04 und 05.</li>
   <li><strong>Apps</strong>: 70 aktivierte Apps, darunter alle tragenden Apps aus Abschnitt 3; OpenProject-Integration als kreisspezifisches Extra.</li>
   <li><strong>Gruppen</strong>: 17 Gruppen nach dem Schema aus Abschnitt 4, inklusive Projektgruppe <code>LAKO_2029</code> und der technischen Gruppen <code>Automation</code> (Service-User wj-bot), <code>OpenProject</code> und <code>guest_app</code>.</li>
   <li><strong>Gruppenordner</strong>: 01 bis 09 exakt nach der Matrix in Abschnitt 5, plus der OpenProject-Sondermount. Belegung zum Erhebungszeitpunkt: <code>09_Fotos</code> ca. 540 MB, <code>02_Vorstand</code> ca. 5,7 MB, <code>08_Archiv</code> ca. 0,1 MB, Rest leer (Struktur steht, Befüllung läuft).</li>

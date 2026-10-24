@@ -2,7 +2,7 @@
 
 Kapitel 02 beginnt mit einem Server, auf dem Apache, Docker und certbot schon laufen. Dieses Kapitel schließt die Lücke davor: der komplette Weg von der Entscheidung "wir bestellen einen Server" bis zu genau diesem Zustand. Es gehört chronologisch VOR Kapitel 02, steht aber als 08 am Ende der Reihe, weil es nachträglich ergänzt wurde und die Kapitelnummern stabile Referenzen sind.
 
-Ein ehrlicher Hinweis vorweg: Die Referenz-Installation von WJ Konstanz-Hegau (Server "hafen") läuft auf Ubuntu 24.04 LTS und wurde historisch von Hand aufgebaut. Dieses Kapitel beschreibt den Standard für NEUE Server, und der heißt Ubuntu 26.04 LTS. Die Schrittfolge ist auf 26.04 recherchiert und im Script `scripts/01-provision-server.sh` ausführbar hinterlegt; die Faktengrundlage mit Quellen-URLs und Verifikations-Stand liegt in `meta/recherche-ubuntu-2604.md` (Stand 2026-08-14). Wo eine Aussage dort nur als Richtwert geführt ist, sagen wir das auch hier dazu.
+Ein ehrlicher Hinweis vorweg: Die Referenz-Installation von WJ Konstanz-Hegau (Server "hafen") läuft seit dem Release-Upgrade am 2026-10-24 auf Ubuntu 26.04 LTS, wurde aber historisch von Hand aufgebaut. Dieses Kapitel beschreibt den Standard für NEUE Server, und der heißt Ubuntu 26.04 LTS. Die Schrittfolge ist auf 26.04 recherchiert und im Script `scripts/01-provision-server.sh` ausführbar hinterlegt; die Faktengrundlage mit Quellen-URLs und Verifikations-Stand liegt in `meta/recherche-ubuntu-2604.md` (Stand 2026-08-14). Wo eine Aussage dort nur als Richtwert geführt ist, sagen wir das auch hier dazu.
 
 Der rote Faden des ganzen Kapitels ist Lockout-Vermeidung: Jeder Schritt, der einen Zugang schließen kann (SSH-Härtung, Firewall), wird erst ausgeführt, nachdem der neue Zugang nachweislich funktioniert. Das ist keine Erfindung von uns, sondern der gemeinsame Kern der Initial-Server-Setup-Guides von DigitalOcean und Hetzner (Quellen im Recherche-Dossier, Abschnitt 3).
 
@@ -180,6 +180,8 @@ systemctl reload apache2
 
 `proxy`/`proxy_http` für die HTTP-Backends, `proxy_wstunnel` für WebSockets (n8n, Talk-HPB), `headers` für X-Forwarded-Header, `ssl` und `rewrite` für die TLS-vHosts und Redirects, die certbot anlegt.
 
+Script 01 schaltet zusätzlich `http2` ein und legt `/etc/apache2/conf-available/wjd-basis.conf` an: `Protocols h2 http/1.1`, ein globaler `ServerName` und knappe Server-Signaturen (`ServerTokens Prod`, `ServerSignature Off`). HTTP/2 braucht das Prozessmodell `mpm_event`; das ist Ubuntus Standard, solange kein `mod_php` auf dem Host liegt, und im Docker-Weg liegt keins dort. Script 01 prüft das und warnt sonst. Außerdem begrenzt es das System-Journal auf 1 GB; auf der Referenz wuchs es ungedeckelt auf 2,7 GB, während die Platte schon zu 88 % voll war.
+
 **Docker aus dem offiziellen apt-Repo**. Nicht das Ubuntu-Paket `docker.io`, nicht das Convenience-Script; das offizielle Repo ist der von Docker empfohlene Weg und unterstützt Ubuntu 26.04 explizit (Quelle: Docker-Installationsdoku, im Dossier verifiziert). GPG-Key ablegen, Repo im deb822-Format eintragen, Pakete installieren:
 
 ```
@@ -199,6 +201,8 @@ usermod -aG docker <SSH_USER>
 ```
 
 (`Suites` ist der Ubuntu-Codename; das Script liest ihn aus `/etc/os-release`, auf 24.04 wäre es `noble`.) Sicherheitshinweis: Mitgliedschaft in der Gruppe `docker` ist root-äquivalent. Nur der Admin-User kommt hinein, niemand sonst; die Gruppenmitgliedschaft greift erst nach neuem Login.
+
+Nach einem späteren Release-Upgrade (`do-release-upgrade`) ist die Docker-Quelle abgeschaltet: Ubuntu deaktiviert fremde Paketquellen dabei. Die Docker-Pakete und Container laufen weiter, bekommen aber keine Updates mehr, bis ihr in `/etc/apt/sources.list.d/docker.sources` den neuen Codenamen eintragt und die Datei wieder aktiviert. Auf der Referenz war das beim Sprung von `noble` auf `resolute` am 2026-10-24 der Fall.
 
 **certbot als Snap**. Das Certbot-Projekt empfiehlt für die meisten Nutzer ausdrücklich die Snap-Installation (Quelle im Dossier verifiziert); eine eventuell vorhandene apt-Version fliegt vorher raus, um Konflikte zu vermeiden:
 
@@ -234,7 +238,8 @@ sudo -v                                       # sudo klappt
 ssh root@<SERVER_IP>                          # wird nach Härtung ABGELEHNT
 ufw status                                    # active; OpenSSH, 80/tcp, 443/tcp
 systemctl is-active apache2                   # active
-apache2ctl -M | grep -E "proxy|ssl|headers"   # Module geladen
+apache2ctl -M | grep -E "proxy|ssl|headers|http2"   # Module geladen
+a2query -M                                    # event (Voraussetzung fuer HTTP/2)
 docker --version && docker compose version    # Docker + Compose-Plugin da
 certbot --version                             # certbot antwortet
 dig +short <CLOUD_SUBDOMAIN>.<BASIS_DOMAIN>   # liefert eure SERVER_IP
@@ -269,7 +274,8 @@ Grundhärtung:
 
 Basisdienste:
 
-- [ ] Apache läuft, Module proxy/proxy_http/proxy_wstunnel/headers/ssl/rewrite aktiv, `configtest` ohne Fehler?
+- [ ] Apache läuft, Module proxy/proxy_http/proxy_wstunnel/headers/ssl/rewrite/http2 aktiv, MPM `event` (`a2query -M`), `configtest` ohne Fehler?
+- [ ] Journal begrenzt (`journalctl --disk-usage` unter 1 GB)?
 - [ ] Docker aus dem offiziellen Repo (deb822), NICHT docker.io; nur der Admin-User in der Gruppe `docker`?
 - [ ] certbot als Snap installiert, apt-Version entfernt, `renew --dry-run` bekannt?
 - [ ] Alle Übergabepunkt-Prüfungen aus Abschnitt 5 grün?
