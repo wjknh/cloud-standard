@@ -329,6 +329,7 @@ def baue_html(flows):
     kopf = kopf.replace("</style>", CSS + "</style>")
 
     c = [f"<p>Stand: {STAND}. {len(flows)} Flows zum Nachbauen, jeweils mit Beschreibung und JSON. Sie enthalten keine Zugangsdaten und keine echten Adressen, und alle sind beim Import inaktiv.</p>"]
+    c.append("<p><strong>Der Mensch drückt auf Senden.</strong> Nichts geht automatisch in eure WhatsApp-Gruppe. Der Flow schreibt den Text vor, ihr tippt auf den Link, lest kurz drüber und schickt ihn ab.</p>")
     c.append("<h2>Übersicht</h2>")
     for anker, titel, liste in GRUPPEN:
         c.append(f'<h3><a href="#{anker}">{e(titel)}</a></h3>')
@@ -361,6 +362,7 @@ def baue_md(flows):
          f"Stand: {STAND}. {len(flows)} Flows zum Nachbauen. Die Web-Fassung [flows.html](flows.html) zeigt zusätzlich das JSON zum Kopieren.",
          "", "Diese Datei wird von `scripts/build-flows-seite.py` erzeugt, bitte nicht von Hand ändern.", ""
          ]
+    z += ["**Der Mensch drückt auf Senden.** Nichts geht automatisch in eure WhatsApp-Gruppe. Der Flow schreibt den Text vor, ihr tippt auf den Link, lest kurz drüber und schickt ihn ab.", ""]
     z += ["## So geht der Import", ""] + [f"{i}. {md_text(s)}" for i, s in enumerate(IMPORT_SCHRITTE, 1)]
     z += ["", "## Credentials", "", "| Name in n8n | Typ | Dahinter |", "|---|---|---|"]
     z += [f"| `{n}` | {t} | {d} |" for n, (t, d) in CREDENTIALS.items()]

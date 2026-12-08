@@ -4,6 +4,8 @@ Stand: 2026-12-08. 16 Flows zum Nachbauen. Die Web-Fassung [flows.html](flows.ht
 
 Diese Datei wird von `scripts/build-flows-seite.py` erzeugt, bitte nicht von Hand ändern.
 
+**Der Mensch drückt auf Senden.** Nichts geht automatisch in eure WhatsApp-Gruppe. Der Flow schreibt den Text vor, ihr tippt auf den Link, lest kurz drüber und schickt ihn ab.
+
 ## So geht der Import
 
 1. Credentials in n8n unter genau den Namen aus der Tabelle unten anlegen.
