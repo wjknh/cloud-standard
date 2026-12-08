@@ -1,16 +1,8 @@
 # Flow-Vorlagen für n8n
 
-Stand: 2026-12-08. Alle 21 Flows des Standards. Die Web-Fassung [flows.html](flows.html) zeigt zusätzlich das JSON zum Kopieren.
+Stand: 2026-12-08. 16 Flows zum Nachbauen. Die Web-Fassung [flows.html](flows.html) zeigt zusätzlich das JSON zum Kopieren.
 
 Diese Datei wird von `scripts/build-flows-seite.py` erzeugt, bitte nicht von Hand ändern.
-
-## Status
-
-| Status | Bedeutung |
-|---|---|
-| Referenz-erprobt | Läuft auf der Referenz-Installation produktiv oder wurde dort durchgehend getestet. |
-| Scaffold | Gerüst mit offenen TODOs. Erst nach dem Ausbau aktivieren. |
-| Schema-validiert (ungetestet) | Mit dem n8n-Validator geprüft und die Code-Logik mit erfundenen Beispieldaten lokal durchgespielt. Noch nie in n8n gelaufen. Vor dem Einsatz einmal komplett testen. |
 
 ## So geht der Import
 
@@ -59,7 +51,7 @@ Diese Datei wird von `scripts/build-flows-seite.py` erzeugt, bitte nicht von Han
 
 ### Event-Anmeldung von der Website
 
-**Status:** Referenz-erprobt. **Datei:** [flows/bestand/01-event-anmeldung-website.json](flows/bestand/01-event-anmeldung-website.json)
+**Datei:** [flows/bestand/01-event-anmeldung-website.json](flows/bestand/01-event-anmeldung-website.json)
 
 Anmeldungen aus eurem Website-Formular landen direkt in VereinOnline. Passt die E-Mail-Adresse zu einem Mitglied, wird dessen Datensatz angemeldet, sonst wird ein Gast angelegt.
 
@@ -80,7 +72,7 @@ Anmeldungen aus eurem Website-Formular landen direkt in VereinOnline. Passt die 
 
 ### Erstkontakt: Mitglied werden
 
-**Status:** Referenz-erprobt. **Datei:** [flows/bestand/02-erstkontakt-mitglied-werden-website.json](flows/bestand/02-erstkontakt-mitglied-werden-website.json)
+**Datei:** [flows/bestand/02-erstkontakt-mitglied-werden-website.json](flows/bestand/02-erstkontakt-mitglied-werden-website.json)
 
 Das Formular Mitglied werden schreibt Interessierte in eine VO-Gruppe. VereinOnline verschickt die Bestätigungsmail (Double-Opt-In), euer Digital-Ressort bekommt eine kurze Mail.
 
@@ -97,7 +89,7 @@ Das Formular Mitglied werden schreibt Interessierte in eine VO-Gruppe. VereinOnl
 
 ### Newsletter-Anmeldung
 
-**Status:** Referenz-erprobt. **Datei:** [flows/bestand/07-newsletter-anmeldung-website.json](flows/bestand/07-newsletter-anmeldung-website.json)
+**Datei:** [flows/bestand/07-newsletter-anmeldung-website.json](flows/bestand/07-newsletter-anmeldung-website.json)
 
 Die Newsletter-Anmeldung auf der Website trägt die Adresse in eure VO-Newsletter-Gruppe ein. Die Bestätigung übernimmt VereinOnline.
 
@@ -113,7 +105,7 @@ Die Newsletter-Anmeldung auf der Website trägt die Adresse in eure VO-Newslette
 
 ### Kontaktformular
 
-**Status:** Referenz-erprobt. **Datei:** [flows/bestand/08-kontaktformular-website.json](flows/bestand/08-kontaktformular-website.json)
+**Datei:** [flows/bestand/08-kontaktformular-website.json](flows/bestand/08-kontaktformular-website.json)
 
 Nimmt Nachrichten vom Website-Formular an, prüft Pflichtfelder, Datenschutz-Häkchen und ein verstecktes Spam-Feld und mailt sie an den Vorstand. Läuft ohne VereinOnline.
 
@@ -129,7 +121,7 @@ Nimmt Nachrichten vom Website-Formular an, prüft Pflichtfelder, Datenschutz-Hä
 
 ### Kontakt-Formular für Messen und Auftritte
 
-**Status:** Schema-validiert (ungetestet). **Datei:** [flows/templates/02-lead-formular-events.json](flows/templates/02-lead-formular-events.json)
+**Datei:** [flows/templates/02-lead-formular-events.json](flows/templates/02-lead-formular-events.json)
 
 Ein Formular für Stände und Veranstaltungen. Pro Anlass erzeugt ihr einen QR-Code mit dem Zusatz `?quelle=<anlass>`. Jeder Kontakt kommt als Mail ans Team und als Zeile in eine n8n-Data-Table.
 
@@ -154,7 +146,7 @@ Ein Formular für Stände und Veranstaltungen. Pro Anlass erzeugt ihr einen QR-C
 
 ### Neues Event im Talk ankündigen
 
-**Status:** Referenz-erprobt. **Datei:** [flows/templates/01-talk-event-ankuendigung.json](flows/templates/01-talk-event-ankuendigung.json)
+**Datei:** [flows/templates/01-talk-event-ankuendigung.json](flows/templates/01-talk-event-ankuendigung.json)
 
 Jedes neu angelegte VO-Event wird einmal im Talk-Raum angekündigt, mit Datum, Ort, Anmeldelink und fertigem WhatsApp-Link zum Weiterreichen.
 
@@ -174,7 +166,7 @@ Jedes neu angelegte VO-Event wird einmal im Talk-Raum angekündigt, mit Datum, O
 
 ### Event-Erinnerung 7 Tage und 24 Stunden vorher
 
-**Status:** Referenz-erprobt. **Datei:** [flows/bestand/03-event-reminder-7d-24h.json](flows/bestand/03-event-reminder-7d-24h.json)
+**Datei:** [flows/bestand/03-event-reminder-7d-24h.json](flows/bestand/03-event-reminder-7d-24h.json)
 
 Erinnert im Talk an Events mit mindestens einer Anmeldung, mit WhatsApp-Link zum Weiterreichen. Stammtische, abgesagte Events und Vorstandssitzungen bleiben außen vor.
 
@@ -194,7 +186,7 @@ Erinnert im Talk an Events mit mindestens einer Anmeldung, mit WhatsApp-Link zum
 
 ### Stammtisch-Anmeldestand
 
-**Status:** Schema-validiert (ungetestet). **Datei:** [flows/templates/03-stammtisch-anmeldestand.json](flows/templates/03-stammtisch-anmeldestand.json)
+**Datei:** [flows/templates/03-stammtisch-anmeldestand.json](flows/templates/03-stammtisch-anmeldestand.json)
 
 Meldet für jedes VO-Event mit Stammtisch im Titel dreimal den Anmeldestand: am Vorabend, kurz vor und zum Anmeldeschluss. Dazu ein WhatsApp-Text zum Antippen. Den Text kann optional eine KI schreiben. Ohne KI, bei Fehlern oder bei unbrauchbarer Antwort gilt ein fester Text.
 
@@ -217,7 +209,7 @@ Meldet für jedes VO-Event mit Stammtisch im Titel dreimal den Anmeldestand: am 
 
 ### Foto-Ordner auf Zuruf
 
-**Status:** Referenz-erprobt. **Datei:** [flows/bestand/05-foto-drop-manuell.json](flows/bestand/05-foto-drop-manuell.json)
+**Datei:** [flows/bestand/05-foto-drop-manuell.json](flows/bestand/05-foto-drop-manuell.json)
 
 Über ein kleines Formular entsteht ein Upload-Ordner in Nextcloud. Gäste können hochladen, aber nichts ansehen. Der Link kommt mit WhatsApp-Vorlage in den Talk.
 
@@ -235,7 +227,7 @@ Meldet für jedes VO-Event mit Stammtisch im Titel dreimal den Anmeldestand: am 
 
 ### Foto-Ordner automatisch nach dem Event
 
-**Status:** Referenz-erprobt. **Datei:** [flows/bestand/06-foto-drop-nach-event.json](flows/bestand/06-foto-drop-nach-event.json)
+**Datei:** [flows/bestand/06-foto-drop-nach-event.json](flows/bestand/06-foto-drop-nach-event.json)
 
 Wie der Foto-Ordner auf Zuruf, nur automatisch: bei eintägigen Events 2 Stunden nach Beginn, bei mehrtägigen 30 Minuten vorher.
 
@@ -254,7 +246,7 @@ Wie der Foto-Ordner auf Zuruf, nur automatisch: bei eintägigen Events 2 Stunden
 
 ### Feedback nach Events, anonym
 
-**Status:** Schema-validiert (ungetestet). **Datei:** [flows/templates/08-feedback-nach-event.json](flows/templates/08-feedback-nach-event.json)
+**Datei:** [flows/templates/08-feedback-nach-event.json](flows/templates/08-feedback-nach-event.json)
 
 Rund 24 Stunden nach einem Event bekommt das Orga-Team einen Formular-Link zum Weiterreichen. Die Antworten landen ohne Namen in einer Data Table. Montags geht eine Zusammenfassung an den Vorstand.
 
@@ -276,28 +268,11 @@ Rund 24 Stunden nach einem Event bekommt das Orga-Team einen Formular-Link zum W
 4. Im Browser eine Testantwort mit ?event=test abschicken, Tabelle prüfen, den Montags-Strang einmal manuell ausführen.
 5. Testzeile wieder löschen.
 
-### Marketing-Entwürfe zu neuen Events
-
-**Status:** Scaffold. **Datei:** [flows/bestand/12-event-marketing-generator-scaffold.json](flows/bestand/12-event-marketing-generator-scaffold.json)
-
-Gerüst: erkennt neue Events und meldet sie im Talk. Die Texterzeugung ist noch nicht gebaut.
-
-**Das braucht ihr**
-
-- Credentials: `Nextcloud Bot-User`, `VO Header Auth (Lese-User)`
-- Platzhalter: `<BASIS_DOMAIN>` `<CLOUD_SUBDOMAIN>` `<TALK_ZIEL_TOKEN>` `<VO_API_URL>`
-- In der VO-Basiskonfiguration: api.events.alledaten=ja
-
-**Aktivieren**
-
-1. KI-Anbieter und Tonalität festlegen.
-2. TODOs im Code-Node ausbauen, erst dann aktivieren.
-
 ## Mitglieder
 
 ### Montags: Geburtstage und Jubiläen
 
-**Status:** Referenz-erprobt. **Datei:** [flows/bestand/04-montagsdigest-geburtstage-jubilaeen.json](flows/bestand/04-montagsdigest-geburtstage-jubilaeen.json)
+**Datei:** [flows/bestand/04-montagsdigest-geburtstage-jubilaeen.json](flows/bestand/04-montagsdigest-geburtstage-jubilaeen.json)
 
 Jeden Montag eine Talk-Nachricht mit den Geburtstagen und Mitgliedsjubiläen der nächsten 7 Tage. Gibt es keine, wird nichts gesendet.
 
@@ -314,7 +289,7 @@ Jeden Montag eine Talk-Nachricht mit den Geburtstagen und Mitgliedsjubiläen der
 
 ### Datenpflege-Erinnerung
 
-**Status:** Schema-validiert (ungetestet). **Datei:** [flows/templates/04-datenpflege-reminder.json](flows/templates/04-datenpflege-reminder.json)
+**Datei:** [flows/templates/04-datenpflege-reminder.json](flows/templates/04-datenpflege-reminder.json)
 
 Am 1. März und 1. September bekommt der Vorstand eine Liste, bei wem Geburtstag, Aufnahmedatum oder E-Mail-Adresse fehlen oder offensichtlich falsch sind, nach Feld sortiert. Mitglieder werden nicht angeschrieben.
 
@@ -333,7 +308,7 @@ Am 1. März und 1. September bekommt der Vorstand eine Liste, bei wem Geburtstag
 
 ### Wer wird dieses Jahr 40?
 
-**Status:** Schema-validiert (ungetestet). **Datei:** [flows/templates/06-alumni-vorschau.json](flows/templates/06-alumni-vorschau.json)
+**Datei:** [flows/templates/06-alumni-vorschau.json](flows/templates/06-alumni-vorschau.json)
 
 Am 1. jedes Monats ein Bericht an den Vorstand: welche Mitglieder im laufenden Jahr 40 werden, mit kurzer Checkliste zur Verabschiedung. Es wird nichts geändert. Ohne Treffer kommt keine Nachricht.
 
@@ -350,68 +325,15 @@ Am 1. jedes Monats ein Bericht an den Vorstand: welche Mitglieder im laufenden J
 2. Vorstands-Raum anlegen und Bot-User einladen.
 3. Einmal manuell ausführen und die Namen mit VO vergleichen.
 
-### Neue Interessierte begrüßen
-
-**Status:** Scaffold. **Datei:** [flows/bestand/10-neumitglieder-welcome-scaffold.json](flows/bestand/10-neumitglieder-welcome-scaffold.json)
-
-Gerüst: meldet neue Interessierte aus VO im Talk. Die mehrstufige Begrüßung ist noch nicht gebaut.
-
-**Das braucht ihr**
-
-- Credentials: `Nextcloud Bot-User`, `VO Header Auth (Lese-User)`
-- Platzhalter: `<BASIS_DOMAIN>` `<CLOUD_SUBDOMAIN>` `<TALK_ZIEL_TOKEN>` `<VO_API_URL>`
-- In der VO-Basiskonfiguration: api.getmembers=alle
-
-**Aktivieren**
-
-1. Texte vom Vorstand abnehmen lassen.
-2. TODOs im Code-Node ausbauen.
-
-### VereinOnline zu Nextcloud abgleichen
-
-**Status:** Scaffold. **Datei:** [flows/bestand/09-vo-nc-sync-scaffold.json](flows/bestand/09-vo-nc-sync-scaffold.json)
-
-Gerüst für den Abgleich: meldet neue aktive Mitglieder im Talk. Konten werden noch nicht automatisch angelegt.
-
-**Das braucht ihr**
-
-- Credentials: `Nextcloud Bot-User`, `VO Header Auth (Lese-User)`
-- Platzhalter: `<BASIS_DOMAIN>` `<CLOUD_SUBDOMAIN>` `<TALK_ZIEL_TOKEN>` `<VO_API_URL>`
-- In der VO-Basiskonfiguration: api.getmembers=alle
-- Für den Ausbau ein eigenes Nextcloud-Admin-Credential
-
-**Aktivieren**
-
-1. Vorstandsbeschluss für automatische Konten einholen.
-2. Wochenlang nur berichten lassen, bevor etwas geschrieben wird.
-3. Das Deaktivieren von Konten nur mit Bestätigung durch einen Menschen bauen.
-
-### Aktivierungs-Score
-
-**Status:** Scaffold. **Datei:** [flows/bestand/11-aktivierungs-score-scaffold.json](flows/bestand/11-aktivierungs-score-scaffold.json)
-
-Gerüst: schickt quartalsweise die Zahl der Mitglieder. Die eigentliche Bewertung ist noch nicht gebaut.
-
-**Das braucht ihr**
-
-- Credentials: `Nextcloud Bot-User`, `VO Header Auth (Lese-User)`
-- Platzhalter: `<BASIS_DOMAIN>` `<CLOUD_SUBDOMAIN>` `<TALK_ZIEL_TOKEN>` `<VO_API_URL>`
-- In der VO-Basiskonfiguration: api.getmembers=alle
-
-**Aktivieren**
-
-1. Mit dem Vorstand festlegen, was gemessen werden soll.
-2. TODOs im Code-Node ausbauen.
-
 ## Vorstand und Öffentlichkeit
 
 ### Sitzungsordner und Protokoll-Vorlage
 
-**Status:** Schema-validiert (ungetestet). **Datei:** [flows/templates/07-sitzungsordner-protokoll.json](flows/templates/07-sitzungsordner-protokoll.json)
+**Datei:** [flows/templates/07-sitzungsordner-protokoll.json](flows/templates/07-sitzungsordner-protokoll.json)
 
 24 Stunden vor einer Sitzung entsteht ein Ordner mit Datum und Titel, die Protokoll-Vorlage wird hineinkopiert und der Link zum Dokument geht in den Talk. Vorhandene Dateien werden nicht überschrieben.
 
-> Die Erinnerung an fehlende Protokolle nach der Sitzung ist nicht enthalten. Die WebDAV-Befehle MKCOL, COPY und PROPFIND sind gegen eine echte Nextcloud noch nicht erprobt.
+> Die Erinnerung an fehlende Protokolle nach der Sitzung ist nicht enthalten.
 
 **Das braucht ihr**
 
@@ -429,7 +351,7 @@ Gerüst: schickt quartalsweise die Zahl der Mitglieder. Die eigentliche Bewertun
 
 ### Kennzahlen zur Mitgliederentwicklung
 
-**Status:** Schema-validiert (ungetestet). **Datei:** [flows/templates/05-kennzahlen-snapshot.json](flows/templates/05-kennzahlen-snapshot.json)
+**Datei:** [flows/templates/05-kennzahlen-snapshot.json](flows/templates/05-kennzahlen-snapshot.json)
 
 Am 1. des Monats: Zahl der Mitglieder und Interessierten, Ein- und Austritte, Altersgruppen. Kurzbericht an den Vorstand und eine Zeile in einer CSV-Datei im Vorstandsordner. Die Datei enthält nur Zahlen.
 
@@ -448,19 +370,3 @@ Am 1. des Monats: Zahl der Mitglieder und Interessierten, Ein- und Austritte, Al
 2. Rollennamen Mitglied und Interessent in den beiden VO-Nodes an eure VO anpassen.
 3. Aktivieren. Ein- und Austritte erscheinen ab dem zweiten Monat, weil n8n den Vergleichsstand nur bei aktivem Workflow speichert.
 4. Die Zahlen des ersten Laufs mit der VO-Oberfläche vergleichen.
-
-### Presse-Beobachtung
-
-**Status:** Scaffold. **Datei:** [flows/bestand/13-presse-monitor-rss-scaffold.json](flows/bestand/13-presse-monitor-rss-scaffold.json)
-
-Gerüst: liest einen Google-Alerts-Feed und meldet Treffer im Talk. Ohne eingetragene Feed-Adresse passiert nichts.
-
-**Das braucht ihr**
-
-- Credentials: `Nextcloud Bot-User`
-- Platzhalter: `<BASIS_DOMAIN>` `<CLOUD_SUBDOMAIN>` `<STADT>` `<TALK_ZIEL_TOKEN>`
-
-**Aktivieren**
-
-1. Google Alert anlegen und die RSS-Adresse im Node eintragen.
-2. Stichwörter anpassen.

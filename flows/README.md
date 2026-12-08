@@ -5,7 +5,7 @@ Stand: 2026-12-08. Alle Flows mit Beschreibung, Status, Aktivierungsschritten un
 ## Was hier liegt
 
 - **`bestand/`**: 13 Workflows der Referenz-Installation (8 aktive Flows plus 5 inaktive Scaffolds), sanitisiert exportiert. Vollstaendiges Manifest mit Platzhalter-Verzeichnis, Detailbeschreibung und Aktivierungs-Checklisten je Flow: `../meta/flows-bestand-manifest.md`.
-- **`templates/`**: Fuer den Standard gebaute oder nachgebaute Flows. Acht Templates; 02 bis 08 sind ungetestet. Doku je Flow: [flows.md](../flows.md).
+- **`templates/`**: Fuer den Standard gebaute oder nachgebaute Flows. Acht Templates. Doku je Flow: [flows.md](../flows.md).
 
 ## Status-Kennzeichnung
 
@@ -13,7 +13,7 @@ Stand: 2026-12-08. Alle Flows mit Beschreibung, Status, Aktivierungsschritten un
 |---|---|
 | **Referenz-erprobt** | Laeuft produktiv auf der Referenz-Installation; das Template ist der sanitisierte Export dieses Stands |
 | **Scaffold** | Auf der Referenz als inaktives Geruest angelegt; Ausbaurichtung als TODO im Code-Node dokumentiert, erst nach Ausbau aktivieren |
-| **Schema-validiert (ungetestet)** | Mit dem n8n Workflow SDK gebaut und fehlerfrei validiert, aber noch ohne End-to-End-Livetest; vor produktivem Einsatz einmal manuell durchspielen |
+| **Testlauf** | Als Testkopie mit echten Zugängen auf der Referenz-Installation durchgelaufen, noch nicht im Dauerbetrieb |
 
 ## Der Import-Weg (fuer jeden Flow gleich)
 
@@ -79,12 +79,12 @@ Details je Flow (Zweck, Trigger, Credentials, Platzhalter, Aktivierungs-Checklis
 | Nr | Datei | Flow | Status |
 |---|---|---|---|
 | 01 | `templates/01-talk-event-ankuendigung.json` | Talk-Event-Ankuendigung bei neuem VO-Event (Katalog-Flow 8) | Referenz-erprobt (E2E-Test 2026-08-17: Seeding, Diff-Erkennung und Talk-Post mit echten Credentials verifiziert) |
-| 02 | `templates/02-lead-formular-events.json` | Lead-Formular fuer Event-Auftritte (Katalog 10) | Schema-validiert (ungetestet) |
-| 03 | `templates/03-stammtisch-anmeldestand.json` | Stammtisch-Anmeldestand | Schema-validiert (ungetestet) |
-| 04 | `templates/04-datenpflege-reminder.json` | Datenpflege-Reminder (Katalog 11) | Schema-validiert (ungetestet) |
-| 05 | `templates/05-kennzahlen-snapshot.json` | Kennzahlen-Snapshot Mitglieder (Katalog 14) | Schema-validiert (ungetestet) |
-| 06 | `templates/06-alumni-vorschau.json` | Alumni-Vorschau Altersgrenze 40 (Katalog 15, nur Bericht) | Schema-validiert (ungetestet) |
-| 07 | `templates/07-sitzungsordner-protokoll.json` | Sitzungsordner und Protokoll-Vorlage (Katalog 13) | Schema-validiert (ungetestet) |
-| 08 | `templates/08-feedback-nach-event.json` | Feedback-Bogen nach Event, anonym (Katalog 16) | Schema-validiert (ungetestet) |
+| 02 | `templates/02-lead-formular-events.json` | Lead-Formular fuer Event-Auftritte (Katalog 10) | Testlauf 2026-12-08 |
+| 03 | `templates/03-stammtisch-anmeldestand.json` | Stammtisch-Anmeldestand | Testlauf 2026-12-08 |
+| 04 | `templates/04-datenpflege-reminder.json` | Datenpflege-Reminder (Katalog 11) | Testlauf 2026-12-08 |
+| 05 | `templates/05-kennzahlen-snapshot.json` | Kennzahlen-Snapshot Mitglieder (Katalog 14) | Testlauf 2026-12-08 |
+| 06 | `templates/06-alumni-vorschau.json` | Alumni-Vorschau Altersgrenze 40 (Katalog 15, nur Bericht) | Testlauf 2026-12-08 |
+| 07 | `templates/07-sitzungsordner-protokoll.json` | Sitzungsordner und Protokoll-Vorlage (Katalog 13) | Testlauf 2026-12-08 |
+| 08 | `templates/08-feedback-nach-event.json` | Feedback-Bogen nach Event, anonym (Katalog 16) | Testlauf 2026-12-08 |
 
 Beschreibung, Voraussetzungen und Aktivierungsschritte je Flow: [flows.md](../flows.md). Nach Aenderungen an einer JSON-Datei die Seite neu erzeugen: `python3 scripts/build-flows-seite.py`.

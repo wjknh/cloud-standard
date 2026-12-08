@@ -180,15 +180,7 @@
         "contentType": "raw",
         "rawContentType": "application/xml",
         "body": "<?xml version=\"1.0\"?><d:propfind xmlns:d=\"DAV:\" xmlns:oc=\"http://owncloud.org/ns\"><d:prop><oc:fileid/></d:prop></d:propfind>",
-        "options": {
-          "response": {
-            "response": {
-              "fullResponse": true,
-              "neverError": true,
-              "responseFormat": "text"
-            }
-          }
-        }
+        "options": {}
       },
       "id": "76f0acaa-a6c7-5f22-8c6d-9489b2d2ab26",
       "name": "Datei-ID abfragen",
@@ -202,12 +194,13 @@
         "httpBasicAuth": {
           "name": "Nextcloud Bot-User"
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const e = $('Sitzungen erkennen').item.json;\nconst mkcol = Number($('Ordner anlegen').item.json.statusCode);\nconst copy = Number($('Vorlage kopieren').item.json.statusCode);\n// 201 = angelegt, 405 = Ordner gab es schon, 412 = Protokoll gab es schon (wird nie ueberschrieben).\nif (![201, 405].includes(mkcol)) throw new Error('Ordner konnte nicht angelegt werden (HTTP ' + mkcol + '). Gibt es den übergeordneten Ordner?');\nif (![201, 204, 412].includes(copy)) throw new Error('Vorlage konnte nicht kopiert werden (HTTP ' + copy + '). Stimmt der Pfad zur Vorlage?');\n\nconst r = $input.item.json;\nconst xml = String(r.data || r.body || '');\nconst treffer = xml.match(/<[A-Za-z0-9]+:fileid>(\\d+)</);\nconst link = treffer ? 'https://<CLOUD_SUBDOMAIN>.<BASIS_DOMAIN>/f/' + treffer[1] : e.ordnerLink;\n\nconst talkMessage = '📝 **' + e.titel + '** am ' + e.datumAnzeige + '\\n\\n' +\n  '[Protokoll öffnen](' + link + ')\\n' +\n  '[Sitzungsordner](' + e.ordnerLink + ')';\nreturn { json: { talkMessage, roomToken: e.roomToken, eventId: e.eventId } };"
+        "jsCode": "const e = $('Sitzungen erkennen').item.json;\nconst mkcol = Number($('Ordner anlegen').item.json.statusCode);\nconst copy = Number($('Vorlage kopieren').item.json.statusCode);\n// 201 = angelegt, 405 = Ordner gab es schon, 412 = Protokoll gab es schon (wird nie ueberschrieben).\nif (![201, 405].includes(mkcol)) throw new Error('Ordner konnte nicht angelegt werden (HTTP ' + mkcol + '). Gibt es den übergeordneten Ordner?');\nif (![201, 204, 412].includes(copy)) throw new Error('Vorlage konnte nicht kopiert werden (HTTP ' + copy + '). Stimmt der Pfad zur Vorlage?');\n\nconst r = $input.item.json;\nconst xml = String(r.data || r.body || '');\nconst treffer = xml.match(/<[A-Za-z0-9]+:fileid>(\\d+)</);\nconst link = treffer ? 'https://<CLOUD_SUBDOMAIN>.<BASIS_DOMAIN>/f/' + treffer[1] : e.ordnerLink;\n\nconst talkMessage = e.titel + ' am ' + e.datumAnzeige + ', Ordner und Protokoll liegen bereit.\\n' +\n  '[Protokoll öffnen](' + link + ')\\n' +\n  '[Sitzungsordner](' + e.ordnerLink + ')';\nreturn { json: { talkMessage, roomToken: e.roomToken, eventId: e.eventId } };"
       },
       "id": "a74dbd18-7e12-5483-bc91-ca425d10d899",
       "name": "Nachricht bauen",

@@ -20,7 +20,7 @@ SHELL = ROOT / "05-automatisierungen.html"
 
 ERPROBT = "Referenz-erprobt"
 SCAFFOLD = "Scaffold"
-NEU = "Schema-validiert (ungetestet)"
+NEU = "neu"
 
 VO_MEMBERS = "In der VO-Basiskonfiguration: api.getmembers=alle"
 VO_EVENTS = "In der VO-Basiskonfiguration: api.events.alledaten=ja"
@@ -190,7 +190,7 @@ GRUPPEN = [
               "Im Node Sitzungen erkennen die Liste GREMIEN prüfen. Das Muster trifft Titel mit sitzung, vorstand oder AK. Sollen Arbeitskreise eigene Ordner und Räume bekommen, ergänzt Einträge davor.",
               "Mit einem Test-Event in VO prüfen, das in weniger als 24 Stunden beginnt."],
              braucht=[VO_EVENTS, "Nextcloud Office (Collabora), wenn der Link direkt zum Bearbeiten führen soll"],
-             hinweis="Die Erinnerung an fehlende Protokolle nach der Sitzung ist nicht enthalten. Die WebDAV-Befehle MKCOL, COPY und PROPFIND sind gegen eine echte Nextcloud noch nicht erprobt."),
+             hinweis="Die Erinnerung an fehlende Protokolle nach der Sitzung ist nicht enthalten."),
         flow("templates/05-kennzahlen-snapshot.json", "Kennzahlen zur Mitgliederentwicklung", NEU,
              "Am 1. des Monats: Zahl der Mitglieder und Interessierten, Ein- und Austritte, Altersgruppen. Kurzbericht an den Vorstand und eine Zeile in einer CSV-Datei im Vorstandsordner. Die Datei enthält nur Zahlen.",
              ["Vorstandsordner anlegen, Bot-User Schreibrecht geben.",
@@ -206,12 +206,8 @@ GRUPPEN = [
     ]),
 ]
 
-STATUS_TEXT = {
-    ERPROBT: "Läuft auf der Referenz-Installation produktiv oder wurde dort durchgehend getestet.",
-    SCAFFOLD: "Gerüst mit offenen TODOs. Erst nach dem Ausbau aktivieren.",
-    NEU: "Mit dem n8n-Validator geprüft und die Code-Logik mit erfundenen Beispieldaten lokal durchgespielt. Noch nie in n8n gelaufen. Vor dem Einsatz einmal komplett testen.",
-}
-STATUS_KLASSE = {ERPROBT: "ok", SCAFFOLD: "roh", NEU: "neu"}
+# Auf die Seite kommt nur, was gelaufen ist: Gerueste bleiben im Repo, aber nicht auf der Seite.
+GRUPPEN = [(a, t, [f for f in liste if f["status"] != SCAFFOLD]) for a, t, liste in GRUPPEN]
 
 IMPORT_SCHRITTE = [
     "Credentials in n8n unter genau den Namen aus der Tabelle unten anlegen.",
@@ -224,7 +220,8 @@ IMPORT_SCHRITTE = [
 
 def lade():
     flows = [f for _, _, liste in GRUPPEN for f in liste]
-    vorhanden = {p.relative_to(ROOT / "flows").as_posix() for p in (ROOT / "flows").glob("*/*.json")}
+    vorhanden = {p.relative_to(ROOT / "flows").as_posix() for p in (ROOT / "flows").glob("*/*.json")
+                 if not p.stem.endswith("-scaffold")}
     beschrieben = {f["datei"] for f in flows}
     if vorhanden != beschrieben:
         sys.exit(f"Beschreibung und Dateien passen nicht zusammen: ohne Text {vorhanden - beschrieben}, ohne Datei {beschrieben - vorhanden}")
@@ -265,7 +262,6 @@ def flow_html(f):
     name = f["datei"].split("/")[1]
     return f"""<article class="flow" id="{f['id']}">
 <h3>{e(f['titel'])}</h3>
-<p><span class="status {STATUS_KLASSE[f['status']]}">{f['status']}</span></p>
 <p>{e(f['zweck'])}</p>
 {hinweis}
 <h4>Das braucht ihr</h4>
@@ -332,13 +328,11 @@ def baue_html(flows):
     kopf = kopf.replace(' class="active"', "").replace('<a href="flows.html">', '<a class="active" href="flows.html">')
     kopf = kopf.replace("</style>", CSS + "</style>")
 
-    c = [f"<p>Stand: {STAND}. Alle {len(flows)} Flows des Standards zum Nachbauen, jeweils mit Beschreibung und JSON. Sie enthalten keine Zugangsdaten und keine echten Adressen, und alle sind beim Import inaktiv.</p>"]
+    c = [f"<p>Stand: {STAND}. {len(flows)} Flows zum Nachbauen, jeweils mit Beschreibung und JSON. Sie enthalten keine Zugangsdaten und keine echten Adressen, und alle sind beim Import inaktiv.</p>"]
     c.append("<h2>Übersicht</h2>")
     for anker, titel, liste in GRUPPEN:
         c.append(f'<h3><a href="#{anker}">{e(titel)}</a></h3>')
-        c.append(tabelle_html(["Flow", "Status"], [[f'<a href="#{f["id"]}">{e(f["titel"])}</a>', f["status"]] for f in liste]))
-    c.append("<h2>Status</h2>")
-    c.append(tabelle_html(["Status", "Bedeutung"], [[s, e(t)] for s, t in STATUS_TEXT.items()]))
+        c.append("<ul>" + "".join(f'<li><a href="#{f["id"]}">{e(f["titel"])}</a></li>' for f in liste) + "</ul>")
     c.append("<h2>So geht der Import</h2>")
     c.append(liste_html(IMPORT_SCHRITTE, "ol"))
     c.append('<p><a href="konfigurator.html">Zum Konfigurator</a> · <a href="04-vereinonline-anbindung.html">VereinOnline einrichten (Kapitel 04)</a></p>')
@@ -364,11 +358,10 @@ def md_text(text):
 
 def baue_md(flows):
     z = ["# Flow-Vorlagen für n8n", "",
-         f"Stand: {STAND}. Alle {len(flows)} Flows des Standards. Die Web-Fassung [flows.html](flows.html) zeigt zusätzlich das JSON zum Kopieren.",
-         "", "Diese Datei wird von `scripts/build-flows-seite.py` erzeugt, bitte nicht von Hand ändern.", "",
-         "## Status", "", "| Status | Bedeutung |", "|---|---|"]
-    z += [f"| {s} | {t} |" for s, t in STATUS_TEXT.items()]
-    z += ["", "## So geht der Import", ""] + [f"{i}. {md_text(s)}" for i, s in enumerate(IMPORT_SCHRITTE, 1)]
+         f"Stand: {STAND}. {len(flows)} Flows zum Nachbauen. Die Web-Fassung [flows.html](flows.html) zeigt zusätzlich das JSON zum Kopieren.",
+         "", "Diese Datei wird von `scripts/build-flows-seite.py` erzeugt, bitte nicht von Hand ändern.", ""
+         ]
+    z += ["## So geht der Import", ""] + [f"{i}. {md_text(s)}" for i, s in enumerate(IMPORT_SCHRITTE, 1)]
     z += ["", "## Credentials", "", "| Name in n8n | Typ | Dahinter |", "|---|---|---|"]
     z += [f"| `{n}` | {t} | {d} |" for n, (t, d) in CREDENTIALS.items()]
     z += ["", "## Platzhalter", "", "| Platzhalter | Bedeutung |", "|---|---|"]
@@ -376,7 +369,7 @@ def baue_md(flows):
     for _, titel, liste in GRUPPEN:
         z += ["", f"## {titel}"]
         for f in liste:
-            z += ["", f"### {f['titel']}", "", f"**Status:** {f['status']}. **Datei:** [flows/{f['datei']}](flows/{f['datei']})", "", md_text(f["zweck"])]
+            z += ["", f"### {f['titel']}", "", f"**Datei:** [flows/{f['datei']}](flows/{f['datei']})", "", md_text(f["zweck"])]
             if f["hinweis"]:
                 z += ["", f"> {md_text(f['hinweis'])}"]
             z += ["", "**Das braucht ihr**", "",
