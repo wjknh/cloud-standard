@@ -1,0 +1,172 @@
+{
+  "name": "WJ Datenpflege-Reminder",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Datenpflege-Reminder\nHalbjährlich am 1. März und 1. September: Lücken in Pflichtfeldern als Liste an den Vorstand.\nKeine Mails an Mitglieder, es wird nichts geändert.\n\nVoraussetzung: api.getmembers=alle in der VO-Basiskonfiguration.\nCredentials: VO Header Auth (Lese-User), Nextcloud Bot-User (Mitglied im Vorstands-Raum).\nPflichtfelder: Liste PFLICHT im Node `Lücken suchen`.",
+        "color": 4,
+        "width": 760,
+        "height": 240
+      },
+      "id": "192a5201-3a7b-50e6-ad94-3a05928bedd7",
+      "name": "Hinweis Template",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 8 1 3,9 *"
+            }
+          ]
+        }
+      },
+      "id": "c14b6239-614c-5d65-9f3c-a0a97604e1ce",
+      "name": "1. März und 1. September",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "<VO_API_URL>?api=GetMembers",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"rolle\": \"Mitglied\", \"felder\": \"vorname,nachname,geburtstag,aufnahmemitglied,g_email,p_email\" }",
+        "options": {}
+      },
+      "id": "722d6012-5a70-5eb6-bd25-b912f0018825",
+      "name": "VO GetMembers",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "VO Header Auth (Lese-User)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===== Welche Felder sind bei euch Pflicht? =====\nconst PFLICHT = ['geburtstag', 'aufnahmemitglied', 'email'];\nconst MAX_NAMEN = 40;\n\nlet rows = $input.all().map(i => i.json);\nif (rows.length === 1 && Array.isArray(rows[0])) rows = rows[0];\nif (rows.length === 1 && rows[0] && rows[0].error) throw new Error('VereinOnline meldet: ' + rows[0].error);\nconst members = rows.filter((m) => m && m.id);\nif (members.length === 0) return [];\n\n// VO liefert Datumsfelder als JJJJ-MM-TT, leere Werte teils als 0000-00-00.\nfunction datum(v) {\n  const t = String(v ?? '').trim();\n  if (!t || t.startsWith('0000')) return { leer: true };\n  const m = t.match(/^(\\d{4})-(\\d{2})-(\\d{2})/);\n  if (!m) return { ungueltig: true };\n  const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);\n  const probe = new Date(y, mo - 1, d);\n  if (probe.getMonth() !== mo - 1 || probe.getDate() !== d) return { ungueltig: true };\n  return { y, mo, d, date: probe };\n}\nconst anzeigeName = (m) => ((m.vorname || '') + ' ' + (m.nachname || '')).trim() || m.name || 'VO-ID ' + m.id;\nconst pad = (n) => String(n).padStart(2, '0');\n\nconst heute = new Date();\nconst luecken = { geburtstag: [], aufnahmemitglied: [], email: [] };\nlet ohneAlles = 0;\n\nfor (const m of members) {\n  const name = anzeigeName(m);\n  const geb = datum(m.geburtstag);\n  const auf = datum(m.aufnahmemitglied);\n  const mails = [m.g_email, m.p_email].map((e) => String(e || '').trim()).filter(Boolean);\n  if (geb.leer && auf.leer && mails.length === 0) ohneAlles++;\n\n  if (geb.leer) luecken.geburtstag.push(name + ' (fehlt)');\n  else if (geb.ungueltig) luecken.geburtstag.push(name + ' (unlesbar)');\n  else {\n    const alter = heute.getFullYear() - geb.y;\n    if (alter < 16 || alter > 100) luecken.geburtstag.push(name + ' (unplausibel)');\n  }\n\n  if (auf.leer) luecken.aufnahmemitglied.push(name + ' (fehlt)');\n  else if (auf.ungueltig) luecken.aufnahmemitglied.push(name + ' (unlesbar)');\n  else if (auf.date > heute || auf.y < 1950 || (geb.y && auf.y - geb.y < 16)) luecken.aufnahmemitglied.push(name + ' (unplausibel)');\n\n  if (mails.length === 0) luecken.email.push(name + ' (fehlt)');\n  else if (!mails.some((e) => /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(e))) luecken.email.push(name + ' (unplausibel)');\n}\n\n// Fehlt bei allen alles, liefert die API die Felder nicht. Dann keine Namensliste verschicken.\nif (members.length >= 3 && ohneAlles === members.length) {\n  throw new Error('Kein einziges Datenfeld geliefert. Prüft Token, Rolle und api.getmembers=alle in VereinOnline.');\n}\n\nconst TITEL = { geburtstag: 'Geburtstag', aufnahmemitglied: 'Aufnahmedatum', email: 'E-Mail-Adresse' };\nconst teile = [];\nfor (const feld of PFLICHT) {\n  const liste = (luecken[feld] || []).sort((a, b) => a.localeCompare(b, 'de'));\n  if (liste.length === 0) continue;\n  teile.push('', '**' + TITEL[feld] + '** (' + liste.length + ')');\n  for (const eintrag of liste.slice(0, MAX_NAMEN)) teile.push('- ' + eintrag);\n  if (liste.length > MAX_NAMEN) teile.push('- und ' + (liste.length - MAX_NAMEN) + ' weitere');\n}\nif (teile.length === 0) return [];\n\nconst talkMessage = ['🗂️ **Datenpflege: Lücken in VereinOnline**', 'Geprüfte Mitglieder: ' + members.length, ...teile, '', '_Bitte in VereinOnline nachtragen. Diese Liste bleibt im Vorstand._'].join('\\n');\nreturn [{ json: { talkMessage } }];"
+      },
+      "id": "d7384f76-2cbd-5ca8-840c-0ce35f873132",
+      "name": "Lücken suchen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://<CLOUD_SUBDOMAIN>.<BASIS_DOMAIN>/ocs/v2.php/apps/spreed/api/v1/chat/<TALK_VORSTAND_TOKEN>",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "OCS-APIRequest",
+              "value": "true"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "message",
+              "value": "={{ $json.talkMessage }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "6c54b61a-5ea4-5aa8-b662-2114e89f6a53",
+      "name": "Talk an Vorstand",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "name": "Nextcloud Bot-User"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "1. März und 1. September": {
+      "main": [
+        [
+          {
+            "node": "VO GetMembers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VO GetMembers": {
+      "main": [
+        [
+          {
+            "node": "Lücken suchen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lücken suchen": {
+      "main": [
+        [
+          {
+            "node": "Talk an Vorstand",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

@@ -1,11 +1,11 @@
 # flows/ - Importierbare n8n-Templates des WJ-Kreis-Digital-Standards
 
-Stand: 2026-08-17. Alle Templates sind kreis-neutrale JSON-Exporte der Referenz-Installation, importierbar ueber n8n "Workflow importieren aus Datei". Sie enthalten keine echten Instanz-Werte: Domains, Tokens, Gruppen-IDs und Credential-IDs sind durch Platzhalter in spitzen Klammern ersetzt (Konvention: `scripts/kreis.conf.example`, Schema: `meta/variablen-schema.md`).
+Stand: 2026-12-08. Alle Flows mit Beschreibung, Status, Aktivierungsschritten und JSON stehen auf der Seite [flows.html](../flows.html) bzw. [flows.md](../flows.md). Die Templates sind kreis-neutrale Exporte oder Neubauten, importierbar ueber n8n "Workflow importieren aus Datei". Sie enthalten keine echten Instanz-Werte: Domains, Tokens, Gruppen-IDs und Credential-IDs sind durch Platzhalter in spitzen Klammern ersetzt (Konvention: `scripts/kreis.conf.example`, Schema: `meta/variablen-schema.md`).
 
 ## Was hier liegt
 
 - **`bestand/`**: 13 Workflows der Referenz-Installation (8 aktive Flows plus 5 inaktive Scaffolds), sanitisiert exportiert. Vollstaendiges Manifest mit Platzhalter-Verzeichnis, Detailbeschreibung und Aktivierungs-Checklisten je Flow: `../meta/flows-bestand-manifest.md`.
-- **`templates/`**: Neu fuer den Standard gebaute Flows, die es auf der Referenz noch nicht produktiv gibt. Aktuell ein Template, Doku: `../meta/flows-neu-talk-event-ankuendigung.md`.
+- **`templates/`**: Fuer den Standard gebaute oder nachgebaute Flows. Acht Templates; 02 bis 08 sind ungetestet. Doku je Flow: [flows.md](../flows.md).
 
 ## Status-Kennzeichnung
 
@@ -17,7 +17,7 @@ Stand: 2026-08-17. Alle Templates sind kreis-neutrale JSON-Exporte der Referenz-
 
 ## Der Import-Weg (fuer jeden Flow gleich)
 
-1. **Credentials anlegen** nach Kapitel 04 (Rechte-Minimalprinzip). Die Templates referenzieren Credentials nur ueber sprechende Namen ohne IDs; legt sie VOR dem Import unter exakt diesen Namen an, dann verbindet n8n sie beim Import automatisch: `VO Header Auth (Lese-User)`, `VO Header Auth (Write-User)`, `Nextcloud Bot-User`, `Flow SMTP` (Details und Minimal-Rechte: Manifest, Abschnitt Credentials).
+1. **Credentials anlegen** nach Kapitel 04 (Rechte-Minimalprinzip). Die Templates referenzieren Credentials nur ueber sprechende Namen ohne IDs; legt sie VOR dem Import unter exakt diesen Namen an, dann verbindet n8n sie beim Import automatisch: `VO Header Auth (Lese-User)`, `VO Header Auth (Write-User)`, `Nextcloud Bot-User`, `Flow SMTP`, optional `LLM API (Bearer)` (Header Auth, Header `Authorization`, Wert `Bearer <Schluessel>`) (Details und Minimal-Rechte: Manifest, Abschnitt Credentials).
 2. **Platzhalter ersetzen** (Suchen und Ersetzen ueber die JSON-Dateien) mit den Werten aus eurer `kreis.conf`, z. B. `<BASIS_DOMAIN>`, `<CLOUD_SUBDOMAIN>`, `<VO_API_URL>`, dazu Flow-Detailwerte wie `<TALK_ZIEL_TOKEN>` oder VO-Gruppen-IDs. Vollstaendige Tabelle: Manifest, Abschnitt Platzhalter-Verzeichnis.
 3. **Importieren**: n8n-UI, "Workflow importieren aus Datei", JSON auswaehlen. Webhook- und Form-URLs entstehen beim Import neu (die Original-UUIDs der Referenz sind entfernt).
 4. **Credential-Gotcha pruefen**: Nach einem JSON-Import haengen Credential-Referenzen manchmal im Zustand "Referenz da, Auth None". Der Node zeigt einen gruenen Haken, liefert aber 401. In dem Fall am betroffenen Node das Credential einmal loeschen und neu zuweisen.
@@ -46,6 +46,13 @@ Seit 2026-08-17 haben auch alle Flow-Detailwerte einen festen Platz im zentralen
 | `<KONTAKT_EMAIL>` | Flow-Detailwert | Funktionsadresse eures Vorstands fuer Kontaktanfragen |
 | `<DIGITAL_EMAIL>` | Flow-Detailwert | Funktionsadresse eures Digital-Ressorts |
 | `<STADT>` | Flow-Detailwert | Stadt/Region fuer die Presse-Keywords (nur Flow 13, im Regex) |
+| `<FLOW_SUBDOMAIN>` | kreis.conf | Subdomain-Label eurer n8n-Instanz (Default `flow`), fuer Formular-Links |
+| `<TALK_VORSTAND_TOKEN>` | Flow-Detailwert | Raum-Token eines Talk-Raums nur fuer den Vorstand |
+| `<NC_VORSTAND_ORDNER>` | Flow-Detailwert | Vorstandsordner relativ zum Datei-Stamm des Bot-Users, ohne Leerzeichen |
+| `<NC_PROTOKOLL_VORLAGE>` | Flow-Detailwert | Pfad zur Protokoll-Vorlage inkl. Dateiendung, ohne Leerzeichen |
+| `<LLM_API_URL>` | Flow-Detailwert, optional | OpenAI-kompatibler Endpunkt bis `/chat/completions`; leer = fester Text |
+| `<LLM_MODELL>` | Flow-Detailwert, optional | Modellname zum Endpunkt |
+| `<DATENSCHUTZ_URL>` | Flow-Detailwert | Link auf eure Datenschutzhinweise |
 
 ## Uebersicht bestand/
 
@@ -65,12 +72,19 @@ Seit 2026-08-17 haben auch alle Flow-Detailwerte einen festen Platz im zentralen
 | 12 | `bestand/12-event-marketing-generator-scaffold.json` | Event-Marketing-Generator | Scaffold |
 | 13 | `bestand/13-presse-monitor-rss-scaffold.json` | Presse-Monitor (Google Alerts RSS) | Scaffold |
 
-Details je Flow (Zweck, Trigger, Credentials, Platzhalter, Aktivierungs-Checkliste): `../meta/flows-bestand-manifest.md`. Dort steht auch, welche 2 Referenz-Workflows nicht exportierbar waren und wie ihr sie nachholt.
+Details je Flow (Zweck, Trigger, Credentials, Platzhalter, Aktivierungs-Checkliste): `../meta/flows-bestand-manifest.md`. Dort steht auch, welche 2 Referenz-Workflows nicht exportierbar waren (das Lead-Formular ist inzwischen als Template 02 nachgebaut).
 
 ## Uebersicht templates/
 
 | Nr | Datei | Flow | Status |
 |---|---|---|---|
 | 01 | `templates/01-talk-event-ankuendigung.json` | Talk-Event-Ankuendigung bei neuem VO-Event (Katalog-Flow 8) | Referenz-erprobt (E2E-Test 2026-08-17: Seeding, Diff-Erkennung und Talk-Post mit echten Credentials verifiziert) |
+| 02 | `templates/02-lead-formular-events.json` | Lead-Formular fuer Event-Auftritte (Katalog 10) | Schema-validiert (ungetestet) |
+| 03 | `templates/03-stammtisch-anmeldestand.json` | Stammtisch-Anmeldestand | Schema-validiert (ungetestet) |
+| 04 | `templates/04-datenpflege-reminder.json` | Datenpflege-Reminder (Katalog 11) | Schema-validiert (ungetestet) |
+| 05 | `templates/05-kennzahlen-snapshot.json` | Kennzahlen-Snapshot Mitglieder (Katalog 14) | Schema-validiert (ungetestet) |
+| 06 | `templates/06-alumni-vorschau.json` | Alumni-Vorschau Altersgrenze 40 (Katalog 15, nur Bericht) | Schema-validiert (ungetestet) |
+| 07 | `templates/07-sitzungsordner-protokoll.json` | Sitzungsordner und Protokoll-Vorlage (Katalog 13) | Schema-validiert (ungetestet) |
+| 08 | `templates/08-feedback-nach-event.json` | Feedback-Bogen nach Event, anonym (Katalog 16) | Schema-validiert (ungetestet) |
 
-Doku mit Node-Kette, Platzhaltern und Aktivierungsschritten: `../meta/flows-neu-talk-event-ankuendigung.md`.
+Beschreibung, Voraussetzungen und Aktivierungsschritte je Flow: [flows.md](../flows.md). Nach Aenderungen an einer JSON-Datei die Seite neu erzeugen: `python3 scripts/build-flows-seite.py`.

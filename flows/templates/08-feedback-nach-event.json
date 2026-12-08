@@ -1,0 +1,499 @@
+{
+  "name": "WJ Feedback-Bogen nach Event",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false,
+    "saveExecutionProgress": false
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Feedback-Bogen nach Events (anonym)\nDrei Stränge:\n1. 24 Stunden nach einem Event: Formular-Link ins Orga-Team (weiterreichen per Tap)\n2. Formular: Antworten in die Data Table `wj-feedback`\n3. Montags: Zusammenfassung der letzten 7 Tage an den Vorstand\n\nVorher: Data Table `wj-feedback` mit den String-Spalten event, bewertung, gut, aendern.\nErfolgreiche und fehlerhafte Läufe werden bewusst nicht gespeichert (Einstellungen des Workflows), damit keine Einzelantworten in den Ausführungen liegen.",
+        "color": 4,
+        "width": 760,
+        "height": 240
+      },
+      "id": "10490e28-09ec-5228-a0bd-a45aa690fcae",
+      "name": "Hinweis Template",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 4
+            }
+          ]
+        }
+      },
+      "id": "ba73bbc1-f3bc-550d-933b-9a7e8390e1c0",
+      "name": "Alle 4 Stunden",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "<VO_API_URL>?api=GetEvents",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"filter\": \"datum >= '{{ $now.minus({ days: 14 }).toFormat('yyyy-MM-dd') }}'\" }",
+        "options": {}
+      },
+      "id": "c3f76217-e12f-5207-b6c6-81d92fee407b",
+      "name": "VO GetEvents",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "VO Header Auth (Lese-User)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const FORMULAR = 'https://<FLOW_SUBDOMAIN>.<BASIS_DOMAIN>/form/wj-feedback';\nconst AUSSCHLUSS = /stammtisch|abgesagt|sitzung|vorstand/i;\n\nlet events = $input.all().map(i => i.json);\nif (events.length === 1 && Array.isArray(events[0])) events = events[0];\nif (events.length === 1 && events[0] && events[0].error) throw new Error('VereinOnline meldet: ' + events[0].error);\n\nconst s = $getWorkflowStaticData('global');\nif (!s.gefragt) s.gefragt = [];\nconst now = Date.now();\nconst STUNDE = 3600 * 1000;\n\nconst out = [];\nfor (const ev of events) {\n  if (!ev || !ev.id || !ev.datum || s.gefragt.includes(ev.id)) continue;\n  const titel = String(ev.titel || '').trim();\n  if (!titel || AUSSCHLUSS.test(titel)) continue;\n\n  const [y, mo, d] = String(ev.datum).split('-').map(Number);\n  const m = String(ev.zeit || '').match(/^(\\d{1,2})(?::(\\d{2}))?/);\n  const tage = Number(ev.anzahltage) || 1;\n  // VO liefert keine verlaessliche Endzeit: gerechnet wird ab Beginn des letzten Veranstaltungstags.\n  const letzterTag = new Date(y, mo - 1, d + tage - 1, m ? Number(m[1]) : 18, m ? Number(m[2] || 0) : 0).getTime();\n  const faellig = letzterTag + 24 * STUNDE;\n  if (now < faellig || now >= faellig + 72 * STUNDE) continue;\n\n  const slug = ev.datum + '_' + titel.replace(/[^a-zA-Z0-9äöüÄÖÜß]+/g, '-').replace(/^-+|-+$/g, '').substring(0, 60);\n  const link = FORMULAR + '?event=' + encodeURIComponent(slug);\n  const waText = 'Danke fürs Dabeisein bei ' + titel + '! Wie war es für dich? Anonym, dauert eine Minute:\\n' + link;\n  const talkMessage = '🗣️ Feedback einsammeln: **' + titel + '**\\n\\n' +\n    '[In die Teilnehmer-Gruppe schicken](https://wa.me/?text=' + encodeURIComponent(waText) + ')\\n\\n' +\n    'Direktlink: ' + link;\n  out.push({ json: { eventId: ev.id, talkMessage } });\n}\nreturn out;"
+      },
+      "id": "19d7f1f8-e495-5abe-93e6-8d5c8b49614c",
+      "name": "Fällige Events",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://<CLOUD_SUBDOMAIN>.<BASIS_DOMAIN>/ocs/v2.php/apps/spreed/api/v1/chat/<TALK_ZIEL_TOKEN>",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "OCS-APIRequest",
+              "value": "true"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "message",
+              "value": "={{ $json.talkMessage }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a3bcf251-9f4e-5be0-88bb-e000e5887ae4",
+      "name": "Link ans Orga-Team",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "name": "Nextcloud Bot-User"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const eventId = $('Fällige Events').item.json.eventId;\nconst s = $getWorkflowStaticData('global');\nif (!s.gefragt) s.gefragt = [];\nif (eventId && !s.gefragt.includes(eventId)) s.gefragt.push(eventId);\nif (s.gefragt.length > 1000) s.gefragt = s.gefragt.slice(-1000);\nreturn $input.item;"
+      },
+      "id": "cbbda0ea-cf05-5d5a-b88c-022a384d9917",
+      "name": "Als gefragt merken",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "<KREIS_NAME>: Wie war es?",
+        "formDescription": "Anonym, dauert eine Minute. Wir fragen nicht nach deinem Namen. Bitte schreib auch in die Textfelder nichts, woran man dich oder andere erkennt.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Wie war es insgesamt?",
+              "fieldType": "dropdown",
+              "requiredField": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "5 (sehr gut)"
+                  },
+                  {
+                    "option": "4 (gut)"
+                  },
+                  {
+                    "option": "3 (okay)"
+                  },
+                  {
+                    "option": "2 (mäßig)"
+                  },
+                  {
+                    "option": "1 (schlecht)"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Was war gut?",
+              "fieldType": "textarea"
+            },
+            {
+              "fieldLabel": "Was sollen wir ändern?",
+              "fieldType": "textarea"
+            },
+            {
+              "fieldType": "hiddenField",
+              "fieldName": "event"
+            }
+          ]
+        },
+        "options": {
+          "path": "wj-feedback",
+          "ignoreBots": true,
+          "appendAttribution": false,
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Danke für dein Feedback."
+            }
+          }
+        }
+      },
+      "id": "98142760-932e-5aed-9742-9fbff772e29d",
+      "name": "Feedback-Formular",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Es werden nur diese vier Werte gespeichert. Kein Name, keine Adresse.\nconst f = $input.item.json;\nconst text = (v) => String(v ?? '').trim().slice(0, 1000);\nreturn { json: {\n  event: text(f.event).slice(0, 100) || 'ohne Angabe',\n  bewertung: text(f['Wie war es insgesamt?']).slice(0, 1),\n  gut: text(f['Was war gut?']),\n  aendern: text(f['Was sollen wir ändern?'])\n}};"
+      },
+      "id": "8bea5c83-abae-5606-8cee-6a1009a397f3",
+      "name": "Antwort bereinigen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "wj-feedback"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "event": "={{ $json.event }}",
+            "bewertung": "={{ $json.bewertung }}",
+            "gut": "={{ $json.gut }}",
+            "aendern": "={{ $json.aendern }}"
+          },
+          "schema": [
+            {
+              "id": "event",
+              "displayName": "event",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "bewertung",
+              "displayName": "bewertung",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "gut",
+              "displayName": "gut",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "aendern",
+              "displayName": "aendern",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "35f68218-96b3-5f96-b06f-944c9dd5d0d5",
+      "name": "Antwort speichern",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        440,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "30 8 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "4842ec24-61a9-53c1-b0f5-9aaf45ba6c82",
+      "name": "Montag 08:30",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "wj-feedback"
+        },
+        "returnAll": true
+      },
+      "id": "fbd4235c-f99e-59c1-84a8-05ac670a6c84",
+      "name": "Antworten laden",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const seit = Date.now() - 7 * 24 * 3600 * 1000;\nconst zeilen = $input.all().map(i => i.json).filter((r) => r && r.createdAt && new Date(r.createdAt).getTime() >= seit);\nif (zeilen.length === 0) return [];\n\n// Freitext aus einem oeffentlichen Formular: keine Erwaehnungen, keine Zeilenumbrueche.\nconst sauber = (t) => String(t || '').replace(/\\s+/g, ' ').replace(/@/g, '(at)').trim().slice(0, 300);\nconst events = {};\nfor (const r of zeilen) (events[sauber(r.event)] ||= []).push(r);\n\nconst teile = ['🗣️ **Feedback der letzten 7 Tage** (' + zeilen.length + ' Antworten)'];\nfor (const [name, antworten] of Object.entries(events)) {\n  const noten = antworten.map((a) => Number(a.bewertung)).filter((n) => n >= 1 && n <= 5);\n  const schnitt = noten.length ? (noten.reduce((a, b) => a + b, 0) / noten.length).toFixed(1).replace('.', ',') : null;\n  teile.push('', '**' + name + '**', antworten.length + ' Antworten' + (schnitt ? ', Schnitt ' + schnitt + ' von 5' : ''));\n  for (const [feld, titel] of [['gut', 'Gut'], ['aendern', 'Ändern']]) {\n    const texte = antworten.map((a) => sauber(a[feld])).filter(Boolean);\n    if (!texte.length) continue;\n    teile.push(titel + ':');\n    for (const t of texte.slice(0, 5)) teile.push('- ' + t);\n    if (texte.length > 5) teile.push('- und ' + (texte.length - 5) + ' weitere in der Data Table');\n  }\n}\nreturn [{ json: { talkMessage: teile.join('\\n').slice(0, 30000) } }];"
+      },
+      "id": "77942699-977b-518d-8474-f6a2aa952e86",
+      "name": "Wochenübersicht",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        520
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://<CLOUD_SUBDOMAIN>.<BASIS_DOMAIN>/ocs/v2.php/apps/spreed/api/v1/chat/<TALK_VORSTAND_TOKEN>",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "OCS-APIRequest",
+              "value": "true"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "message",
+              "value": "={{ $json.talkMessage }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "390360e5-11c9-51d6-9517-841f375abe55",
+      "name": "Talk an Vorstand",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        520
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "name": "Nextcloud Bot-User"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Alle 4 Stunden": {
+      "main": [
+        [
+          {
+            "node": "VO GetEvents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VO GetEvents": {
+      "main": [
+        [
+          {
+            "node": "Fällige Events",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fällige Events": {
+      "main": [
+        [
+          {
+            "node": "Link ans Orga-Team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Link ans Orga-Team": {
+      "main": [
+        [
+          {
+            "node": "Als gefragt merken",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Feedback-Formular": {
+      "main": [
+        [
+          {
+            "node": "Antwort bereinigen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Antwort bereinigen": {
+      "main": [
+        [
+          {
+            "node": "Antwort speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Montag 08:30": {
+      "main": [
+        [
+          {
+            "node": "Antworten laden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Antworten laden": {
+      "main": [
+        [
+          {
+            "node": "Wochenübersicht",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wochenübersicht": {
+      "main": [
+        [
+          {
+            "node": "Talk an Vorstand",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

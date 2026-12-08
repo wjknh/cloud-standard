@@ -543,6 +543,43 @@
         <p class="help">Stadt/Region für die Presse-Keywords (nur Flow 13, im Regex).</p>
         <p class="error-msg"></p>
       </div>
+
+      <div class="field" data-var="TALK_VORSTAND_TOKEN">
+        <label for="f_TALK_VORSTAND_TOKEN"><span class="varname">TALK_VORSTAND_TOKEN</span> <span class="opt">optional, erst bei Flow-Einrichtung nötig (Kapitel 05)</span></label>
+        <input type="text" id="f_TALK_VORSTAND_TOKEN" placeholder="leer lassen, bis der Raum existiert">
+        <p class="help">Raum-Token eines Talk-Raums nur für den Vorstand. Dorthin gehen Berichte mit Mitgliederdaten. Der Bot-User muss Raum-Mitglied sein.</p>
+        <p class="error-msg"></p>
+      </div>
+      <div class="field" data-var="NC_VORSTAND_ORDNER">
+        <label for="f_NC_VORSTAND_ORDNER"><span class="varname">NC_VORSTAND_ORDNER</span> <span class="opt">optional, erst bei Flow-Einrichtung nötig (Kapitel 05)</span></label>
+        <input type="text" id="f_NC_VORSTAND_ORDNER" placeholder="Vorstand">
+        <p class="help">Vorstandsordner in Nextcloud, relativ zum Datei-Stamm des Bot-Users, ohne Slash am Anfang und Ende, ohne Leerzeichen.</p>
+        <p class="error-msg"></p>
+      </div>
+      <div class="field" data-var="NC_PROTOKOLL_VORLAGE">
+        <label for="f_NC_PROTOKOLL_VORLAGE"><span class="varname">NC_PROTOKOLL_VORLAGE</span> <span class="opt">optional, erst bei Flow-Einrichtung nötig (Kapitel 05)</span></label>
+        <input type="text" id="f_NC_PROTOKOLL_VORLAGE" placeholder="Vorstand/Vorlagen/Protokoll-Vorlage.docx">
+        <p class="help">Pfad zur Protokoll-Vorlage (Vorlage 07), ohne Leerzeichen.</p>
+        <p class="error-msg"></p>
+      </div>
+      <div class="field" data-var="LLM_API_URL">
+        <label for="f_LLM_API_URL"><span class="varname">LLM_API_URL</span> <span class="opt">optional, erst bei Flow-Einrichtung nötig (Kapitel 05)</span></label>
+        <input type="text" id="f_LLM_API_URL" placeholder="leer = fester Text, ohne KI">
+        <p class="help">Optional für Vorlage 03: OpenAI-kompatibler Endpunkt, volle URL bis /chat/completions. Der API-Schlüssel gehört ins n8n-Credential, nicht hierher.</p>
+        <p class="error-msg"></p>
+      </div>
+      <div class="field" data-var="LLM_MODELL">
+        <label for="f_LLM_MODELL"><span class="varname">LLM_MODELL</span> <span class="opt">optional, erst bei Flow-Einrichtung nötig (Kapitel 05)</span></label>
+        <input type="text" id="f_LLM_MODELL" placeholder="Modellname eures Anbieters">
+        <p class="help">Optional, zusammen mit LLM_API_URL.</p>
+        <p class="error-msg"></p>
+      </div>
+      <div class="field" data-var="DATENSCHUTZ_URL">
+        <label for="f_DATENSCHUTZ_URL"><span class="varname">DATENSCHUTZ_URL</span> <span class="opt">optional, erst bei Flow-Einrichtung nötig (Kapitel 05)</span></label>
+        <input type="text" id="f_DATENSCHUTZ_URL" placeholder="https://wj-musterstadt.de/datenschutz">
+        <p class="help">Link auf eure Datenschutzhinweise, steht im Kontakt-Formular (Vorlage 02).</p>
+        <p class="error-msg"></p>
+      </div>
     </fieldset>
 
     <div id="error-summary">
@@ -843,6 +880,36 @@
       if (!v) return "";
       if (hasBadChars(v)) return "Keine Anführungszeichen, Spitzklammern, $ oder Backslash.";
       return "";
+    },
+    TALK_VORSTAND_TOKEN: function (v) {
+      if (!v) return "";
+      if (!/^[a-zA-Z0-9]{4,64}$/.test(v)) return "Nur der Raum-Token aus der Raum-URL /call/<token> (Buchstaben und Ziffern), keine ganze URL.";
+      return "";
+    },
+    NC_VORSTAND_ORDNER: function (v) {
+      if (!v) return "";
+      if (!/^[A-Za-z0-9ÄÖÜäöüß_.\-]+(\/[A-Za-z0-9ÄÖÜäöüß_.\-]+)*$/.test(v)) return "Ordnerpfad ohne Leerzeichen und ohne Slash am Anfang oder Ende.";
+      return "";
+    },
+    NC_PROTOKOLL_VORLAGE: function (v) {
+      if (!v) return "";
+      if (!/^[A-Za-z0-9ÄÖÜäöüß_.\-]+(\/[A-Za-z0-9ÄÖÜäöüß_.\-]+)*\.[A-Za-z0-9]+$/.test(v)) return "Dateipfad mit Endung, ohne Leerzeichen, ohne Slash am Anfang.";
+      return "";
+    },
+    LLM_API_URL: function (v) {
+      if (!v) return "";
+      if (!/^https?:\/\/[^\s'"<>$\\]+$/.test(v)) return "Volle URL mit https://, ohne Leerzeichen und Anführungszeichen.";
+      return "";
+    },
+    LLM_MODELL: function (v) {
+      if (!v) return "";
+      if (hasBadChars(v) || v.indexOf("'") !== -1) return "Keine Anführungszeichen, Spitzklammern, $ oder Backslash.";
+      return "";
+    },
+    DATENSCHUTZ_URL: function (v) {
+      if (!v) return "";
+      if (!/^https:\/\/[^\s'"<>$\\]+$/.test(v)) return "Volle URL mit https://.";
+      return "";
     }
   };
 
@@ -864,7 +931,10 @@
     VO_INTERESSENTEN_GRUPPE_ID: "VO-Interessenten-Gruppen-ID",
     VO_NEWSLETTER_GRUPPE_ID: "VO-Newsletter-Gruppen-ID",
     KONTAKT_EMAIL: "Kontakt-Funktionsadresse", DIGITAL_EMAIL: "Digital-Funktionsadresse",
-    STADT: "Stadt/Region (Presse)"
+    STADT: "Stadt/Region (Presse)",
+    TALK_VORSTAND_TOKEN: "Talk-Raum-Token Vorstand", NC_VORSTAND_ORDNER: "Vorstandsordner",
+    NC_PROTOKOLL_VORLAGE: "Protokoll-Vorlage", LLM_API_URL: "KI-Endpunkt", LLM_MODELL: "KI-Modell",
+    DATENSCHUTZ_URL: "Datenschutz-Link"
   };
 
   var ALL_VARS = Object.keys(validators);
@@ -1116,6 +1186,21 @@
     add("");
     add("# Stadt/Region fuer die Presse-Keywords (nur Flow 13, im Regex).");
     add("STADT=" + q("STADT"));
+    add("");
+    add("# Talk-Raum nur fuer den Vorstand (Berichte mit Mitgliederdaten).");
+    add("TALK_VORSTAND_TOKEN=" + q("TALK_VORSTAND_TOKEN"));
+    add("");
+    add("# Vorstandsordner und Protokoll-Vorlage, relativ zum Datei-Stamm des Bot-Users.");
+    add("NC_VORSTAND_ORDNER=" + q("NC_VORSTAND_ORDNER"));
+    add("NC_PROTOKOLL_VORLAGE=" + q("NC_PROTOKOLL_VORLAGE"));
+    add("");
+    add("# Optional: OpenAI-kompatibler Endpunkt und Modell, leer = fester Text.");
+    add("# Der API-Schluessel gehoert ins n8n-Credential, nicht hierher.");
+    add("LLM_API_URL=" + q("LLM_API_URL"));
+    add("LLM_MODELL=" + q("LLM_MODELL"));
+    add("");
+    add("# Link auf eure Datenschutzhinweise (Kontakt-Formular).");
+    add("DATENSCHUTZ_URL=" + q("DATENSCHUTZ_URL"));
     add("");
     return L.join("\n");
   }

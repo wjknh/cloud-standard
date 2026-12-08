@@ -1,0 +1,324 @@
+{
+  "name": "WJ Kennzahlen-Snapshot Mitglieder",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Kennzahlen-Snapshot\nAm 1. des Monats um 07:00: Mitglieder, Interessenten, Ein- und Austritte, Altersgruppen.\nKurzbericht an den Vorstand, eine Zeile in `mitgliederentwicklung.csv` (nur Zahlen, keine Namen).\n\nVorher: api.getmembers=alle in VereinOnline. Ordner <NC_VORSTAND_ORDNER> existiert, der Bot-User darf dort schreiben.\nEin- und Austritte gibt es ab dem zweiten Monat (nur bei aktivem Workflow gespeichert).",
+        "color": 4,
+        "width": 760,
+        "height": 240
+      },
+      "id": "192a5201-3a7b-50e6-ad94-3a05928bedd7",
+      "name": "Hinweis Template",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 1 * *"
+            }
+          ]
+        }
+      },
+      "id": "ffe9ac87-76c0-57f3-91fe-7ec8cf1196c2",
+      "name": "Am 1. des Monats 07:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "<VO_API_URL>?api=GetMembers",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"rolle\": \"Mitglied\", \"felder\": \"geburtstag\" }",
+        "options": {}
+      },
+      "id": "38dcf135-b745-5736-868f-2402151ce501",
+      "name": "VO Mitglieder",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "VO Header Auth (Lese-User)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "<VO_API_URL>?api=GetMembers",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"rolle\": \"Interessent\" }",
+        "options": {}
+      },
+      "id": "5a8c6bb9-5403-5ac1-8720-7454269b6da7",
+      "name": "VO Interessenten",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "VO Header Auth (Lese-User)"
+        }
+      },
+      "executeOnce": true,
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://<CLOUD_SUBDOMAIN>.<BASIS_DOMAIN>/remote.php/dav/files/<NC_BOT_USER>/<NC_VORSTAND_ORDNER>/mitgliederentwicklung.csv",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "26c144ae-ca48-5746-903a-b120bd73eb5c",
+      "name": "CSV lesen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "name": "Nextcloud Bot-User"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "const HEADER = 'monat;mitglieder;interessenten;eintritte;austritte;alter_unter_30;alter_30_34;alter_35_39;alter_40_plus;alter_unbekannt';\n\nfunction liste(nodeName) {\n  let rows = $(nodeName).all().map(i => i.json);\n  if (rows.length === 1 && Array.isArray(rows[0])) rows = rows[0];\n  if (rows.length === 1 && rows[0] && rows[0].error) throw new Error('VereinOnline meldet: ' + rows[0].error);\n  return rows.filter((m) => m && m.id);\n}\nconst mitglieder = liste('VO Mitglieder');\nif (mitglieder.length === 0) return [];\nconst interessenten = liste('VO Interessenten');\n\n// VO liefert Datumsfelder als JJJJ-MM-TT, leere Werte teils als 0000-00-00.\nfunction datum(v) {\n  const t = String(v ?? '').trim();\n  if (!t || t.startsWith('0000')) return { leer: true };\n  const m = t.match(/^(\\d{4})-(\\d{2})-(\\d{2})/);\n  if (!m) return { ungueltig: true };\n  const y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);\n  const probe = new Date(y, mo - 1, d);\n  if (probe.getMonth() !== mo - 1 || probe.getDate() !== d) return { ungueltig: true };\n  return { y, mo, d, date: probe };\n}\nconst anzeigeName = (m) => ((m.vorname || '') + ' ' + (m.nachname || '')).trim() || m.name || 'VO-ID ' + m.id;\nconst pad = (n) => String(n).padStart(2, '0');\n\nconst heute = new Date();\nconst monat = heute.getFullYear() + '-' + pad(heute.getMonth() + 1);\n\nconst alter = { u30: 0, a30: 0, a35: 0, a40: 0, unbekannt: 0 };\nfor (const m of mitglieder) {\n  const g = datum(m.geburtstag);\n  if (!g.y) { alter.unbekannt++; continue; }\n  let a = heute.getFullYear() - g.y;\n  if (heute.getMonth() + 1 < g.mo || (heute.getMonth() + 1 === g.mo && heute.getDate() < g.d)) a--;\n  if (a < 30) alter.u30++; else if (a < 35) alter.a30++; else if (a < 40) alter.a35++; else alter.a40++;\n}\n\n// Ein- und Austritte: Vergleich der Mitglieds-IDs mit dem Stand des Vormonats (nur IDs, keine Namen).\nconst s = $getWorkflowStaticData('global');\nconst ids = mitglieder.map((m) => String(m.id));\nconst basis = s.stand ? (s.stand.monat === monat ? s.vorher : s.stand.ids) : null;\nlet eintritte = '', austritte = '';\nif (basis) {\n  const alt = new Set(basis), neu = new Set(ids);\n  eintritte = ids.filter((i) => !alt.has(i)).length;\n  austritte = basis.filter((i) => !neu.has(i)).length;\n  if (basis.length >= 10 && austritte > basis.length * 0.3) {\n    throw new Error('Mehr als 30 Prozent der Mitglieder fehlen gegenüber dem Vormonat. Prüft Token und VO-Einstellungen. Es wurde nichts geschrieben.');\n  }\n}\n\n// Bestehende CSV lesen. Nur bei 200 oder 404 weitermachen, sonst wuerde die Zeitreihe ueberschrieben.\nconst r = $('CSV lesen').first().json;\nconst status = Number(r.statusCode);\nlet alteZeilen = [];\nif (status === 200) {\n  const inhalt = typeof r.data === 'string' ? r.data : r.body;\n  if (typeof inhalt !== 'string') throw new Error('CSV konnte nicht als Text gelesen werden. Es wurde nichts geschrieben.');\n  const zeilen = inhalt.replace(/^\\ufeff/, '').split(/\\r?\\n/).filter((z) => z.trim() !== '');\n  if (zeilen.length > 0) {\n    if (zeilen[0] !== HEADER) throw new Error('Die vorhandene CSV hat eine andere Kopfzeile. Es wurde nichts geschrieben.');\n    alteZeilen = zeilen.slice(1);\n  }\n} else if (status !== 404) {\n  throw new Error('CSV lesen fehlgeschlagen (HTTP ' + r.statusCode + '). Es wurde nichts geschrieben.');\n}\n\nconst zeile = [monat, mitglieder.length, interessenten.length, eintritte, austritte, alter.u30, alter.a30, alter.a35, alter.a40, alter.unbekannt].join(';');\nconst uebrige = alteZeilen.filter((z) => !z.startsWith(monat + ';'));\nconst vormonat = uebrige.filter((z) => z.split(';')[0] < monat).sort().pop();\nconst csv = '\\ufeff' + [HEADER, ...[...uebrige, zeile].sort()].join('\\n') + '\\n';\n\nconst delta = (jetzt, spalte) => {\n  if (!vormonat) return '';\n  const d = jetzt - Number(vormonat.split(';')[spalte]);\n  return ' (' + (d > 0 ? '+' + d : d === 0 ? '±0' : d) + ')';\n};\nconst talkMessage = [\n  '📊 **Mitgliederentwicklung ' + pad(heute.getMonth() + 1) + '/' + heute.getFullYear() + '**',\n  '',\n  'Mitglieder: ' + mitglieder.length + delta(mitglieder.length, 1),\n  'Interessenten: ' + interessenten.length + delta(interessenten.length, 2),\n  basis ? 'Eintritte: ' + eintritte + ', Austritte: ' + austritte + ' (seit dem letzten Stand)' : 'Eintritte und Austritte: ab dem nächsten Lauf',\n  '',\n  'Alter: unter 30: ' + alter.u30 + ', 30 bis 34: ' + alter.a30 + ', 35 bis 39: ' + alter.a35 + ', ab 40: ' + alter.a40 + ', unbekannt: ' + alter.unbekannt,\n  vormonat ? 'Vergleich in Klammern: Stand ' + vormonat.split(';')[0].split('-').reverse().join('/') : 'Erster Eintrag der Zeitreihe.'\n].join('\\n');\n\nreturn [{ json: { csv, talkMessage, monat, ids } }];"
+      },
+      "id": "d79edd4f-1a8e-58f1-b9b6-893ef96bf5ef",
+      "name": "Kennzahlen rechnen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "https://<CLOUD_SUBDOMAIN>.<BASIS_DOMAIN>/remote.php/dav/files/<NC_BOT_USER>/<NC_VORSTAND_ORDNER>/mitgliederentwicklung.csv",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "text/csv; charset=utf-8",
+        "body": "={{ $json.csv }}",
+        "options": {}
+      },
+      "id": "af72ddf8-5e47-5616-b38c-360cad03f71d",
+      "name": "CSV schreiben",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        0
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "name": "Nextcloud Bot-User"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://<CLOUD_SUBDOMAIN>.<BASIS_DOMAIN>/ocs/v2.php/apps/spreed/api/v1/chat/<TALK_VORSTAND_TOKEN>",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "OCS-APIRequest",
+              "value": "true"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "message",
+              "value": "={{ $('Kennzahlen rechnen').first().json.talkMessage }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ebed0f50-9758-52a9-beef-0d8347b50178",
+      "name": "Talk an Vorstand",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        0
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "name": "Nextcloud Bot-User"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Stand erst merken, wenn CSV und Talk-Nachricht durch sind.\nconst k = $('Kennzahlen rechnen').first().json;\nconst s = $getWorkflowStaticData('global');\nif (s.stand && s.stand.monat !== k.monat) s.vorher = s.stand.ids;\ns.stand = { monat: k.monat, ids: k.ids };\nreturn [{ json: { gemerkt: k.monat } }];"
+      },
+      "id": "b1ab45c0-521a-5c24-98ea-b1411f2602c0",
+      "name": "Stand merken",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1540,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Am 1. des Monats 07:00": {
+      "main": [
+        [
+          {
+            "node": "VO Mitglieder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VO Mitglieder": {
+      "main": [
+        [
+          {
+            "node": "VO Interessenten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VO Interessenten": {
+      "main": [
+        [
+          {
+            "node": "CSV lesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CSV lesen": {
+      "main": [
+        [
+          {
+            "node": "Kennzahlen rechnen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kennzahlen rechnen": {
+      "main": [
+        [
+          {
+            "node": "CSV schreiben",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "CSV schreiben": {
+      "main": [
+        [
+          {
+            "node": "Talk an Vorstand",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Talk an Vorstand": {
+      "main": [
+        [
+          {
+            "node": "Stand merken",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

@@ -32,6 +32,8 @@ Zwei Zielgruppen, zwei Lesetiefen:
 | [08 Server-Grundprovisionierung](08-server-grundprovisionierung.md) | Der komplette Weg von "Server bestellt" bis "bereit für Kapitel 02": Domain- und Mail-Vorarbeit, `kreis.conf`, Ubuntu 26.04, Grundhärtung und Basisdienste, scriptbar und lockout-sicher. |
 | [09 Variante ohne VereinOnline](09-variante-ohne-vereinonline.md) | Die V2-Architektur für Kreise ohne VO(-API): Nextcloud als System of Record mit Kontakte-App, Kreis-Kalender und Formularen, inklusive Mapping aller 20 Flows und Migrationspfad zurück zu V1. |
 
+**Alle n8n-Flows zum Herunterladen:** [Flow-Vorlagen](flows.md) ([Web-Fassung](https://cloud-standard.wjknh.de/flows.html)), je Flow mit Beschreibung, Status, Aktivierungsschritten und JSON.
+
 Kapitel 04 hat dabei den größten kreisübergreifenden Sofortwert: VereinOnline hat jeder Kreis, die dokumentierten API-Erkenntnisse gelten also auch ohne eigene Nextcloud oder n8n-Instanz.
 
 ## Was im Ordner `meta/` liegt

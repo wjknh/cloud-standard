@@ -10,7 +10,7 @@ Der Kurier ist n8n, im Standard "Flow" genannt. Die Architektur-Regel aus Kapite
 
 Dieses Kapitel besteht aus drei Teilen: dem Flow-Katalog (was ihr bauen könnt, in welcher Reihenfolge, mit welchem Aufwand), den Bauplänen der aktiven Referenz-Flows (wie die Node-Ketten konkret aussehen) und den Betriebs-Basics für eure n8n-Instanz.
 
-Ihr müsst keinen dieser Flows nachbauen: Alle Referenz-Flows liegen als importierbare, kreis-neutrale Templates in `flows/` (Instanz-Werte als Platzhalter nach der kreis.conf-Konvention). Import-Weg, Credential-Anlage und Übersicht je Flow: `flows/README.md`.
+Ihr müsst keinen dieser Flows nachbauen: Alle Referenz-Flows liegen als importierbare, kreis-neutrale Templates in `flows/` (Instanz-Werte als Platzhalter nach der kreis.conf-Konvention). Import-Weg, Credential-Anlage und Übersicht je Flow: `flows/README.md`. Alle Vorlagen mit Beschreibung und JSON auf einer Seite: [Flow-Vorlagen](flows.md).
 
 ## Der Flow-Katalog
 
@@ -99,7 +99,7 @@ Die folgenden Node-Ketten sind der Serverstand der Referenz-Instanz (erhoben 202
 
 **Foto-Drop manuell:** Form Trigger (Event-Name, Event-Datum) → Code "Build Paths" (Slug, Ordnerpfad `/09_Fotos/<datum>_<slug>`) → HTTP MKCOL auf WebDAV (`remote.php/dav/files/<bot-user>/...`) → HTTP POST OCS Share API (shareType=3, permissions=4) → Code "Build Message" (wa.me-Link mit vorbefülltem Text) → HTTP POST Talk-Chat-API (interner Team-Raum).
 
-**Foto-Drop automatisch:** Schedule alle 10 min → HTTP POST VO `?api=GetEvents` (Filter datum >= now-14d) → Code "Filter: Window+Blacklist+Pushed" (Zeitfenster, Blacklist-Regex, Dedup gegen staticData.pushedIds, max. 1000 Einträge) → Build Paths → WebDAV MKCOL → OCS File-Drop-Share → Build Message → Talk-DM → Code "Mark as Pushed".
+**Foto-Drop automatisch:** Schedule alle 10 min → HTTP POST VO `?api=GetEvents` (Filter datum >= now-14d) → Code "Filter: Window+Blacklist+Pushed" (24 h Nachholfenster, Blacklist-Regex, Dedup gegen staticData.pushedIds, max. 1000 Einträge) → Build Paths → WebDAV MKCOL → OCS File-Drop-Share → Build Message → Talk-DM → Code "Mark as Pushed".
 
 **Event-Reminder 7d/24h:** Schedule alle 4 h → VO `?api=GetEvents` (datum >= heute) → Code "Filter: 7d + 1d Windows" (Fenster jeweils +/- 2 h, Dedup getrennt nach reminded7d/reminded1d, Skip bei 0 Anmeldungen) → Code "Build Reminder" → Talk-DM → Code "Mark as Reminded".
 

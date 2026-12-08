@@ -35,7 +35,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Fixed 2026-06-26:\n//   Bug A: accept \"10\" oder \"10:30\" (zeit kann minuten-los sein)\n//   Bug B: mehrtägige Events (anzahltage > 1) -> trigger 30min VOR Start\n//          eintägige -> trigger 2h NACH Start (post-event sammlung)\nlet events = $input.all().map(i => i.json);\nif (events.length === 1 && Array.isArray(events[0])) {\n  events = events[0];\n}\n\nconst staticData = $getWorkflowStaticData('global');\nif (!staticData.pushedIds) staticData.pushedIds = [];\n\nconst now = Date.now();\nconst pollWindowMs = 10 * 60 * 1000;\nconst blacklistRegex = /stammtisch|abgesagt|(vorstand.*sitzung)|(sitzung.*vorstand)/i;\n\nconst matches = [];\n\nfor (const event of events) {\n  if (!event || !event.id || !event.datum || !event.zeit) continue;\n  if (blacklistRegex.test(event.titel || '')) continue;\n  if (staticData.pushedIds.includes(event.id)) continue;\n\n  const startMatch = String(event.zeit).match(/^(\\d{1,2})(?::(\\d{2}))?/);\n  if (!startMatch) continue;\n  const startH = Number(startMatch[1]);\n  const startM = Number(startMatch[2] || 0);\n\n  const [y, mo, d] = event.datum.split('-').map(Number);\n  const startTs = new Date(y, mo - 1, d, startH, startM).getTime();\n\n  const durationDays = Number(event.anzahltage) || 1;\n  const triggerTs = durationDays > 1\n    ? startTs - 30 * 60 * 1000\n    : startTs + 2 * 60 * 60 * 1000;\n\n  if (triggerTs <= now && triggerTs > now - pollWindowMs) {\n    matches.push({\n      json: {\n        eventName: event.titel,\n        eventDate: event.datum,\n        eventId: event.id,\n        eventLocation: event.ort || '',\n        eventStart: event.zeit,\n        eventDurationDays: durationDays,\n        debugFireAt: new Date(triggerTs).toISOString()\n      }\n    });\n  }\n}\n\nreturn matches;\n"
+        "jsCode": "// Fixed 2026-06-26:\n//   Bug A: accept \"10\" oder \"10:30\" (zeit kann minuten-los sein)\n//   Bug B: mehrtägige Events (anzahltage > 1) -> trigger 30min VOR Start\n//          eintägige -> trigger 2h NACH Start (post-event sammlung)\nlet events = $input.all().map(i => i.json);\nif (events.length === 1 && Array.isArray(events[0])) {\n  events = events[0];\n}\n\nconst staticData = $getWorkflowStaticData('global');\nif (!staticData.pushedIds) staticData.pushedIds = [];\n\nconst now = Date.now();\n// 24h Nachholfenster: faellt n8n oder die Cloud aus, wird beim naechsten\n// Lauf nachgeholt. Doppelte verhindert pushedIds.\nconst catchUpMs = 24 * 60 * 60 * 1000;\nconst blacklistRegex = /stammtisch|abgesagt|(vorstand.*sitzung)|(sitzung.*vorstand)/i;\n\nconst matches = [];\n\nfor (const event of events) {\n  if (!event || !event.id || !event.datum || !event.zeit) continue;\n  if (blacklistRegex.test(event.titel || '')) continue;\n  if (staticData.pushedIds.includes(event.id)) continue;\n\n  const startMatch = String(event.zeit).match(/^(\\d{1,2})(?::(\\d{2}))?/);\n  if (!startMatch) continue;\n  const startH = Number(startMatch[1]);\n  const startM = Number(startMatch[2] || 0);\n\n  const [y, mo, d] = event.datum.split('-').map(Number);\n  const startTs = new Date(y, mo - 1, d, startH, startM).getTime();\n\n  const durationDays = Number(event.anzahltage) || 1;\n  const triggerTs = durationDays > 1\n    ? startTs - 30 * 60 * 1000\n    : startTs + 2 * 60 * 60 * 1000;\n\n  if (triggerTs <= now && triggerTs > now - catchUpMs) {\n    matches.push({\n      json: {\n        eventName: event.titel,\n        eventDate: event.datum,\n        eventId: event.id,\n        eventLocation: event.ort || '',\n        eventStart: event.zeit,\n        eventDurationDays: durationDays,\n        debugFireAt: new Date(triggerTs).toISOString()\n      }\n    });\n  }\n}\n\nreturn matches;\n"
       },
       "id": "a851eb8c-4328-4f62-be4f-96c6d28491a6",
       "name": "Filter: Window+Blacklist+Pushed",
@@ -63,7 +63,7 @@
         "options": {}
       },
       "id": "4c68f707-83cd-4539-b494-fa39fd5d4234",
-      "name": "WebDAV: Create Folder",
+      "name": "WebDAV: Create Folder", "onError": "continueRegularOutput",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [880, 0],
@@ -91,7 +91,7 @@
         "options": {}
       },
       "id": "35977aa5-7aff-4adc-9348-478c1f0d4eff",
-      "name": "Create File Drop Share",
+      "name": "Create File Drop Share", "onError": "continueErrorOutput",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [1104, 0],
@@ -122,7 +122,7 @@
         "options": {}
       },
       "id": "f1184df8-d149-4001-8074-df66d1c7edb2",
-      "name": "Send Talk DM",
+      "name": "Send Talk DM", "onError": "continueErrorOutput",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [1552, 0],

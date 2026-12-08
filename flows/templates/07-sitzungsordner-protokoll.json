@@ -1,0 +1,371 @@
+{
+  "name": "WJ Sitzungsordner und Protokollvorlage",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Sitzungsordner und Protokollvorlage\n24 Stunden vor Sitzungs-Events: Ordner `JJJJ-MM-TT_Titel` anlegen, Protokollvorlage hineinkopieren, Link in den Talk-Raum.\nBestehende Dateien werden nie überschrieben.\n\nVorher einmal anlegen: Ordner `<NC_VORSTAND_ORDNER>/Sitzungen` und die Vorlage `<NC_PROTOKOLL_VORLAGE>`. Bot-User braucht Schreibrecht.\nGremien und Titelmuster: GREMIEN im Node `Sitzungen erkennen`.",
+        "color": 4,
+        "width": 760,
+        "height": 240
+      },
+      "id": "192a5201-3a7b-50e6-ad94-3a05928bedd7",
+      "name": "Hinweis Template",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "4157073b-90fe-526f-8014-875ece511c65",
+      "name": "Jede Stunde",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "<VO_API_URL>?api=GetEvents",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"filter\": \"datum >= '{{ $now.toFormat('yyyy-MM-dd') }}'\" }",
+        "options": {}
+      },
+      "id": "c3f76217-e12f-5207-b6c6-81d92fee407b",
+      "name": "VO GetEvents",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "VO Header Auth (Lese-User)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===== Gremien: erster Treffer im Event-Titel gewinnt =====\n// ordner: bestehender Ordner (relativ zum Datei-Stamm des Bot-Users), darin entstehen die Sitzungsordner.\nconst GREMIEN = [\n  { muster: 'sitzung|vorstand|\\\\bAK\\\\b', ordner: '<NC_VORSTAND_ORDNER>/Sitzungen', raum: '<TALK_VORSTAND_TOKEN>' }\n];\nconst AUSSCHLUSS = /stammtisch|abgesagt/i;\nconst VORLAGE = '<NC_PROTOKOLL_VORLAGE>';\nconst VORLAUF_STUNDEN = 24;\nconst NC = 'https://<CLOUD_SUBDOMAIN>.<BASIS_DOMAIN>';\nconst DAV = NC + '/remote.php/dav/files/<NC_BOT_USER>/';\n\nlet events = $input.all().map(i => i.json);\nif (events.length === 1 && Array.isArray(events[0])) events = events[0];\nif (events.length === 1 && events[0] && events[0].error) throw new Error('VereinOnline meldet: ' + events[0].error);\n\nconst s = $getWorkflowStaticData('global');\nif (!s.fertig) s.fertig = [];\nconst now = Date.now();\nconst pfad = (p) => p.split('/').filter(Boolean).map(encodeURIComponent).join('/');\nconst pad = (n) => String(n).padStart(2, '0');\nconst endung = (VORLAGE.match(/\\.[A-Za-z0-9]+$/) || ['.docx'])[0];\n\nconst out = [];\nfor (const ev of events) {\n  if (!ev || !ev.id || !ev.datum || s.fertig.includes(ev.id)) continue;\n  const titel = String(ev.titel || '').trim();\n  if (AUSSCHLUSS.test(titel)) continue;\n  const gremium = GREMIEN.find((g) => new RegExp(g.muster, 'i').test(titel));\n  if (!gremium) continue;\n\n  const [y, mo, d] = String(ev.datum).split('-').map(Number);\n  const m = String(ev.zeit || '').match(/^(\\d{1,2})(?::(\\d{2}))?/);\n  const start = new Date(y, mo - 1, d, m ? Number(m[1]) : 12, m ? Number(m[2] || 0) : 0).getTime();\n  if (!(start > now && start - now <= VORLAUF_STUNDEN * 3600 * 1000)) continue;\n\n  const slug = titel.replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/Ä/g, 'Ae').replace(/Ö/g, 'Oe').replace(/Ü/g, 'Ue').replace(/ß/g, 'ss')\n    .normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '').substring(0, 50) || 'Sitzung';\n  const ordner = gremium.ordner + '/' + ev.datum + '_' + slug;\n  const datei = ev.datum + '_Protokoll' + endung;\n\n  out.push({ json: {\n    eventId: ev.id,\n    titel,\n    datumAnzeige: pad(d) + '.' + pad(mo) + '.' + y,\n    ordner,\n    datei,\n    roomToken: gremium.raum,\n    ordnerUrl: DAV + pfad(ordner) + '/',\n    vorlageUrl: DAV + pfad(VORLAGE),\n    dateiUrl: DAV + pfad(ordner + '/' + datei),\n    ordnerLink: NC + '/apps/files/?dir=' + encodeURIComponent('/' + ordner)\n  }});\n}\nreturn out;"
+      },
+      "id": "86beb94b-2180-576c-a1f9-1b111ec4ba9c",
+      "name": "Sitzungen erkennen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "MKCOL",
+        "url": "={{ $json.ordnerUrl }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "a6758e9f-2e51-5230-8556-b97355460a6e",
+      "name": "Ordner anlegen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "name": "Nextcloud Bot-User"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "COPY",
+        "url": "={{ $('Sitzungen erkennen').item.json.vorlageUrl }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Destination",
+              "value": "={{ $('Sitzungen erkennen').item.json.dateiUrl }}"
+            },
+            {
+              "name": "Overwrite",
+              "value": "F"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "512b6cb1-8196-5274-84e8-85cdbf61dce5",
+      "name": "Vorlage kopieren",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "name": "Nextcloud Bot-User"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "PROPFIND",
+        "url": "={{ $('Sitzungen erkennen').item.json.dateiUrl }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Depth",
+              "value": "0"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/xml",
+        "body": "<?xml version=\"1.0\"?><d:propfind xmlns:d=\"DAV:\" xmlns:oc=\"http://owncloud.org/ns\"><d:prop><oc:fileid/></d:prop></d:propfind>",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "76f0acaa-a6c7-5f22-8c6d-9489b2d2ab26",
+      "name": "Datei-ID abfragen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        0
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "name": "Nextcloud Bot-User"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const e = $('Sitzungen erkennen').item.json;\nconst mkcol = Number($('Ordner anlegen').item.json.statusCode);\nconst copy = Number($('Vorlage kopieren').item.json.statusCode);\n// 201 = angelegt, 405 = Ordner gab es schon, 412 = Protokoll gab es schon (wird nie ueberschrieben).\nif (![201, 405].includes(mkcol)) throw new Error('Ordner konnte nicht angelegt werden (HTTP ' + mkcol + '). Gibt es den übergeordneten Ordner?');\nif (![201, 204, 412].includes(copy)) throw new Error('Vorlage konnte nicht kopiert werden (HTTP ' + copy + '). Stimmt der Pfad zur Vorlage?');\n\nconst r = $input.item.json;\nconst xml = String(r.data || r.body || '');\nconst treffer = xml.match(/<[A-Za-z0-9]+:fileid>(\\d+)</);\nconst link = treffer ? 'https://<CLOUD_SUBDOMAIN>.<BASIS_DOMAIN>/f/' + treffer[1] : e.ordnerLink;\n\nconst talkMessage = '📝 **' + e.titel + '** am ' + e.datumAnzeige + '\\n\\n' +\n  '[Protokoll öffnen](' + link + ')\\n' +\n  '[Sitzungsordner](' + e.ordnerLink + ')';\nreturn { json: { talkMessage, roomToken: e.roomToken, eventId: e.eventId } };"
+      },
+      "id": "a74dbd18-7e12-5483-bc91-ca425d10d899",
+      "name": "Nachricht bauen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://<CLOUD_SUBDOMAIN>.<BASIS_DOMAIN>/ocs/v2.php/apps/spreed/api/v1/chat/{{ $json.roomToken }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "OCS-APIRequest",
+              "value": "true"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "message",
+              "value": "={{ $json.talkMessage }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "45c03942-0800-5655-a3ac-9d7c1674c19c",
+      "name": "Talk senden",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        0
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "name": "Nextcloud Bot-User"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const eventId = $('Nachricht bauen').item.json.eventId;\nconst s = $getWorkflowStaticData('global');\nif (!s.fertig) s.fertig = [];\nif (eventId && !s.fertig.includes(eventId)) s.fertig.push(eventId);\nif (s.fertig.length > 500) s.fertig = s.fertig.slice(-500);\nreturn $input.item;"
+      },
+      "id": "5e394e49-e993-58a6-89d4-f38ee6a2c2aa",
+      "name": "Als erledigt merken",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Jede Stunde": {
+      "main": [
+        [
+          {
+            "node": "VO GetEvents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VO GetEvents": {
+      "main": [
+        [
+          {
+            "node": "Sitzungen erkennen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sitzungen erkennen": {
+      "main": [
+        [
+          {
+            "node": "Ordner anlegen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ordner anlegen": {
+      "main": [
+        [
+          {
+            "node": "Vorlage kopieren",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vorlage kopieren": {
+      "main": [
+        [
+          {
+            "node": "Datei-ID abfragen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datei-ID abfragen": {
+      "main": [
+        [
+          {
+            "node": "Nachricht bauen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nachricht bauen": {
+      "main": [
+        [
+          {
+            "node": "Talk senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Talk senden": {
+      "main": [
+        [
+          {
+            "node": "Als erledigt merken",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

@@ -1,0 +1,338 @@
+{
+  "name": "WJ Stammtisch-Anmeldestand",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Stammtisch-Anmeldestand\nDrei Talk-Nachrichten pro Stammtisch (VO-Event mit Stammtisch im Titel):\n1. Vorabend 18 Uhr: Stand und WhatsApp-Text zum Antippen\n2. Kurz vor Anmeldeschluss: letzter Aufruf\n3. Zum Anmeldeschluss (60 Minuten vor Beginn): Zahl fürs Lokal\n\nEinstellen: CONFIG in `Stammtisch-Fenster prüfen`, KI in `WhatsApp-Prompt bauen` (optional, Credential `LLM API (Bearer)`).\nOhne KI: Node `KI-Text schreiben` deaktivieren, falls n8n das fehlende Credential bemängelt.",
+        "color": 4,
+        "width": 760,
+        "height": 240
+      },
+      "id": "192a5201-3a7b-50e6-ad94-3a05928bedd7",
+      "name": "Hinweis Template",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "a6ebecf2-af0e-5f0b-b13f-6ec2fbd0f198",
+      "name": "Alle 15 Minuten",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "<VO_API_URL>?api=GetEvents",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={ \"filter\": \"datum >= '{{ $now.toFormat('yyyy-MM-dd') }}'\" }",
+        "options": {}
+      },
+      "id": "c3f76217-e12f-5207-b6c6-81d92fee407b",
+      "name": "VO GetEvents",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "VO Header Auth (Lese-User)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ===== Hier stellt ihr euren Kreis ein =====\nconst CONFIG = {\n  raum: '<TALK_ZIEL_TOKEN>',\n  verantwortlich: '', // Nextcloud-Benutzername fuer die @-Erwaehnung, leer = keine\n  // Optional eigene Raeume je Stammtisch, Treffer ueber den Event-Titel:\n  // { muster: 'ortsteil', raum: 'raumtoken', verantwortlich: 'benutzername' }\n  regionen: [],\n  // Optional Rufnummern der Lokale, Treffer ueber den Ort im VO-Event:\n  // { muster: 'teil des ortsnamens', name: 'Anzeigename', telefon: 'Rufnummer' }\n  lokale: [],\n  vorabendStunde: 18,\n  anmeldeschlussMinutenVorher: 60\n};\n\nlet events = $input.all().map(i => i.json);\nif (events.length === 1 && Array.isArray(events[0])) events = events[0];\nif (events.length === 1 && events[0] && events[0].error) throw new Error('VereinOnline meldet: ' + events[0].error);\n\nconst s = $getWorkflowStaticData('global');\nif (!s.sent) s.sent = [];\n\nconst now = Date.now();\nconst MIN = 60 * 1000;\nconst HOUR = 60 * MIN;\nconst pad = (n) => String(n).padStart(2, '0');\nconst TAGE = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];\n\nconst out = [];\nfor (const ev of events) {\n  if (!ev || !ev.id || !ev.datum || !ev.zeit) continue;\n  const titel = String(ev.titel || '').trim();\n  if (!/stammtisch/i.test(titel) || /abgesagt/i.test(titel)) continue;\n\n  const [y, mo, d] = String(ev.datum).split('-').map(Number);\n  const m = String(ev.zeit).match(/^(\\d{1,2})(?::(\\d{2}))?/);\n  if (!m) continue;\n  const stunde = Number(m[1]);\n  const minute = Number(m[2] || 0);\n  const startDate = new Date(y, mo - 1, d, stunde, minute);\n  const start = startDate.getTime();\n  const vorabend = new Date(y, mo - 1, d - 1, CONFIG.vorabendStunde, 0).getTime();\n  const schluss = start - CONFIG.anmeldeschlussMinutenVorher * MIN;\n  const schlussDate = new Date(schluss);\n\n  let phase = null;\n  if (now >= vorabend && now < vorabend + 2 * HOUR) phase = 'vorabend';\n  else if (now >= schluss - 20 * MIN && now < schluss) phase = 'countdown';\n  else if (now >= schluss && now < schluss + 20 * MIN) phase = 'schluss';\n  if (!phase) continue;\n\n  const key = ev.id + ':' + phase;\n  if (s.sent.includes(key)) continue;\n\n  const ort = String(ev.ort || '').trim();\n  const lokal = CONFIG.lokale.find((l) => new RegExp(l.muster, 'i').test(ort));\n  const region = CONFIG.regionen.find((r) => new RegExp(r.muster, 'i').test(titel));\n  out.push({ json: {\n    key,\n    phase,\n    eventId: ev.id,\n    titel,\n    wochentag: TAGE[startDate.getDay()],\n    datumAnzeige: pad(d) + '.' + pad(mo) + '.' + y,\n    zeit: pad(stunde) + ':' + pad(minute),\n    ort,\n    lokalName: lokal ? lokal.name : '',\n    lokalTelefon: lokal ? lokal.telefon : '',\n    lokalSuche: ort ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(ort) : '',\n    anmeldungen: parseInt(ev.anmeldungen || '0', 10) || 0,\n    schlussZeit: pad(schlussDate.getHours()) + ':' + pad(schlussDate.getMinutes()),\n    minutenBisSchluss: Math.max(0, Math.round((schluss - now) / MIN)),\n    roomToken: (region && region.raum) || CONFIG.raum,\n    verantwortlich: (region && region.verantwortlich) || CONFIG.verantwortlich,\n    anmeldeLink: '<VO_API_URL>?veranstaltung=' + ev.id\n  }});\n}\nreturn out;"
+      },
+      "id": "e54e689c-bcb1-53b4-a051-4921967ec046",
+      "name": "Stammtisch-Fenster prüfen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// ===== KI-Einstellungen (optional) =====\n// Beliebiger OpenAI-kompatibler Endpunkt (volle URL bis /chat/completions) und Modellname.\n// Ohne KI: beide Platzhalter stehen lassen oder auf '' setzen, dann gilt der feste Standardtext.\nconst LLM_URL = '<LLM_API_URL>';\nconst LLM_MODELL = '<LLM_MODELL>';\n\nconst AUFHAENGER = [\n  'Feierabend: nach der Arbeit in guter Runde zusammensitzen',\n  'Frage als Einstieg: wer ist dabei?',\n  'Tischgröße: wir müssen dem Lokal sagen, wie groß der Tisch sein soll',\n  'Kurz und trocken: nur das Nötigste, mit einem Augenzwinkern',\n  'Austausch: was gibt es Neues bei euch, erzählt es am Tisch',\n  'Wochentag: dieser Wochentag ist Stammtischtag',\n  'Mitbringen: Interessierte und neue Gesichter sind willkommen',\n  'Lokal: Vorfreude auf Essen und Getränke dort'\n];\nconst e = $input.item.json;\nconst s = $getWorkflowStaticData('global');\nconst letzte = (s.recentTexts || []).slice(-6);\nconst istVorabend = e.phase === 'vorabend';\nconst wann = istVorabend ? 'morgen' : 'heute';\nconst kiAktiv = e.phase !== 'schluss' && /^https?:\\/\\//.test(LLM_URL) && LLM_MODELL !== '' && !LLM_MODELL.startsWith('<');\nconst aufhaenger = AUFHAENGER[Math.floor(Math.random() * AUFHAENGER.length)];\nconst system = 'Du bist Mitglied der <KREIS_NAME> und schreibst eine kurze WhatsApp-Nachricht in die Vereinsgruppe. ' +\n  'Schreib so, wie man unter Kolleginnen und Kollegen in eine Gruppe schreibt: locker, herzlich, Anrede ihr. Keine Einladungssprache, keine Werbesprache. ' +\n  'Formuliere frei und jedes Mal anders. Übernimm die Formulierungen aus den Angaben nicht wörtlich und bau die Nachricht um den genannten Aufhänger. ' +\n  'Pflichtinhalt: das Wort Stammtisch, wann (das Wort morgen oder heute und die Uhrzeit), wo (Kurzname des Lokals genügt) und die Bitte, sich bis zum Anmeldeschluss anzumelden. ' +\n  'Regeln: 2 bis 3 Sätze, höchstens 300 Zeichen. Höchstens ein Emoji. Keine Hashtags, keine Gedankenstriche, kein Link, kein Datum, keine Anführungszeichen um die Nachricht. ' +\n  'Uhrzeiten exakt im Format HH:MM Uhr schreiben. Keine anderen Zahlen oder Uhrzeiten nennen. Nichts versprechen, was nicht in den Angaben steht. ' +\n  'Antworte nur mit dem Nachrichtentext.';\nconst user = 'Angaben:\\n' +\n  '- Was: ' + e.titel + '\\n' +\n  '- Wann: ' + wann + ' (' + e.wochentag + '), ' + e.zeit + ' Uhr\\n' +\n  '- Wo: ' + (e.lokalName || e.ort) + '\\n' +\n  '- Anmeldeschluss: ' + wann + ' ' + e.schlussZeit + ' Uhr\\n' +\n  '- Anlass der Nachricht: ' + (istVorabend ? 'Erinnerung am Vorabend' : 'letzter Aufruf kurz vor Anmeldeschluss, man kann sich jetzt noch an- oder abmelden') + '\\n' +\n  '- Aufhänger für diesmal: ' + aufhaenger + '\\n\\n' +\n  'Nicht mit Hey ihr, Hi ihr oder Hallo zusammen beginnen.' +\n  (letzte.length ? '\\n\\nSo haben die letzten Nachrichten angefangen. Wähle einen anderen Einstieg:\\n- ' + letzte.map((t) => String(t).slice(0, 60)).join('\\n- ') : '');\nreturn { json: {\n  ...e,\n  kiAktiv,\n  llmUrl: LLM_URL,\n  llmBody: {\n    model: LLM_MODELL,\n    temperature: 1.0,\n    max_tokens: 600,\n    messages: [{ role: 'system', content: system }, { role: 'user', content: user }]\n  }\n}};"
+      },
+      "id": "494c269b-a1b6-5d25-ae37-9d3a23715f74",
+      "name": "WhatsApp-Prompt bauen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.kiAktiv }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "961d6655-d4b0-508c-8f19-746ce3f30bd9",
+      "name": "KI konfiguriert?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $json.llmUrl }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.llmBody) }}",
+        "options": {
+          "timeout": 90000
+        }
+      },
+      "id": "4dbf478e-6006-53cc-9f00-6667dbd574e1",
+      "name": "KI-Text schreiben",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        -100
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "LLM API (Bearer)"
+        }
+      },
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const e = $('WhatsApp-Prompt bauen').item.json;\nconst r = $input.item.json || {};\n\n// Antwort der KI lesen. Fehlt sie oder besteht sie die Pruefung nicht, gilt der Standardtext.\nlet ki = String((((r.choices || [])[0] || {}).message || {}).content || '');\nki = ki.replace(/<think>[\\s\\S]*?<\\/think>/g, '').trim();\nki = ki.replace(/^[\"'„“]+|[\"'“”]+$/g, '').trim();\nconst erlaubt = [e.zeit, e.schlussZeit];\nconst zeiten = ki.match(/\\d{1,2}[:.]\\d{2}/g) || [];\nconst kiOk = e.phase !== 'schluss' &&\n  ki.length >= 40 && ki.length <= 400 &&\n  /stammtisch/i.test(ki) &&\n  ki.includes(e.zeit) && ki.includes(e.schlussZeit) &&\n  zeiten.every((z) => erlaubt.includes(z.replace('.', ':').padStart(5, '0'))) &&\n  !/https?:|www\\.|[\\u2014\\u2013#]/.test(ki);\n\nconst anrede = e.verantwortlich ? '@' + e.verantwortlich + ' ' : '';\nconst zahl = e.anmeldungen === 1 ? '1 Anmeldung' : e.anmeldungen + ' Anmeldungen';\nconst kopf = '🕒 ' + e.zeit + ' Uhr · ' + e.datumAnzeige + '\\n' + (e.ort ? '📍 ' + e.ort + '\\n' : '') + '👥 Stand: ' + zahl;\nconst lokal = e.lokalTelefon\n  ? '📞 ' + e.lokalName + ': ' + e.lokalTelefon\n  : (e.lokalSuche ? '📞 Keine Rufnummer hinterlegt. [Lokal nachschlagen](' + e.lokalSuche + ')' : '');\nconst vorschau = (t) => (kiOk ? '✍️ Textvorschlag (KI):' : '✍️ Textvorschlag (Standard):') + '\\n> ' + t.split('\\n').join('\\n> ');\n\nlet talkMessage = '';\nif (e.phase === 'vorabend') {\n  const standard = 'Morgen ist Stammtisch: ' + e.titel + ', ' + e.zeit + ' Uhr' + (e.ort ? ', ' + e.ort : '') + '.\\n' +\n    'Bitte meldet euch bis morgen ' + e.schlussZeit + ' Uhr an, damit wir passend reservieren können:';\n  const wa = (kiOk ? ki : standard) + '\\n' + e.anmeldeLink;\n  talkMessage = anrede + '🍻 Morgen: **' + e.titel + '**\\n\\n' + kopf + '\\n\\n' +\n    'Anmeldeschluss ist morgen um ' + e.schlussZeit + ' Uhr.\\n\\n' + vorschau(wa) + '\\n\\n' +\n    '👉 [Diesen Text in die WJ-Gruppe schicken](https://wa.me/?text=' + encodeURIComponent(wa) + ')' +\n    (lokal ? '\\n\\nReservierung prüfen:\\n' + lokal : '');\n} else if (e.phase === 'countdown') {\n  const standard = 'Heute ' + e.zeit + ' Uhr ist Stammtisch' + (e.ort ? ' (' + e.ort + ')' : '') + '.\\n' +\n    'Um ' + e.schlussZeit + ' Uhr ist Anmeldeschluss. Bitte jetzt noch an- oder abmelden:';\n  const wa = (kiOk ? ki : standard) + '\\n' + e.anmeldeLink;\n  talkMessage = anrede + '⏰ In ' + e.minutenBisSchluss + ' Minuten ist Anmeldeschluss: **' + e.titel + '**\\n\\n' + kopf + '\\n\\n' +\n    vorschau(wa) + '\\n\\n' +\n    '👉 [Diesen Text in die WJ-Gruppe schicken](https://wa.me/?text=' + encodeURIComponent(wa) + ')';\n} else {\n  talkMessage = anrede + '✅ Anmeldeschluss: **' + e.titel + '**\\n\\n' + kopf + '\\n\\n' +\n    (e.anmeldungen === 0\n      ? 'Niemand ist angemeldet. Bitte entscheiden, ob der Stammtisch stattfindet, und die Reservierung anpassen.'\n      : 'Diese Zahl bitte jetzt ans Lokal melden.') +\n    (lokal ? '\\n' + lokal : '');\n}\n\nreturn { json: { talkMessage, roomToken: e.roomToken, key: e.key, kiText: kiOk ? ki : '' } };"
+      },
+      "id": "a74dbd18-7e12-5483-bc91-ca425d10d899",
+      "name": "Nachricht bauen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://<CLOUD_SUBDOMAIN>.<BASIS_DOMAIN>/ocs/v2.php/apps/spreed/api/v1/chat/{{ $json.roomToken }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "OCS-APIRequest",
+              "value": "true"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "message",
+              "value": "={{ $json.talkMessage }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "45c03942-0800-5655-a3ac-9d7c1674c19c",
+      "name": "Talk senden",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        0
+      ],
+      "credentials": {
+        "httpBasicAuth": {
+          "name": "Nextcloud Bot-User"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Erst nach erfolgreichem Talk-Post merken. Schlaegt der Post fehl, versucht es der naechste Lauf erneut.\nconst built = $('Nachricht bauen').item.json;\nconst s = $getWorkflowStaticData('global');\nif (built.key) {\n  if (!s.sent) s.sent = [];\n  if (!s.sent.includes(built.key)) s.sent.push(built.key);\n  if (s.sent.length > 500) s.sent = s.sent.slice(-500);\n}\nif (built.kiText) {\n  if (!s.recentTexts) s.recentTexts = [];\n  s.recentTexts.push(built.kiText);\n  if (s.recentTexts.length > 8) s.recentTexts = s.recentTexts.slice(-8);\n}\nreturn $input.item;"
+      },
+      "id": "20421534-dfac-59bd-ad26-b18dd9886552",
+      "name": "Als gesendet merken",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Alle 15 Minuten": {
+      "main": [
+        [
+          {
+            "node": "VO GetEvents",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "VO GetEvents": {
+      "main": [
+        [
+          {
+            "node": "Stammtisch-Fenster prüfen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stammtisch-Fenster prüfen": {
+      "main": [
+        [
+          {
+            "node": "WhatsApp-Prompt bauen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp-Prompt bauen": {
+      "main": [
+        [
+          {
+            "node": "KI konfiguriert?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "KI konfiguriert?": {
+      "main": [
+        [
+          {
+            "node": "KI-Text schreiben",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Nachricht bauen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "KI-Text schreiben": {
+      "main": [
+        [
+          {
+            "node": "Nachricht bauen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nachricht bauen": {
+      "main": [
+        [
+          {
+            "node": "Talk senden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Talk senden": {
+      "main": [
+        [
+          {
+            "node": "Als gesendet merken",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

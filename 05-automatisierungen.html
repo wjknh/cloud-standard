@@ -116,6 +116,7 @@
     <a href="07-rollout-runbook.html">07 Rollout</a>
     <a href="08-server-grundprovisionierung.html">08 Server</a>
     <a href="09-variante-ohne-vereinonline.html">09 Ohne VO</a>
+    <a href="flows.html">Flow-Vorlagen</a>
   </div>
 </nav>
 
@@ -130,7 +131,7 @@
 
 <p>Dieses Kapitel besteht aus drei Teilen: dem Flow-Katalog (was ihr bauen könnt, in welcher Reihenfolge, mit welchem Aufwand), den Bauplänen der aktiven Referenz-Flows (wie die Node-Ketten konkret aussehen) und den Betriebs-Basics für eure n8n-Instanz.</p>
 
-<p>Ihr müsst keinen dieser Flows nachbauen: Alle Referenz-Flows liegen als importierbare, kreis-neutrale Templates in <code>flows/</code> (Instanz-Werte als Platzhalter nach der kreis.conf-Konvention). Import-Weg, Credential-Anlage und Übersicht je Flow: <code>flows/README.md</code>.</p>
+<p>Ihr müsst keinen dieser Flows nachbauen: Alle Referenz-Flows liegen als importierbare, kreis-neutrale Templates in <code>flows/</code> (Instanz-Werte als Platzhalter nach der kreis.conf-Konvention). Import-Weg, Credential-Anlage und Übersicht je Flow: <code>flows/README.md</code>. Alle Vorlagen mit Beschreibung und JSON auf einer Seite: <a href="flows.html">Flow-Vorlagen</a>.</p>
 
 <h2>Der Flow-Katalog</h2>
 
@@ -240,7 +241,7 @@
 
 <p><strong>Foto-Drop manuell:</strong> Form Trigger (Event-Name, Event-Datum) → Code "Build Paths" (Slug, Ordnerpfad <code>/09_Fotos/&lt;datum&gt;_&lt;slug&gt;</code>) → HTTP MKCOL auf WebDAV (<code>remote.php/dav/files/&lt;bot-user&gt;/...</code>) → HTTP POST OCS Share API (shareType=3, permissions=4) → Code "Build Message" (wa.me-Link mit vorbefülltem Text) → HTTP POST Talk-Chat-API (interner Team-Raum).</p>
 
-<p><strong>Foto-Drop automatisch:</strong> Schedule alle 10 min → HTTP POST VO <code>?api=GetEvents</code> (Filter datum &gt;= now-14d) → Code "Filter: Window+Blacklist+Pushed" (Zeitfenster, Blacklist-Regex, Dedup gegen staticData.pushedIds, max. 1000 Einträge) → Build Paths → WebDAV MKCOL → OCS File-Drop-Share → Build Message → Talk-DM → Code "Mark as Pushed".</p>
+<p><strong>Foto-Drop automatisch:</strong> Schedule alle 10 min → HTTP POST VO <code>?api=GetEvents</code> (Filter datum &gt;= now-14d) → Code "Filter: Window+Blacklist+Pushed" (24 h Nachholfenster, Blacklist-Regex, Dedup gegen staticData.pushedIds, max. 1000 Einträge) → Build Paths → WebDAV MKCOL → OCS File-Drop-Share → Build Message → Talk-DM → Code "Mark as Pushed".</p>
 
 <p><strong>Event-Reminder 7d/24h:</strong> Schedule alle 4 h → VO <code>?api=GetEvents</code> (datum &gt;= heute) → Code "Filter: 7d + 1d Windows" (Fenster jeweils +/- 2 h, Dedup getrennt nach reminded7d/reminded1d, Skip bei 0 Anmeldungen) → Code "Build Reminder" → Talk-DM → Code "Mark as Reminded".</p>
 

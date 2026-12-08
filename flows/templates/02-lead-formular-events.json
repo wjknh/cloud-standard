@@ -1,0 +1,287 @@
+{
+  "name": "WJ Lead-Formular (Events)",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Lead-Formular für Event-Auftritte\nINAKTIV lassen, bis alles eingerichtet ist.\n\n1. Data Table `wj-leads` anlegen (Spalten vom Typ String): erfasst_am, quelle, name, unternehmen, email, telefon, interesse, nachricht\n2. Credential `Flow SMTP` zuweisen\n3. Pro Anlass einen QR-Code auf die Formular-URL mit `?quelle=<anlass>` erzeugen\n4. Test im Browser, nicht per curl (ignoreBots)",
+        "color": 4,
+        "width": 760,
+        "height": 240
+      },
+      "id": "192a5201-3a7b-50e6-ad94-3a05928bedd7",
+      "name": "Hinweis Template",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -20,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "<KREIS_NAME>: Kontakt",
+        "formDescription": "Schön, dass du da warst. Lass uns deine Kontaktdaten da, dann melden wir uns. Wir verwenden die Angaben nur, um dich zu kontaktieren. Datenschutzhinweise: <DATENSCHUTZ_URL>",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Unternehmen"
+            },
+            {
+              "fieldLabel": "E-Mail",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Telefon"
+            },
+            {
+              "fieldLabel": "Interesse",
+              "fieldType": "dropdown",
+              "multiselect": true,
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Mitgliedschaft"
+                  },
+                  {
+                    "option": "Austausch und Events"
+                  },
+                  {
+                    "option": "Nachwuchskräfte"
+                  },
+                  {
+                    "option": "Mentoring"
+                  },
+                  {
+                    "option": "Betriebsbesichtigung"
+                  },
+                  {
+                    "option": "Förderung"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Nachricht",
+              "fieldType": "textarea"
+            },
+            {
+              "fieldType": "hiddenField",
+              "fieldName": "quelle"
+            }
+          ]
+        },
+        "options": {
+          "path": "wj-kontakt",
+          "ignoreBots": true,
+          "appendAttribution": false,
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Danke. Wir melden uns bei dir."
+            }
+          }
+        }
+      },
+      "id": "199827a9-d834-5e0a-a942-ce8e3651d8d7",
+      "name": "Kontakt-Formular",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Formularfelder einsammeln. Pro Anlass haengt ihr ?quelle=<kurzname> an die Formular-URL.\nconst f = $input.item.json;\nconst text = (v) => String(Array.isArray(v) ? v.join(', ') : (v ?? '')).trim().slice(0, 2000);\nconst einzeilig = (v) => text(v).replace(/[\\r\\n]+/g, ' ').slice(0, 200);\n\nconst lead = {\n  erfasst_am: new Date().toISOString(),\n  quelle: einzeilig(f.quelle).replace(/[^a-zA-Z0-9äöüÄÖÜß_.-]/g, '-') || 'direkt',\n  name: einzeilig(f['Name']),\n  unternehmen: einzeilig(f['Unternehmen']),\n  email: einzeilig(f['E-Mail']),\n  telefon: einzeilig(f['Telefon']),\n  interesse: einzeilig(f['Interesse']),\n  nachricht: text(f['Nachricht'])\n};\n\nconst zeile = (label, wert) => label + ': ' + (wert || '(keine Angabe)');\nlead.mailText = [\n  'Neuer Kontakt über das Formular.',\n  '',\n  zeile('Anlass', lead.quelle),\n  zeile('Name', lead.name),\n  zeile('Unternehmen', lead.unternehmen),\n  zeile('E-Mail', lead.email),\n  zeile('Telefon', lead.telefon),\n  zeile('Interesse', lead.interesse),\n  '',\n  zeile('Nachricht', lead.nachricht),\n  '',\n  'Eine Antwort auf diese Mail geht direkt an die Person.'\n].join('\\n');\n\nreturn { json: lead };"
+      },
+      "id": "b3b7e2c0-0b07-5ae0-8197-2e3a39d3d419",
+      "name": "Lead aufbereiten",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "row",
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "wj-leads"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "erfasst_am": "={{ $json.erfasst_am }}",
+            "quelle": "={{ $json.quelle }}",
+            "name": "={{ $json.name }}",
+            "unternehmen": "={{ $json.unternehmen }}",
+            "email": "={{ $json.email }}",
+            "telefon": "={{ $json.telefon }}",
+            "interesse": "={{ $json.interesse }}",
+            "nachricht": "={{ $json.nachricht }}"
+          },
+          "schema": [
+            {
+              "id": "erfasst_am",
+              "displayName": "erfasst_am",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "quelle",
+              "displayName": "quelle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "unternehmen",
+              "displayName": "unternehmen",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "telefon",
+              "displayName": "telefon",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "interesse",
+              "displayName": "interesse",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "nachricht",
+              "displayName": "nachricht",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "df8c5c7a-002d-57ba-b2bc-812a09f90598",
+      "name": "In Data Table speichern",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "fromEmail": "<KREIS_NAME> <<SMTP_FROM>>",
+        "toEmail": "<DIGITAL_EMAIL>",
+        "subject": "={{ 'Neuer Kontakt (' + $('Lead aufbereiten').item.json.quelle + '): ' + $('Lead aufbereiten').item.json.name }}",
+        "emailFormat": "text",
+        "text": "={{ $('Lead aufbereiten').item.json.mailText + ($json.error ? '\\n\\nAchtung: Dieser Kontakt wurde nicht in der Data Table gespeichert. Bitte diese Mail aufheben.' : '') }}",
+        "options": {
+          "replyTo": "={{ $('Lead aufbereiten').item.json.email }}",
+          "appendAttribution": false
+        }
+      },
+      "id": "1eab36e4-128e-551c-97a0-c977fc09331c",
+      "name": "Mail ans Team",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        720,
+        0
+      ],
+      "credentials": {
+        "smtp": {
+          "name": "Flow SMTP"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Kontakt-Formular": {
+      "main": [
+        [
+          {
+            "node": "Lead aufbereiten",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lead aufbereiten": {
+      "main": [
+        [
+          {
+            "node": "In Data Table speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "In Data Table speichern": {
+      "main": [
+        [
+          {
+            "node": "Mail ans Team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

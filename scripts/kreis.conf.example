@@ -206,3 +206,24 @@ DIGITAL_EMAIL="<digital@wj-musterstadt.de>"
 
 # Stadt/Region fuer die Presse-Keywords (nur Flow 13, im Regex).
 STADT="<Musterstadt>"
+
+# Raum-Token eines Talk-Raums NUR fuer den Vorstand. Dorthin gehen Berichte
+# mit Mitgliederdaten (Templates 04 bis 08). Bot-User muss Mitglied sein.
+TALK_VORSTAND_TOKEN="<vorstand-raum-token>"
+
+# Vorstandsordner in Nextcloud, relativ zum Datei-Stamm des Bot-Users, ohne
+# Slash am Anfang und Ende, ohne Leerzeichen. Bot-User braucht Schreibrecht.
+NC_VORSTAND_ORDNER="<Vorstand>"
+
+# Pfad zur Protokoll-Vorlage, relativ zum Datei-Stamm des Bot-Users, ohne
+# Leerzeichen (Template 07).
+NC_PROTOKOLL_VORLAGE="<Vorstand/Vorlagen/Protokoll-Vorlage.docx>"
+
+# Optional: beliebiger OpenAI-kompatibler Endpunkt (volle URL bis
+# /chat/completions) und Modellname fuer Template 03. Leer = fester Text.
+# Der API-Schluessel gehoert NICHT hierher, sondern ins n8n-Credential.
+LLM_API_URL=""
+LLM_MODELL=""
+
+# Link auf eure Datenschutzhinweise, steht im Kontakt-Formular (Template 02).
+DATENSCHUTZ_URL="<https://wj-musterstadt.de/datenschutz>"
