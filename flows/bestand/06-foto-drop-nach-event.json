@@ -85,7 +85,7 @@
             { "name": "shareType", "value": "3" },
             { "name": "permissions", "value": "4" },
             { "name": "label", "value": "=Fotos {{ $('Build Paths').item.json.eventName }}" },
-            { "name": "note", "value": "Lade deine Fotos vom Event hoch, kein Account nötig. Die Fotos sind nur für die <KREIS_NAME> sichtbar." }
+            { "name": "note", "value": "Lade deine Fotos vom Event hoch, ein Konto brauchst du nicht. Sehen kann sie nur die <KREIS_NAME>." }
           ]
         },
         "options": {}
@@ -100,7 +100,7 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const buildPaths = $('Build Paths').item.json;\nconst shareUrl = $input.item.json.ocs.data.url;\n\nconst waText = `📸 Event: ${buildPaths.eventName}\\n\\nHat jemand Fotos? Hier hochladen:\\n${shareUrl}`;\nconst waLink = `https://wa.me/?text=${encodeURIComponent(waText)}`;\n\nconst talkMessage = `📸 Event: **${buildPaths.eventName}**\\n\\n👉 [In WJ-Gruppe posten](${waLink})\\n\\nDirektlink: ${shareUrl}`;\n\nreturn {\n  shareUrl,\n  waLink,\n  talkMessage,\n  eventId: buildPaths.eventId\n};"
+        "jsCode": "const buildPaths = $('Build Paths').item.json;\nconst shareUrl = $input.item.json.ocs.data.url;\n\nconst waText = buildPaths.eventName + ': Wer hat Fotos? Einfach hier reinwerfen, geht ohne Konto 📸\\n' + shareUrl;\nconst waLink = 'https://wa.me/?text=' + encodeURIComponent(waText).replace(/\\(/g, '%28').replace(/\\)/g, '%29');\n\nconst talkMessage = 'Foto-Ordner für ' + buildPaths.eventName + ' steht.\\n[In die Gruppe schicken](' + waLink + ')\\n' + shareUrl;\n\nreturn {\n  shareUrl,\n  waLink,\n  talkMessage,\n  eventId: buildPaths.eventId\n};"
       },
       "id": "80bc7553-f55b-4a33-880c-e90310724919",
       "name": "Build Message",

@@ -75,7 +75,7 @@
         "operation": "send",
         "fromEmail": "<KREIS_NAME> Website <<SMTP_FROM>>",
         "toEmail": "<DIGITAL_EMAIL>",
-        "subject": "={{ \"Neue:r Website-Interessent:in: \" + $(\"Erstkontakt Webhook\").first().json.body.name }}",
+        "subject": "={{ \"Neue Anfrage über die Website: \" + $(\"Erstkontakt Webhook\").first().json.body.name }}",
         "emailFormat": "text",
         "text": "={{ \"Über das Mitglied-werden-Formular auf <BASIS_DOMAIN>:\\n\\nName: \" + $(\"Erstkontakt Webhook\").first().json.body.name + \"\\nE-Mail: \" + $(\"Erstkontakt Webhook\").first().json.body.email + \"\\nNachricht: \" + ($(\"Erstkontakt Webhook\").first().json.body.nachricht || \"(keine)\") + \"\\n\\nDer Kontakt liegt in VO in der Gruppe Website-Interessenten (<VO_INTERESSENTEN_GRUPPE_ID>). VO hat eine Double-Opt-In-Mail an die Person geschickt.\" }}",
         "options": { "appendAttribution": false }

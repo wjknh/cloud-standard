@@ -408,7 +408,7 @@
         "operation": "send",
         "fromEmail": "&lt;KREIS_NAME&gt; Website &lt;&lt;SMTP_FROM&gt;&gt;",
         "toEmail": "&lt;DIGITAL_EMAIL&gt;",
-        "subject": "={{ \"Neue:r Website-Interessent:in: \" + $(\"Erstkontakt Webhook\").first().json.body.name }}",
+        "subject": "={{ \"Neue Anfrage über die Website: \" + $(\"Erstkontakt Webhook\").first().json.body.name }}",
         "emailFormat": "text",
         "text": "={{ \"Über das Mitglied-werden-Formular auf &lt;BASIS_DOMAIN&gt;:\\n\\nName: \" + $(\"Erstkontakt Webhook\").first().json.body.name + \"\\nE-Mail: \" + $(\"Erstkontakt Webhook\").first().json.body.email + \"\\nNachricht: \" + ($(\"Erstkontakt Webhook\").first().json.body.nachricht || \"(keine)\") + \"\\n\\nDer Kontakt liegt in VO in der Gruppe Website-Interessenten (&lt;VO_INTERESSENTEN_GRUPPE_ID&gt;). VO hat eine Double-Opt-In-Mail an die Person geschickt.\" }}",
         "options": { "appendAttribution": false }
@@ -1101,7 +1101,7 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "// Talk-Ankuendigung pro neuem Event, plus vorbefuellter wa.me-Link.\n// Bewusst KEIN WhatsApp-Auto-Posting: ein Mensch reicht die Nachricht weiter.\nconst e = $input.item.json;\nconst eventUrl = '&lt;VO_API_URL&gt;?veranstaltung=' + e.eventId;\n\nconst waText = '\\uD83C\\uDD95 Neues WJ-Event: ' + e.eventName + '\\n' +\n  '\\uD83D\\uDCC5 ' + e.eventDate + (e.eventTime ? ', ' + e.eventTime + ' Uhr' : '') + '\\n' +\n  (e.eventLocation ? '\\uD83D\\uDCCD ' + e.eventLocation + '\\n' : '') +\n  'Anmeldung: ' + eventUrl;\nconst waLink = 'https://wa.me/?text=' + encodeURIComponent(waText);\n\nconst talkMessage = '\\uD83C\\uDD95 Neues Event: **' + e.eventName + '**\\n\\n' +\n  '\\uD83D\\uDCC5 ' + e.eventDate + (e.eventTime ? ' \\u00B7 \\uD83D\\uDD52 ' + e.eventTime + ' Uhr' : '') + '\\n' +\n  (e.eventLocation ? '\\uD83D\\uDCCD ' + e.eventLocation + '\\n' : '') +\n  '\\uD83D\\uDC49 [Zur Anmeldung](' + eventUrl + ')\\n\\n' +\n  '\\uD83D\\uDCE3 [In WJ-Gruppe teilen](' + waLink + ')';\n\nreturn { talkMessage, eventId: e.eventId };"
+        "jsCode": "// Ankuendigung pro neuem Event. Kein WhatsApp-Auto-Posting: ein Mensch reicht weiter.\nconst e = $input.item.json;\nconst [y, mo, d] = String(e.eventDate).split('-').map(Number);\nconst tag = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'][new Date(Date.UTC(y, mo - 1, d)).getUTCDay()];\nconst datum = tag + ' ' + String(d).padStart(2, '0') + '.' + String(mo).padStart(2, '0') + '.';\nconst z = String(e.eventTime || '').match(/^(\\d{1,2})(?::(\\d{2}))?/);\nconst uhr = z ? ' um ' + Number(z[1]) + (z[2] &amp;&amp; z[2] !== '00' ? ':' + z[2] : '') + ' Uhr' : '';\nconst eventUrl = '&lt;VO_API_URL&gt;?veranstaltung=' + e.eventId;\n\nconst waText = 'Neu im Kalender: ' + e.eventName + ', ' + datum + uhr +\n  (e.eventLocation ? ', ' + e.eventLocation : '') + '.\\nHier anmelden: ' + eventUrl;\nconst waLink = 'https://wa.me/?text=' + encodeURIComponent(waText).replace(/\\(/g, '%28').replace(/\\)/g, '%29');\n\nconst talkMessage = 'Neues Event: ' + e.eventName + ', ' + datum + '\\n[In die Gruppe schicken](' + waLink + ')';\n\nreturn { talkMessage, eventId: e.eventId };"
       },
       "id": "180d7e49-0b28-4c6f-95c2-7e24e4fc4d0b",
       "name": "Nachricht bauen",
@@ -1214,7 +1214,7 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "// Talk-DM Text, angepasst je reminderType\nconst e = $input.item.json;\nconst isWeekly = e.reminderType === '7d';\n\nconst waSubject = isWeekly\n  ? '📅 Save the date: ' + e.eventName + ' in einer Woche (' + e.eventDate + ', ' + e.eventTime + ')'\n  : '📍 Morgen: ' + e.eventName + ', ' + e.eventTime;\nconst waBody = (e.eventLocation ? e.eventLocation + '\\n' : '') + (isWeekly ? 'Block dir den Termin!' : 'Bis morgen!');\nconst waText = waSubject + '\\n' + waBody;\nconst waLink = 'https://wa.me/?text=' + encodeURIComponent(waText);\n\nconst emoji = isWeekly ? '📅' : '⏰';\nconst headline = isWeekly ? 'In einer Woche' : 'Morgen';\n\nconst talkMessage = emoji + ' ' + headline + ': **' + e.eventName + '**\\n\\n' +\n  '🕒 ' + e.eventTime + ' · ' + e.eventDate + '\\n' +\n  (e.eventLocation ? '📍 ' + e.eventLocation + '\\n' : '') +\n  '👥 ' + e.registrations + ' Anmeldungen\\n\\n' +\n  '👉 [In WJ-Gruppe erinnern](' + waLink + ')';\n\nreturn { talkMessage, eventId: e.eventId, reminderType: e.reminderType };"
+        "jsCode": "// Texte 2026-12-08: WhatsApp klingt wie getippt, Talk nur das Noetige.\nconst e = $input.item.json;\nconst [y, mo, d] = String(e.eventDate).split('-').map(Number);\nconst tag = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'][new Date(Date.UTC(y, mo - 1, d)).getUTCDay()];\nconst z = String(e.eventTime || '').match(/^(\\d{1,2})(?::(\\d{2}))?/);\nconst uhr = z ? Number(z[1]) + (z[2] &amp;&amp; z[2] !== '00' ? ':' + z[2] : '') + ' Uhr' : '';\nconst wann = [e.eventName, uhr, e.eventLocation].filter(Boolean).join(', ');\nconst eventUrl = '&lt;VO_API_URL&gt;?veranstaltung=' + e.eventId;\nconst isWeekly = e.reminderType === '7d';\n\nconst waText = isWeekly\n  ? 'Nächsten ' + tag + ': ' + wann + '. Wer ist dabei?\\n' + eventUrl\n  : 'Morgen: ' + wann + '. Bis dann! 👋';\nconst waLink = 'https://wa.me/?text=' + encodeURIComponent(waText).replace(/\\(/g, '%28').replace(/\\)/g, '%29');\n\nconst n = Number(e.registrations) || 0;\nconst stand = n + (n === 1 ? ' Anmeldung' : ' Anmeldungen');\nconst kopf = isWeekly ? e.eventName + ' in einer Woche, ' + stand + '.' : 'Morgen: ' + e.eventName + ', ' + stand + '.';\nconst talkMessage = kopf + '\\n[In die Gruppe schicken](' + waLink + ')';\n\nreturn { talkMessage, eventId: e.eventId, reminderType: e.reminderType };"
       },
       "id": "2bc01fbd-a207-43e4-8395-1651daa37126",
       "name": "Build Reminder",
@@ -1640,7 +1640,7 @@
     {
       "parameters": {
         "formTitle": "WJ Foto-Drop starten",
-        "formDescription": "Legt einen neuen Foto-Upload-Ordner in eurer Nextcloud an und schickt dir eine Talk-DM mit fertigem WhatsApp-Share-Link für die WJ-Gruppe.",
+        "formDescription": "Legt den Upload-Ordner an. Den Link zum Weiterleiten bekommst du in Talk.",
         "formFields": {
           "values": [
             { "fieldLabel": "Event-Name", "placeholder": "z.B. Frühlingsbrunch 2026", "requiredField": true },
@@ -1697,7 +1697,7 @@
             { "name": "shareType", "value": "3" },
             { "name": "permissions", "value": "4" },
             { "name": "label", "value": "=Fotos {{ $('Build Paths').item.json.eventName }}" },
-            { "name": "note", "value": "Lade deine Fotos vom Event hoch, kein Account nötig. Die Fotos sind nur für die &lt;KREIS_NAME&gt; sichtbar." }
+            { "name": "note", "value": "Lade deine Fotos vom Event hoch, ein Konto brauchst du nicht. Sehen kann sie nur die &lt;KREIS_NAME&gt;." }
           ]
         },
         "options": {}
@@ -1712,7 +1712,7 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const buildPaths = $('Build Paths').item.json;\nconst shareUrl = $input.item.json.ocs.data.url;\n\nconst waText = '📸 Event: ' + buildPaths.eventName + '\\n\\nHat jemand Fotos? Hier hochladen:\\n' + shareUrl;\nconst waLink = 'https://wa.me/?text=' + encodeURIComponent(waText);\n\nconst talkMessage = '📸 Event: **' + buildPaths.eventName + '**\\n\\n👉 [In WJ-Gruppe posten](' + waLink + ')\\n\\nDirektlink: ' + shareUrl;\n\nreturn {\n  shareUrl,\n  waLink,\n  talkMessage\n};"
+        "jsCode": "const buildPaths = $('Build Paths').item.json;\nconst shareUrl = $input.item.json.ocs.data.url;\n\nconst waText = buildPaths.eventName + ': Wer hat Fotos? Einfach hier reinwerfen, geht ohne Konto 📸\\n' + shareUrl;\nconst waLink = 'https://wa.me/?text=' + encodeURIComponent(waText).replace(/\\(/g, '%28').replace(/\\)/g, '%29');\n\nconst talkMessage = 'Foto-Ordner für ' + buildPaths.eventName + ' steht.\\n[In die Gruppe schicken](' + waLink + ')\\n' + shareUrl;\n\nreturn {\n  shareUrl,\n  waLink,\n  talkMessage\n};"
       },
       "id": "2bcd09e8-1830-4a53-8796-a35310535a9b",
       "name": "Build Message",
@@ -1852,7 +1852,7 @@
             { "name": "shareType", "value": "3" },
             { "name": "permissions", "value": "4" },
             { "name": "label", "value": "=Fotos {{ $('Build Paths').item.json.eventName }}" },
-            { "name": "note", "value": "Lade deine Fotos vom Event hoch, kein Account nötig. Die Fotos sind nur für die &lt;KREIS_NAME&gt; sichtbar." }
+            { "name": "note", "value": "Lade deine Fotos vom Event hoch, ein Konto brauchst du nicht. Sehen kann sie nur die &lt;KREIS_NAME&gt;." }
           ]
         },
         "options": {}
@@ -1867,7 +1867,7 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "const buildPaths = $('Build Paths').item.json;\nconst shareUrl = $input.item.json.ocs.data.url;\n\nconst waText = `📸 Event: ${buildPaths.eventName}\\n\\nHat jemand Fotos? Hier hochladen:\\n${shareUrl}`;\nconst waLink = `https://wa.me/?text=${encodeURIComponent(waText)}`;\n\nconst talkMessage = `📸 Event: **${buildPaths.eventName}**\\n\\n👉 [In WJ-Gruppe posten](${waLink})\\n\\nDirektlink: ${shareUrl}`;\n\nreturn {\n  shareUrl,\n  waLink,\n  talkMessage,\n  eventId: buildPaths.eventId\n};"
+        "jsCode": "const buildPaths = $('Build Paths').item.json;\nconst shareUrl = $input.item.json.ocs.data.url;\n\nconst waText = buildPaths.eventName + ': Wer hat Fotos? Einfach hier reinwerfen, geht ohne Konto 📸\\n' + shareUrl;\nconst waLink = 'https://wa.me/?text=' + encodeURIComponent(waText).replace(/\\(/g, '%28').replace(/\\)/g, '%29');\n\nconst talkMessage = 'Foto-Ordner für ' + buildPaths.eventName + ' steht.\\n[In die Gruppe schicken](' + waLink + ')\\n' + shareUrl;\n\nreturn {\n  shareUrl,\n  waLink,\n  talkMessage,\n  eventId: buildPaths.eventId\n};"
       },
       "id": "80bc7553-f55b-4a33-880c-e90310724919",
       "name": "Build Message",
@@ -2587,7 +2587,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Combined filter: birthdays + anniversaries this week (single-call data already enriched)\nlet members = $input.all().map(i =&gt; i.json);\nif (members.length === 1 &amp;&amp; Array.isArray(members[0])) members = members[0];\n\nconst today = new Date(); today.setHours(0,0,0,0);\nconst in7 = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);\nconst WDAY = ['So','Mo','Di','Mi','Do','Fr','Sa'];\n\nfunction parseUpcoming(dateStr) {\n  if (!dateStr || dateStr === '0000-00-00') return null;\n  const parts = dateStr.split('-');\n  if (parts.length !== 3) return null;\n  const y = parseInt(parts[0], 10);\n  const mo = parseInt(parts[1], 10);\n  const d = parseInt(parts[2], 10);\n  if (!mo || !d) return null;\n  let next = new Date(today.getFullYear(), mo - 1, d);\n  if (next &lt; today) next = new Date(today.getFullYear() + 1, mo - 1, d);\n  return { nextDate: next, originalYear: y };\n}\n\nconst items = [];\nfor (const m of members) {\n  const display = ((m.vorname || '') + ' ' + (m.nachname || '')).trim() || m.name || '(unbekannt)';\n\n  const bd = parseUpcoming(m.geburtstag);\n  if (bd &amp;&amp; bd.nextDate &gt;= today &amp;&amp; bd.nextDate &lt;= in7) {\n    items.push({ json: {\n      type: 'birthday',\n      name: display,\n      dateLabel: bd.nextDate.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', timeZone: 'Europe/Berlin' }),\n      weekday: WDAY[bd.nextDate.getDay()],\n      sortKey: bd.nextDate.toISOString()\n    }});\n  }\n\n  const an = parseUpcoming(m.aufnahmemitglied);\n  if (an &amp;&amp; an.nextDate &gt;= today &amp;&amp; an.nextDate &lt;= in7 &amp;&amp; an.originalYear) {\n    const years = an.nextDate.getFullYear() - an.originalYear;\n    if (years &gt; 0) {\n      items.push({ json: {\n        type: 'anniversary',\n        name: display,\n        years,\n        dateLabel: an.nextDate.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', timeZone: 'Europe/Berlin' }),\n        weekday: WDAY[an.nextDate.getDay()],\n        sortKey: an.nextDate.toISOString()\n      }});\n    }\n  }\n}\nreturn items;"
+        "jsCode": "// Combined filter: birthdays + anniversaries this week (single-call data already enriched)\nlet members = $input.all().map(i =&gt; i.json);\nif (members.length === 1 &amp;&amp; Array.isArray(members[0])) members = members[0];\n\nconst today = new Date(); today.setHours(0,0,0,0);\nconst in7 = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);\nconst WDAY = ['So','Mo','Di','Mi','Do','Fr','Sa'];\n\nfunction parseUpcoming(dateStr) {\n  if (!dateStr || dateStr === '0000-00-00') return null;\n  const parts = dateStr.split('-');\n  if (parts.length !== 3) return null;\n  const y = parseInt(parts[0], 10);\n  const mo = parseInt(parts[1], 10);\n  const d = parseInt(parts[2], 10);\n  if (!mo || !d) return null;\n  let next = new Date(today.getFullYear(), mo - 1, d);\n  if (next &lt; today) next = new Date(today.getFullYear() + 1, mo - 1, d);\n  return { nextDate: next, originalYear: y };\n}\n\nconst items = [];\nfor (const m of members) {\n  const display = ((m.vorname || '') + ' ' + (m.nachname || '')).trim() || m.name || '(unbekannt)';\n\n  const bd = parseUpcoming(m.geburtstag);\n  if (bd &amp;&amp; bd.nextDate &gt;= today &amp;&amp; bd.nextDate &lt;= in7) {\n    items.push({ json: {\n      type: 'birthday',\n      name: display, first: (m.vorname || '').trim(), last: (m.nachname || '').trim(),\n      dateLabel: bd.nextDate.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', timeZone: 'Europe/Berlin' }),\n      weekday: WDAY[bd.nextDate.getDay()],\n      sortKey: bd.nextDate.toISOString()\n    }});\n  }\n\n  const an = parseUpcoming(m.aufnahmemitglied);\n  if (an &amp;&amp; an.nextDate &gt;= today &amp;&amp; an.nextDate &lt;= in7 &amp;&amp; an.originalYear) {\n    const years = an.nextDate.getFullYear() - an.originalYear;\n    if (years &gt; 0) {\n      items.push({ json: {\n        type: 'anniversary',\n        name: display, first: (m.vorname || '').trim(), last: (m.nachname || '').trim(),\n        years,\n        dateLabel: an.nextDate.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', timeZone: 'Europe/Berlin' }),\n        weekday: WDAY[an.nextDate.getDay()],\n        sortKey: an.nextDate.toISOString()\n      }});\n    }\n  }\n}\nreturn items;"
       },
       "id": "2abd31f3-5e17-4f97-bf2e-95bed2d9ff04",
       "name": "Filter: Birthdays + Anniversaries",
@@ -2597,7 +2597,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const items = $input.all().map(i =&gt; i.json);\nconst birthdays = items.filter(i =&gt; i.type === 'birthday').sort((a,b) =&gt; a.sortKey.localeCompare(b.sortKey));\nconst annivers = items.filter(i =&gt; i.type === 'anniversary').sort((a,b) =&gt; a.sortKey.localeCompare(b.sortKey));\n\nif (birthdays.length === 0 &amp;&amp; annivers.length === 0) return [];\n\nconst now = new Date();\nconst dateStr = now.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Berlin' });\n\nconst emojiFor = (y) =&gt; y &gt;= 25 ? '💎' : y &gt;= 10 ? '🥇' : y &gt;= 5 ? '🥈' : '🥉';\n\nconst parts = [`☕️ **Monday Morning · ${dateStr}**`];\n\nif (birthdays.length) {\n  parts.push('');\n  parts.push(`🎂 **Geburtstage diese Woche** (${birthdays.length})`);\n  for (const b of birthdays) parts.push(`- **${b.name}** · ${b.weekday}, ${b.dateLabel}`);\n}\n\nif (annivers.length) {\n  parts.push('');\n  parts.push(`🎉 **WJ-Jubiläen diese Woche** (${annivers.length})`);\n  for (const a of annivers) parts.push(`- ${emojiFor(a.years)} **${a.name}** · ${a.years} Jahr${a.years !== 1 ? 'e' : ''} · ${a.weekday}, ${a.dateLabel}`);\n}\n\nreturn [{ json: { talkMessage: parts.join('\\n') } }];"
+        "jsCode": "const items = $input.all().map(i =&gt; i.json);\nconst byDate = (a, b) =&gt; a.sortKey.localeCompare(b.sortKey);\nconst birthdays = items.filter(i =&gt; i.type === 'birthday').sort(byDate);\nconst annivers = items.filter(i =&gt; i.type === 'anniversary').sort(byDate);\n\nif (birthdays.length === 0 &amp;&amp; annivers.length === 0) return [];\n\n// Vorname reicht; bei Namensgleichheit kommt der Anfangsbuchstabe dazu.\nconst people = new Set(items.map(i =&gt; i.first + '|' + i.last));\nconst count = {};\nfor (const p of people) { const f = p.split('|')[0]; count[f] = (count[f] || 0) + 1; }\nconst kurz = (i) =&gt; !i.first ? i.name : count[i.first] &gt; 1 &amp;&amp; i.last ? i.first + ' ' + i.last[0] + '.' : i.first;\n\nconst parts = ['Diese Woche:'];\nif (birthdays.length) parts.push('🎂 ' + birthdays.map(b =&gt; kurz(b) + ' (' + b.weekday + ')').join(', '));\nfor (const a of annivers) parts.push('🎉 ' + kurz(a) + ', ' + a.years + (a.years === 1 ? ' Jahr' : ' Jahre') + ' dabei (' + a.weekday + ')');\n\nreturn [{ json: { talkMessage: parts.join('\\n') } }];"
       },
       "id": "e19bd4b0-8e95-4849-97f2-c36b892d910e",
       "name": "Build Combined Digest",
